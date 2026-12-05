@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
 import { NoteReader } from "@/components/notes/note-reader";
 import { SketchDiagram } from "@/components/notes/sketch-diagram";
-import { DEFAULT_LOCALE } from "@/config/constants";
+import { DEFAULT_LOCALE, ROUTES } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 
 function renderWithIntl(
@@ -125,5 +125,49 @@ describe("NoteReader diagram mode toggle", () => {
 
     expect(html).not.toContain(enMessages.NoteReader.sketchMode);
     expect(html).not.toContain(enMessages.NoteReader.technicalMode);
+  });
+
+  it("uses localized NoteReader and Common messages with canonical routes", () => {
+    const noteWithDirectives: SampleNoteRecord = {
+      ...NOTE_WITH_DIAGRAM,
+      contentMd: `${NOTE_WITH_DIAGRAM.contentMd}
+:::example
+Example body
+:::
+
+:::factcheck
+Fact body
+:::
+`,
+    };
+    const html = renderWithIntl(
+      createElement(NoteReader, { note: noteWithDirectives }),
+      {
+        ...enMessages,
+        Common: {
+          ...enMessages.Common,
+          copyShareLink: "Localized Copy",
+          admin: "Localized Admin",
+        },
+        NoteReader: {
+          ...enMessages.NoteReader,
+          allNotes: "Localized Back",
+          sketchMode: "Localized Sketch",
+          technicalMode: "Localized Tech",
+          exampleHeading: "Localized Example",
+          factcheckHeading: "Localized Fact",
+        },
+      }
+    );
+
+    expect(html).toContain(`href="${ROUTES.home}"`);
+    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).toContain("Localized Copy");
+    expect(html).toContain("Localized Admin");
+    expect(html).toContain("Localized Back");
+    expect(html).toContain("Localized Sketch");
+    expect(html).toContain("Localized Tech");
+    expect(html).toContain("Localized Example");
+    expect(html).toContain("Localized Fact");
   });
 });

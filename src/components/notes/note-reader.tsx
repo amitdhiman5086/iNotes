@@ -1,15 +1,18 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Lightbulb, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTranslations } from "next-intl";
+import { ArrowLeft, Lightbulb, ShieldCheck } from "lucide-react";
+import {
+  CopyShareButton,
+  DiagramModeProvider,
+  DiagramModeSlot,
+  DiagramModeToggle,
+} from "@/components/notes/note-reader-controls";
 import { SketchDiagram } from "@/components/notes/sketch-diagram";
-import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { ROUTES } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 import { parseExtendedMarkdown } from "@/lib/markdown/parse-note";
 
@@ -54,77 +57,30 @@ function renderInlineFormatting(text: string): ReactNode[] {
 }
 
 export function NoteReader({ note }: { note: SampleNoteRecord }) {
-  const [copied, setCopied] = useState(false);
-  const [diagramStyle, setDiagramStyle] = useState<DiagramStyle>(
-    INOTES_THEME.diagramStyle
-  );
+  const tCommon = useTranslations("Common");
+  const tNoteReader = useTranslations("NoteReader");
   const parsed = parseExtendedMarkdown(note.contentMd);
   const hasDiagrams = parsed.blocks.some((block) => block.type === "diagram");
 
-  function handleDiagramStyleChange(value: unknown) {
-    if (value === "sketch" || value === "technical") {
-      setDiagramStyle(value);
-    }
-  }
-
-  async function handleCopyShareLink() {
-    const shareUrl = `${window.location.origin}/notes/${note.slug}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      toast.success("Share link copied");
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      toast.error("Could not copy link");
-    }
-  }
-
-  return (
+  const content = (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/"
+          href={ROUTES.home}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <ArrowLeft className="size-4" strokeWidth={1.75} />
-          All notes
+          {tNoteReader("allNotes")}
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
-          {hasDiagrams ? (
-            <Tabs
-              value={diagramStyle}
-              onValueChange={handleDiagramStyleChange}
-              aria-label="Diagram style"
-            >
-              <TabsList className="group-data-horizontal/tabs:h-7">
-                <TabsTrigger value="sketch" className="min-w-[74px] text-xs">
-                  Sketch
-                </TabsTrigger>
-                <TabsTrigger value="technical" className="min-w-[74px] text-xs">
-                  Technical
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          ) : null}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleCopyShareLink}
-          >
-            {copied ? (
-              <Check className="size-4 text-primary" strokeWidth={1.75} />
-            ) : (
-              <Copy className="size-4" strokeWidth={1.75} />
-            )}
-            {copied ? "Copied" : "Copy share link"}
-          </Button>
+          {hasDiagrams ? <DiagramModeToggle /> : null}
+          <CopyShareButton slug={note.slug} />
           <Link
-            href="/admin"
+            href={ROUTES.admin}
             className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
-            Admin
+            {tCommon("admin")}
           </Link>
         </div>
       </div>
@@ -204,11 +160,22 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
 
             if (block.type === "diagram") {
               return (
-                <SketchDiagram
+                <DiagramModeSlot
                   key={index}
-                  nodes={block.nodes}
-                  caption={block.caption}
-                  styleMode={diagramStyle}
+                  sketch={
+                    <SketchDiagram
+                      nodes={block.nodes}
+                      caption={block.caption}
+                      styleMode="sketch"
+                    />
+                  }
+                  technical={
+                    <SketchDiagram
+                      nodes={block.nodes}
+                      caption={block.caption}
+                      styleMode="technical"
+                    />
+                  }
                 />
               );
             }
@@ -217,7 +184,7 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
               return (
                 <section
                   key={index}
-                  aria-label="Concrete recall example"
+                  aria-label={tNoteReader("exampleAria")}
                   className="rounded-xl border border-inotes-example-border bg-inotes-example-bg px-4 py-3.5"
                 >
                   <h3 className="mb-1.5 flex items-center gap-2 font-hand text-2xl font-bold text-foreground">
@@ -225,7 +192,7 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
                       className="size-4 text-primary"
                       strokeWidth={1.75}
                     />
-                    Concrete Example
+                    {tNoteReader("exampleHeading")}
                   </h3>
                   <p className="max-w-[65ch] text-sm leading-relaxed text-foreground">
                     {renderInlineFormatting(block.text)}
@@ -238,12 +205,12 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
               return (
                 <section
                   key={index}
-                  aria-label="Fact-check note"
+                  aria-label={tNoteReader("factcheckAria")}
                   className="rounded-xl border border-inotes-fact-border bg-inotes-fact-bg px-4 py-3.5"
                 >
                   <h3 className="mb-1.5 flex items-center gap-2 font-hand text-2xl font-bold text-inotes-secondary-ink">
                     <ShieldCheck className="size-4" strokeWidth={1.75} />
-                    Fact-Check Note
+                    {tNoteReader("factcheckHeading")}
                   </h3>
                   <p className="max-w-[65ch] text-sm leading-relaxed text-foreground">
                     {renderInlineFormatting(block.text)}
@@ -257,5 +224,11 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
         </div>
       </article>
     </div>
+  );
+
+  return hasDiagrams ? (
+    <DiagramModeProvider>{content}</DiagramModeProvider>
+  ) : (
+    content
   );
 }
