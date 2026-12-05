@@ -1,0 +1,63 @@
+# AGENTS.md — `iNotes` Universal Agent Rulebook
+
+Single source of truth for all coding agents (Antigravity, Claude Code, Codex, CI runners) working in `iNotes`.
+
+---
+
+## 1. Source-of-Truth Map
+
+Read before making product, design, or architectural changes:
+
+- [PRODUCT.md](PRODUCT.md) — Locked product truth, v1 vs v2 scope, principles.
+- [NOTE_FORMAT.md](NOTE_FORMAT.md) — Extended Markdown syntax and OpenRouter anti-slop contract.
+- [DESIGN.md](DESIGN.md) — Visual palette, `shadcn/ui` token mapping, typography, diagram style, and micro-animations.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Supabase schema, routes, auth, OpenRouter integration, and vertical slices.
+- [docs/lessons/README.md](docs/lessons/README.md) — Self-learning loop ledger (mistakes turned into permanent rules).
+- [docs/adr/](docs/adr/0001-core-product-and-factory-stack.md) — Architecture Decision Records.
+
+---
+
+## 2. Factory & Branching Contract
+
+`iNotes` is structured for both an Issue-to-PR Factory and a semi-automated Release Factory:
+
+1. **PR Factory (`amit/*` -> `develop`)**:
+   - Every issue builds on an isolated feature branch (`amit/<short-slug>`).
+   - PRs target `develop` (Staging / Vercel Preview).
+   - Human or `review-loop` gates every PR before merge.
+2. **Release Factory (`develop` -> `main`)**:
+   - Merged PRs accumulate on `develop` (Staging).
+   - Release pipeline cuts a versioned Release PR (`develop` -> `main`) with changelog, runs full Staging verification (typecheck, lint, unit tests, Playwright E2E, migration check), and waits for **human merge approval**.
+   - Merging to `main` triggers Production deployment plus automated Production smoke checks and rollback readiness.
+
+---
+
+## 3. Standard Script Contract
+
+Once Next.js is scaffolded, `package.json` must expose and keep green:
+
+- `npm run typecheck` — Strict TypeScript check (`tsc --noEmit`)
+- `npm run lint` — Linter + formatting check
+- `npm test` — Unit/integration tests (parser, OpenRouter prompt/response guards, auth helpers)
+- `npm run test:e2e` — Playwright smoke and visual tests (Staging & Production targets)
+- `npm run build` — Production Next.js build
+
+---
+
+## 4. Self-Learning Loop (Compound Rule)
+
+- Read [docs/lessons/README.md](docs/lessons/README.md) before starting non-trivial tasks.
+- After any bug fix, `review-loop` finding, or failed CI/release check, append a short entry to `docs/lessons/README.md` with root cause and permanent guardrail. If a pattern repeats, promote it into this file or an automated check.
+
+---
+
+## 5. Engineering Non-Negotiables
+
+- **Small vertical slices**: Deliver thin, working, tested increments; explain architectural choices clearly.
+- **No test weakening**: Never delete, skip, or relax tests to make a gate pass.
+- **Zero secrets in repo**: Never commit `.env` values, tokens, or keys; document variable names only in `.env.example`.
+- **Browser verification required**: Every visual UI change must be verified in a real browser (desktop + mobile, zero console errors) before marking complete.
+- **Reversible migrations**: All database changes live in timestamped files under `supabase/migrations/` with explicit rollback notes.
+- **shadcn/ui First**: Always install and use `shadcn/ui` components via CLI (`npx shadcn@latest add ...`); never hand-build duplicate base UI primitives.
+- **Theme Single Source of Truth**: Keep all colors, typography, and surface tokens centralized in `src/config/theme.ts` and `shadcn/ui` CSS variables; never scatter raw hex codes in components.
+- **Purposeful Micro-Animations**: Use `motion` + CSS transitions (`100–300ms`, natural easing, `prefers-reduced-motion`), guided by `/impeccable animate` (no flashy marketing/hero animations on study screens).

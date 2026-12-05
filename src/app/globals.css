@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-hand: var(--font-hand);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-hand);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-inotes-secondary-ink: var(--inotes-secondary-ink);
+  --color-inotes-fact-bg: var(--inotes-fact-bg);
+  --color-inotes-fact-border: var(--inotes-fact-border);
+  --color-inotes-example-bg: var(--inotes-example-bg);
+  --color-inotes-example-border: var(--inotes-example-border);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --background: #f7f5ef;
+  --foreground: #1a2744;
+  --card: #fffdf8;
+  --card-foreground: #1a2744;
+  --popover: #fffdf8;
+  --popover-foreground: #1a2744;
+  --primary: #c84b31;
+  --primary-foreground: #ffffff;
+  --secondary: #f0ece1;
+  --secondary-foreground: #1a2744;
+  --muted: #f0ece1;
+  --muted-foreground: #46536e;
+  --accent: #f5e6a3;
+  --accent-foreground: #1a2744;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #d8d2c3;
+  --input: #d8d2c3;
+  --ring: #c84b31;
+  --radius: 0.625rem;
+  --inotes-secondary-ink: #274c9b;
+  --inotes-fact-bg: #eef2fa;
+  --inotes-fact-border: #b9c8e8;
+  --inotes-example-bg: #fdf8e6;
+  --inotes-example-border: #e5d28d;
+  --inotes-grid-line: rgba(26, 39, 68, 0.065);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.bg-field-grid {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(to right, var(--inotes-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--inotes-grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
