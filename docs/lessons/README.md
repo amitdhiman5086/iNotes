@@ -45,3 +45,9 @@ Every bug, `review-loop` catch, or failed release check gets logged here so futu
 - **What Went Wrong:** `review-loop` verified the UI without saving PNGs to `.screenshots/`, local runner config lacked `- Browser: chrome-devtools MCP (--autoConnect)`, and `runner` silently skipped screenshots when `Screenshot branch: not allowed`. Additionally, `chrome-devtools-mcp` defaults `--workspace` to `os.tmpdir()` (`$TMPDIR`), rejecting repo-relative screenshot/upload paths unless `$TMPDIR` is used as the staging path.
 - **Permanent Rule:** Every visual PR must capture desktop (`1440px`) and mobile (`390px`) PNGs (via `$TMPDIR` into `.screenshots/` when using `chrome-devtools-mcp`) and upload them to a `<!-- runner:screenshots -->` PR comment using the owner's logged-in Chrome (`--autoConnect`, non-isolated tab) or explicitly record `Screenshots: not posted (<reason>)` in PR `## Notes`.
 - **Enforced In:** `.agents/skills/review-loop/SKILL.md` + `.agents/skills/runner/SKILL.md` + local runner config (`Browser: chrome-devtools MCP (--autoConnect)`).
+
+### [2026-12-05] Stack Dependent Issue PRs Instead of Blocking on Open Dependency PRs
+- **Trigger:** Runner stalled with `"Nothing to do"` on dependent sub-issues (#10, #11) while prerequisite #9 had an open PR (#14).
+- **What Went Wrong:** `runner` treated `Depends on: #9` as blocked until PR #14 merged into `develop`, leaving independent work idle instead of stacking.
+- **Permanent Rule:** When an `agent-ready` issue depends on an issue with an open PR (`agent-pr-ready`), branch off the open dependency PR's head branch and open a stacked PR (`--base <dep-branch>`). In `close-out`, retarget any open stacked child PRs to the merged PR's base branch before deleting the merged branch.
+- **Enforced In:** `AGENTS.md` + `.agents/skills/runner/SKILL.md` + `.agents/skills/close-out/SKILL.md` + `.agents/skills/groom/SKILL.md`.

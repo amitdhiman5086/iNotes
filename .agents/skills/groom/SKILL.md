@@ -54,7 +54,7 @@ Insert or replace between `<!-- groom:start -->` and `<!-- groom:end -->` (downs
 ## Agent hints
 - Type: <bug | feature | refactor>
 - Route: plan <none|deep> · code <standard|deep> · review <single|dual> (<standard|deep>)
-- Base: <branch>   <!-- omit when default -->
+- Base: <branch>   <!-- omit when default; set to open dependency PR branch when stacking -->
 - Rulings / Risks: <1 line per ruling or repo rule that applies>
 <!-- groom:end -->
 ```
