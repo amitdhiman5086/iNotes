@@ -25,6 +25,7 @@ Read before making product, design, or architectural changes:
 1. **PR Factory (`amit/*` -> `develop`)**:
    - Every issue builds on an isolated feature branch (`amit/<short-slug>`).
    - PRs target `develop` (Staging / Vercel Preview).
+   - Dependent issues whose prerequisite PR is still open (`agent-pr-ready`) build as stacked PRs off the dependency PR's head branch (`--base <dep-branch>`) and retarget to `develop` when the parent PR merges.
    - Human or `review-loop` gates every PR before merge.
 2. **Release Factory (`develop` -> `main`)**:
    - Merged PRs accumulate on `develop` (Staging).

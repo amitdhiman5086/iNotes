@@ -21,7 +21,7 @@ Follow `../../references/rules.md` when present: comments 1–2 lines, and **nev
 2. For each finished issue: post `<!-- close-out:pr-<pr> --> ✅ Merged in #<pr> (\`<base>\`) · <changedFiles> files (+<additions>/−<deletions>).` (append `"Reaches \`<main>\` via #<open-pr>."` if `<base>` is a feature branch), and close the issue if still open (`gh issue close <n> --reason completed`).
 3. If closed issue has a parent (`repos/{owner}/{repo}/issues/<n>/parent`) and all sibling `sub_issues` are now closed, close the parent with `"✅ All sub-issues merged."`
 4. Remove `agent-pr-ready`, `agent-working`, `needs-human` from every closed issue.
-5. Delete remote branch **only** if PR has `<!-- runner -->`, branch starts with owner's prefix, and no open PR uses it as head or base:
+5. Retarget any open stacked child PRs whose `baseRefName` equals `<branch>` back to `<base>` (`gh pr edit <child> --base <base>`). Delete remote branch **only** if PR has `<!-- runner -->`, branch starts with owner's prefix, and no open PR still uses it as head or base (keep `<branch>` if retargeting fails):
    ```bash
    gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/<branch>
    ```
