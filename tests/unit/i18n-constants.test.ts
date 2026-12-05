@@ -9,6 +9,7 @@ import {
   SUPPORTED_LOCALES,
   getNotePath,
 } from "@/config/constants";
+import { getStaticRequestConfig } from "@/i18n/request";
 
 describe("central constants", () => {
   it("defines app identity, locale defaults, and feedback timing", () => {
@@ -55,5 +56,13 @@ describe("messages/en.json catalog", () => {
   it("includes metadata and core navigation copy", () => {
     expect(enMessages.Metadata.title).toContain(APP_NAME);
     expect(enMessages.Common.appName).toBe(APP_NAME);
+  });
+});
+
+describe("i18n request config", () => {
+  it("returns static default locale and messages without request headers", () => {
+    const config = getStaticRequestConfig();
+    expect(config.locale).toBe(DEFAULT_LOCALE);
+    expect(config.messages).toEqual(enMessages);
   });
 });
