@@ -5,7 +5,7 @@
 
 ## Context
 
-`iNotes` is a personal visual revision notebook (inspired by `chetannada/Namaste-AI`) that turns raw daily notes written in the owner's own voice into handwritten-style web notes and lightweight boxes-and-arrows diagrams. It also serves as a real-world testbed for an Issue-to-PR Factory and semi-automated Release Factory.
+`iNotes` is a personal visual revision notebook that turns raw daily notes written in the owner's own voice into handwritten-style web notes and lightweight boxes-and-arrows diagrams. It also serves as a real-world testbed for an Issue-to-PR Factory and semi-automated Release Factory.
 
 ## Decisions
 

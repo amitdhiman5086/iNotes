@@ -89,13 +89,14 @@ export function AdminShell({
               {notes.map((note, idx) => (
                 <div key={note.id}>
                   {idx > 0 ? <Separator /> : null}
-                  <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-                    <div className="min-w-0 space-y-1">
+                  <div className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
+                    <div className="min-w-0 md:flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
                           variant={
                             note.status === "published" ? "default" : "secondary"
                           }
+                          className="min-w-[76px] justify-center"
                         >
                           {note.status}
                         </Badge>
@@ -111,7 +112,7 @@ export function AdminShell({
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex shrink-0 flex-wrap items-center gap-3">
                       <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
                         <span>Publish</span>
                         <Switch
@@ -139,12 +140,25 @@ export function AdminShell({
                           className={buttonVariants({
                             variant: "secondary",
                             size: "sm",
+                            className: "w-[78px] justify-center",
                           })}
                         >
                           <ExternalLink className="size-3.5" strokeWidth={1.75} />
                           View
                         </Link>
-                      ) : null}
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled
+                          title="Publish note to view publicly"
+                          className="w-[78px] justify-center"
+                        >
+                          <ExternalLink className="size-3.5" strokeWidth={1.75} />
+                          View
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>

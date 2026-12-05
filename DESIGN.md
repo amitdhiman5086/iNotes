@@ -97,8 +97,8 @@ Loaded via `next/font/google` and wired to Tailwind CSS variables:
 
 Purposeful, quiet motion suited to an `Operate` + `Read` study notebook:
 
-- **Stack:** `motion` (formerly `framer-motion`, free MIT) + CSS transitions. Optional free `Animate UI` shadcn registry primitives only when they clearly improve tactile feedback. **Do NOT use paid/flashy hero packs like Aceternity Pro beams or glowing effects.**
-- **Guidance Skills:** `/impeccable animate` (installed) + optional `emilkowalski/skills` (`emil-design-eng`).
+- **Stack:** `motion` (MIT) + CSS transitions, with no flashy marketing/hero animations on study screens.
+- **Guidance:** `/impeccable animate` contract (`100–300ms`, natural deceleration, `prefers-reduced-motion`).
 - **Timing & Easing:**
   - `100–150ms` — immediate tactile feedback (copy share link checkmark, Draft/Published switch state, save toast, active topic/tag pill indicator via `layoutId`).
   - `150–300ms` — routine state transitions (OpenRouter Assist suggestion panel reveal, split preview swap, mobile sheet/drawer).

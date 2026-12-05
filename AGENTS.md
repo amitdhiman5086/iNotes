@@ -61,3 +61,4 @@ Once Next.js is scaffolded, `package.json` must expose and keep green:
 - **shadcn/ui First**: Always install and use `shadcn/ui` components via CLI (`npx shadcn@latest add ...`); never hand-build duplicate base UI primitives.
 - **Theme Single Source of Truth**: Keep all colors, typography, and surface tokens centralized in `src/config/theme.ts` and `shadcn/ui` CSS variables; never scatter raw hex codes in components.
 - **Purposeful Micro-Animations**: Use `motion` + CSS transitions (`100–300ms`, natural easing, `prefers-reduced-motion`), guided by `/impeccable animate` (no flashy marketing/hero animations on study screens).
+- **Own-Product Authorship Only**: Never add third-party person names, inspiration credits, or external GitHub repo links to project docs, code, or UI copy unless explicitly required by a software license.

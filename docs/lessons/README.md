@@ -27,3 +27,9 @@ Every bug, `review-loop` catch, or failed release check gets logged here so futu
 - **What Went Wrong:** (1) `parseDiagramNodes` stripped single-word `Answer (less guessing)` as if `Answer` were a Mermaid node ID; (2) `==[^=]+==` failed whenever highlighted text contained `=` (e.g., `==RAG = ...==`).
 - **Permanent Rule:** Only strip Mermaid IDs on `[]` / `(())` / `flowchart` blocks, use lazy `.+?` for delimited inline tokens, and always inspect rendered note copy in a real browser.
 - **Enforced In:** `tests/unit/parse-note.test.ts` + `src/lib/markdown/parse-note.ts` + `src/components/notes/note-reader.tsx`.
+
+### [2026-12-05] Keep Conditional Action Slots Fixed-Width Beside State Toggles
+- **Trigger:** User feedback on Admin `Publish` toggle shifting adjacent buttons.
+- **What Went Wrong:** Mounting/unmounting the `View` button and letting the `draft`/`published` badge resize shifted neighboring controls horizontally under the user's pointer.
+- **Permanent Rule:** Keep conditional action controls in fixed-width disabled slots and give state badges a fixed `min-w` so toggling causes 0px layout shift.
+- **Enforced In:** `src/components/admin/admin-shell.tsx` + Admin browser layout-shift verification.

@@ -16,7 +16,7 @@ Primary user is the solo owner: a daily learner capturing notes in their own wor
 
 ## Product Purpose
 
-Personal visual revision notebook (inspired by `chetannada/Namaste-AI`), turning raw daily notes written in the owner's own voice into live web visual notes (handwritten-style typography and lightweight boxes-and-arrows diagrams — never static scanned images).
+Personal visual revision notebook turning raw daily notes written in the owner's own voice into live web visual notes (handwritten-style typography and lightweight boxes-and-arrows diagrams — never static scanned images).
 
 ## Positioning
 
@@ -34,7 +34,7 @@ Daily learning capture happens in a private owner-only Admin Dashboard (create, 
 
 ## Evidence on Hand
 
-Greenfield workspace; `chetannada/Namaste-AI` serves as conceptual inspiration for visual handwritten study notes (rendered live as web UI rather than static images).
+Greenfield personal product workspace with local fixture notes in `src/data/sample-notes.ts` prior to Supabase persistence.
 
 ## Product Principles
 

@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# iNotes
 
-## Getting Started
+Personal visual revision notebook that renders daily notes written in your own words into handwritten-style study pages and live boxes-and-arrows diagrams.
 
-First, run the development server:
+## Local Development & Verification
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev        # Start local Next.js dev server
+npm run typecheck  # Strict TypeScript check
+npm run lint       # ESLint checks
+npm test           # Vitest unit tests
+npm run build      # Production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Canonical Project Docs
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [PRODUCT.md](PRODUCT.md) — Product scope, v1/v2 boundaries, and principles.
+- [DESIGN.md](DESIGN.md) — Field Notebook tokens, `shadcn/ui` rules, and micro-animations.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Supabase schema, routes, OpenRouter contract, and slices.
+- [NOTE_FORMAT.md](NOTE_FORMAT.md) — Extended Markdown syntax and anti-slop AI rules.
+- [AGENTS.md](AGENTS.md) — Universal engineering rules and Release Factory workflow.
