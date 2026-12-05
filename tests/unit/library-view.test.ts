@@ -47,13 +47,14 @@ describe("filterLibraryNotes", () => {
 });
 
 function renderWithIntl(element: React.ReactElement) {
+  const providerProps: React.ComponentProps<typeof NextIntlClientProvider> = {
+    locale: DEFAULT_LOCALE,
+    messages: enMessages,
+    timeZone: "UTC",
+    children: element,
+  };
   return renderToStaticMarkup(
-    createElement(NextIntlClientProvider, {
-      locale: DEFAULT_LOCALE,
-      messages: enMessages,
-      timeZone: "UTC",
-      children: element,
-    })
+    createElement(NextIntlClientProvider, providerProps)
   );
 }
 

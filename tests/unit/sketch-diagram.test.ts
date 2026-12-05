@@ -12,13 +12,14 @@ function renderWithIntl(
   element: React.ReactElement,
   messages: typeof enMessages = enMessages
 ) {
+  const providerProps: React.ComponentProps<typeof NextIntlClientProvider> = {
+    locale: DEFAULT_LOCALE,
+    messages,
+    timeZone: "UTC",
+    children: element,
+  };
   return renderToStaticMarkup(
-    createElement(NextIntlClientProvider, {
-      locale: DEFAULT_LOCALE,
-      messages,
-      timeZone: "UTC",
-      children: element,
-    })
+    createElement(NextIntlClientProvider, providerProps)
   );
 }
 
