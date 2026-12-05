@@ -33,3 +33,9 @@ Every bug, `review-loop` catch, or failed release check gets logged here so futu
 - **What Went Wrong:** Mounting/unmounting the `View` button and letting the `draft`/`published` badge resize shifted neighboring controls horizontally under the user's pointer.
 - **Permanent Rule:** Keep conditional action controls in fixed-width disabled slots and give state badges a fixed `min-w` so toggling causes 0px layout shift.
 - **Enforced In:** `src/components/admin/admin-shell.tsx` + Admin browser layout-shift verification.
+
+### [2026-12-05] Fail Closed When Staging Preview Auth Blocks Live Verification
+- **Trigger:** `release-verify` on PR #5 (`v0.2.0`) against `https://i-notes-git-develop-amit-dhimans-projects.vercel.app`.
+- **What Went Wrong:** Staging preview returned `HTTP/2 302` (`Protected by Vercel Authentication`), `vc curl` lacked CLI login, and share-link access was denied, preventing `/api/health` and live UI verification.
+- **Permanent Rule:** Never mark `release:ready` without verified Staging `/api/health` (200) and live browser checks when UI files changed; label `needs-human` with the exact auth blocker and ensure `vc login` or `VERCEL_OIDC_TOKEN` is configured before release verification.
+- **Enforced In:** `.agents/skills/release-verify/SKILL.md` + Release Factory gate.
