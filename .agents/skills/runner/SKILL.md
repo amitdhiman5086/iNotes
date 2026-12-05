@@ -87,7 +87,10 @@ Resolves #<n>
 *(Add `Closes #<sub>` for sub-issues; omit empty bullets.)*
 
 - If the PR is a draft, mark it ready (`gh pr ready <pr>`). Request owner review (`gh pr edit <pr> --add-reviewer <owner>`), add `agent-pr-ready`, and remove `agent-working` and `needs-human`.
-- **Screenshots** (when `review-loop` returned PNGs): post 1 `<!-- runner:screenshots -->` comment via logged-in browser upload to GitHub's comment box (extracting generated markdown URLs without double-submitting) or via `agent-screenshots` branch (`pr-<n>/<file>?raw=true`) when `Screenshot branch: allowed`.
+- **Screenshots** (required on visual PRs — `review-loop` must supply `.screenshots/*.png` or an explicit blocker): post 1 `<!-- runner:screenshots -->` comment using the first working method:
+  1. **Connected logged-in browser** (`chrome-devtools` MCP `--autoConnect` or logged-in Chrome): open the PR in a **non-isolated** tab (owner's GitHub session), call `upload_file` on the comment box dropzone (`$TMPDIR/*.png` when `chrome-devtools-mcp` scopes paths to `os.tmpdir()`), wait until `https://github.com/user-attachments/assets/...` URLs replace `Uploading…`, clear `#new_comment_field` without submitting, close the tab, and post via `gh pr comment <pr> --body-file <file>`.
+  2. **Screenshot branch**: push to `agent-screenshots` (`pr-<n>/<file>?raw=true`) only when `Screenshot branch: allowed`.
+  - If neither works on a visual PR, never fail silently: add `Screenshots: not posted (<exact reason>)` to the PR `## Notes` and run report.
 
 ### 5. Stuck (safe draft fallback)
 After 3 failed check fixes, open `must-fix` after 2 review loops, human-only blocker, or >3h stale run:

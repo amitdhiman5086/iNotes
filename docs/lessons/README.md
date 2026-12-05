@@ -39,3 +39,9 @@ Every bug, `review-loop` catch, or failed release check gets logged here so futu
 - **What Went Wrong:** Staging preview returned `HTTP/2 302` (`Protected by Vercel Authentication`), `vc curl` lacked CLI login, and share-link access was denied, preventing `/api/health` and live UI verification.
 - **Permanent Rule:** Never mark `release:ready` without verified Staging `/api/health` (200) and live browser checks when UI files changed; label `needs-human` with the exact auth blocker and ensure `vc login` or `VERCEL_OIDC_TOKEN` is configured before release verification.
 - **Enforced In:** `.agents/skills/release-verify/SKILL.md` + Release Factory gate.
+
+### [2026-12-05] Enforce Visual PR Screenshots via Connected Chrome DevTools MCP
+- **Trigger:** PR #7 (`feat(auth): add Supabase SSR auth, /login page, and /admin guard`) shipped without UI screenshots despite touching visual files.
+- **What Went Wrong:** `review-loop` verified the UI without saving PNGs to `.screenshots/`, local runner config lacked `- Browser: chrome-devtools MCP (--autoConnect)`, and `runner` silently skipped screenshots when `Screenshot branch: not allowed`. Additionally, `chrome-devtools-mcp` defaults `--workspace` to `os.tmpdir()` (`$TMPDIR`), rejecting repo-relative screenshot/upload paths unless `$TMPDIR` is used as the staging path.
+- **Permanent Rule:** Every visual PR must capture desktop (`1440px`) and mobile (`390px`) PNGs (via `$TMPDIR` into `.screenshots/` when using `chrome-devtools-mcp`) and upload them to a `<!-- runner:screenshots -->` PR comment using the owner's logged-in Chrome (`--autoConnect`, non-isolated tab) or explicitly record `Screenshots: not posted (<reason>)` in PR `## Notes`.
+- **Enforced In:** `.agents/skills/review-loop/SKILL.md` + `.agents/skills/runner/SKILL.md` + local runner config (`Browser: chrome-devtools MCP (--autoConnect)`).
