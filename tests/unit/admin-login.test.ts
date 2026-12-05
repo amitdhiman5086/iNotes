@@ -4,9 +4,14 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "../../messages/en.json";
 import { renderWithIntl } from "./admin-login-helper";
+import AdminLayout from "@/app/admin/layout";
+import AdminPage from "@/app/admin/page";
 import LoginPage from "@/app/login/page";
+import { AdminInventory } from "@/components/admin/admin-inventory";
+import { AdminShell } from "@/components/admin/admin-shell";
 import { LoginForm } from "@/components/auth/login-form";
-import { DEFAULT_LOCALE, ROUTES } from "@/config/constants";
+import { DEFAULT_LOCALE, ROUTES, getNotePath } from "@/config/constants";
+import { SAMPLE_NOTES } from "@/data/sample-notes";
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
@@ -46,5 +51,55 @@ describe("LoginPage", () => {
     const html = renderToStaticMarkup(jsx);
 
     expect(html).toContain(enMessages.Login.loading);
+  });
+});
+
+describe("AdminShell & /admin routes", () => {
+  it("renders localized server header, fixed-width action slots, and client leaves", async () => {
+    const jsx = await AdminShell({ initialNotes: SAMPLE_NOTES });
+    const html = renderWithIntl(jsx);
+
+    expect(html).toContain(enMessages.Admin.title);
+    expect(html).toContain(enMessages.Admin.description);
+    expect(html).toContain(enMessages.Common.publicLibrary);
+    expect(html).toContain(`href="${ROUTES.home}"`);
+    expect(html).toContain("min-w-[110px]");
+    expect(html).toContain(enMessages.Admin.signOut);
+    expect(html).toContain(enMessages.Admin.inventoryTitle);
+    expect(html).toContain("min-w-[76px]");
+    expect(html).toContain("w-[78px]");
+    expect(html).toContain(enMessages.Admin.copyLink);
+    expect(html).toContain(enMessages.Admin.view);
+    expect(html).toContain(enMessages.Admin.tabsRoadmap);
+  });
+
+  it("renders localized Suspense fallbacks for AdminPage and AdminLayout", async () => {
+    const pageHtml = renderToStaticMarkup(await AdminPage());
+    const layoutHtml = renderToStaticMarkup(
+      await AdminLayout({ children: createElement("div") })
+    );
+
+    expect(pageHtml).toContain(enMessages.Admin.loading);
+    expect(layoutHtml).toContain(enMessages.Admin.checkingSession);
+  });
+
+  it("renders disabled View button for draft notes and link for published notes", () => {
+    const publishedNote = { ...SAMPLE_NOTES[0], status: "published" as const };
+    const draftNote = {
+      ...SAMPLE_NOTES[0],
+      id: "draft-note",
+      slug: "draft-slug",
+      status: "draft" as const,
+    };
+    const html = renderWithIntl(
+      createElement(AdminInventory, {
+        initialNotes: [publishedNote, draftNote],
+      })
+    );
+
+    expect(html).toContain(`href="${getNotePath(publishedNote.slug)}"`);
+    expect(html).toContain(`title="${enMessages.Admin.publishToViewTitle}"`);
+    expect(html).toContain(enMessages.Admin.statusPublished);
+    expect(html).toContain(enMessages.Admin.statusDraft);
   });
 });
