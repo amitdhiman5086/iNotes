@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Caveat, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { getThemeStyleVars } from "@/config/theme";
@@ -43,6 +44,7 @@ export default function RootLayout({
       <body className="bg-field-grid text-foreground font-sans min-h-full flex flex-col">
         <MotionProvider>{children}</MotionProvider>
         <Toaster theme="light" />
+        <Analytics />
       </body>
     </html>
   );
