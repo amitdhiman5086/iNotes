@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -18,7 +17,6 @@ import { sanitizeNextPath } from "@/lib/supabase/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,8 +44,8 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         return;
       }
 
-      router.replace(sanitizeNextPath(redirectTo));
-      router.refresh();
+      setPassword("");
+      window.location.assign(sanitizeNextPath(redirectTo));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not sign in");
       setIsSubmitting(false);

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, ExternalLink, LogOut, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -26,7 +25,6 @@ export function AdminShell({
 }: {
   initialNotes: SampleNoteRecord[];
 }) {
-  const router = useRouter();
   const [notes, setNotes] = useState(initialNotes);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -40,8 +38,9 @@ export function AdminShell({
         setIsSigningOut(false);
         return;
       }
-      router.replace("/login");
-      router.refresh();
+      // Full document navigation clears Next.js <Activity> hidden route state and segment caches.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not sign out");
       setIsSigningOut(false);
@@ -95,6 +94,7 @@ export function AdminShell({
             size="sm"
             onClick={handleSignOut}
             disabled={isSigningOut}
+            className="min-w-[110px] justify-center"
           >
             <LogOut className="size-4" strokeWidth={1.75} />
             {isSigningOut ? "Signing out..." : "Sign Out"}

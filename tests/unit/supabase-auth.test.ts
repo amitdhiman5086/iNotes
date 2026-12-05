@@ -15,6 +15,12 @@ vi.mock("next/headers", () => ({
   })),
 }));
 
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((target: string) => {
+    throw new Error(`NEXT_REDIRECT:${target}`);
+  }),
+}));
+
 const ORIGINAL_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ORIGINAL_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -69,21 +75,31 @@ describe("validateSupabaseEnv & hasSupabaseEnv", () => {
 });
 
 describe("sanitizeNextPath & resolveAuthRedirect", () => {
-  it("rejects external, protocol-relative, backslash, and /login loop paths", () => {
+  it("rejects external, protocol-relative, backslash, dot-normalized, and /login loop paths", () => {
     expect(sanitizeNextPath(undefined)).toBe("/admin");
     expect(sanitizeNextPath("https://evil.com/admin")).toBe("/admin");
     expect(sanitizeNextPath("//evil.com/admin")).toBe("/admin");
+    expect(sanitizeNextPath("/.//evil.com")).toBe("/admin");
+    expect(sanitizeNextPath("/..//evil.com")).toBe("/admin");
+    expect(sanitizeNextPath("/x/..//evil.com")).toBe("/admin");
     expect(sanitizeNextPath("/\\evil.com")).toBe("/admin");
     expect(sanitizeNextPath("/login")).toBe("/admin");
+    expect(sanitizeNextPath("/LOGIN")).toBe("/admin");
     expect(sanitizeNextPath("/login?next=/admin")).toBe("/admin");
     expect(sanitizeNextPath("/admin/notes/123?tab=edit")).toBe(
       "/admin/notes/123?tab=edit"
     );
   });
 
-  it("redirects unauthenticated /admin requests to /login and preserves deep subpaths", () => {
+  it("redirects unauthenticated /admin and .segments requests to /login and preserves deep subpaths", () => {
     expect(
       resolveAuthRedirect({ pathname: "/admin", isAuthenticated: false })
+    ).toBe("/login");
+    expect(
+      resolveAuthRedirect({
+        pathname: "/admin.segments/admin/__PAGE__.segment",
+        isAuthenticated: false,
+      })
     ).toBe("/login");
     expect(
       resolveAuthRedirect({
@@ -103,7 +119,7 @@ describe("sanitizeNextPath & resolveAuthRedirect", () => {
     ).toBe("/admin");
     expect(
       resolveAuthRedirect({
-        pathname: "/login",
+        pathname: "/LOGIN",
         isAuthenticated: true,
         nextParam: "/admin/notes/abc",
       })
@@ -112,7 +128,7 @@ describe("sanitizeNextPath & resolveAuthRedirect", () => {
       resolveAuthRedirect({
         pathname: "/login",
         isAuthenticated: true,
-        nextParam: "//evil.com",
+        nextParam: "/.//evil.com",
       })
     ).toBe("/admin");
     expect(

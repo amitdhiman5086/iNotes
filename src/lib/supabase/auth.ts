@@ -57,10 +57,13 @@ export function sanitizeNextPath(nextPath?: string | null): string {
 
   try {
     const parsed = new URL(trimmed, "http://localhost");
+    const lowerPath = parsed.pathname.toLowerCase();
     if (
       parsed.origin !== "http://localhost" ||
-      parsed.pathname === "/login" ||
-      parsed.pathname.startsWith("/login/")
+      !parsed.pathname.startsWith("/") ||
+      parsed.pathname.startsWith("//") ||
+      lowerPath === "/login" ||
+      lowerPath.startsWith("/login/")
     ) {
       return "/admin";
     }
@@ -77,18 +80,23 @@ export function resolveAuthRedirect(input: {
   nextParam?: string | null;
 }): string | null {
   const { pathname, search = "", isAuthenticated, nextParam } = input;
+  const lowerPath = pathname.toLowerCase();
 
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+  if (
+    lowerPath === "/admin" ||
+    lowerPath.startsWith("/admin/") ||
+    lowerPath.startsWith("/admin.")
+  ) {
     if (isAuthenticated) {
       return null;
     }
-    if (pathname === "/admin" && !search) {
+    if ((lowerPath === "/admin" && !search) || lowerPath.startsWith("/admin.")) {
       return "/login";
     }
     return `/login?next=${encodeURIComponent(`${pathname}${search}`)}`;
   }
 
-  if (pathname === "/login" && isAuthenticated) {
+  if (lowerPath === "/login" && isAuthenticated) {
     return sanitizeNextPath(nextParam);
   }
 

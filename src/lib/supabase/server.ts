@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
-import { validateSupabaseEnv } from "./auth";
+import { hasSupabaseEnv, validateSupabaseEnv } from "./auth";
 
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
@@ -25,4 +26,28 @@ export async function createSupabaseServerClient() {
       },
     },
   });
+}
+
+export async function requireOwnerUser() {
+  if (
+    !hasSupabaseEnv({
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    })
+  ) {
+    await cookies();
+    redirect("/login");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    redirect("/login");
+  }
+
+  return user;
 }
