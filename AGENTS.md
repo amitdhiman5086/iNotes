@@ -9,6 +9,7 @@ Single source of truth for all coding agents (Antigravity, Claude Code, Codex, C
 Read before making product, design, or architectural changes:
 
 - [PRODUCT.md](PRODUCT.md) — Locked product truth, v1 vs v2 scope, principles.
+- [ROADMAP.md](ROADMAP.md) — Locked 6-phase product roadmap and active phase breakdown.
 - [NOTE_FORMAT.md](NOTE_FORMAT.md) — Extended Markdown syntax and OpenRouter anti-slop contract.
 - [DESIGN.md](DESIGN.md) — Visual palette, `shadcn/ui` token mapping, typography, diagram style, and micro-animations.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Supabase schema, routes, auth, OpenRouter integration, and vertical slices.
@@ -62,3 +63,4 @@ Once Next.js is scaffolded, `package.json` must expose and keep green:
 - **Theme Single Source of Truth**: Keep all colors, typography, and surface tokens centralized in `src/config/theme.ts` and `shadcn/ui` CSS variables; never scatter raw hex codes in components.
 - **Purposeful Micro-Animations**: Use `motion` + CSS transitions (`100–300ms`, natural easing, `prefers-reduced-motion`), guided by `/impeccable animate` (no flashy marketing/hero animations on study screens).
 - **Own-Product Authorship Only**: Never add third-party person names, inspiration credits, or external GitHub repo links to project docs, code, or UI copy unless explicitly required by a software license.
+- **Local verification only (No GitHub Actions)**: Never add `.github/workflows/` CI files; run all verification gates locally via `runner`, `review-loop`, and `release-verify`.

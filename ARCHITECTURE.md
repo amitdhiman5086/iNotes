@@ -23,7 +23,6 @@ iNotes/
 ├── tests/
 │   ├── unit/                       # Parser, OpenRouter guards, helpers (Vitest)
 │   └── e2e/                        # Playwright smoke checks (Staging & Production)
-├── .github/workflows/              # CI & Release Factory verification workflows
 ├── .env.example                    # Required env var names only (zero secrets)
 └── src/
     ├── app/
@@ -133,4 +132,4 @@ Each slice maps cleanly to a small GitHub issue and PR (`amit/* -> develop`):
 2. **Slice 2 — Extended Markdown Parser & Sketchy Diagram Engine:** Parse `diagram`, `:::example`, `:::factcheck` (preserving v2 `:::flashcard`), render responsive hand-drawn SVG boxes-and-arrows, full unit tests.
 3. **Slice 3 — Supabase Schema, RLS & Owner Auth:** Timestamped SQL migration, RLS policies, `/login`, protected `/admin` middleware, live DB reads on `/` and `/notes/[slug]`.
 4. **Slice 4 — Admin Dashboard CRUD & Micro-Animations:** Create/edit/delete notes, Draft/Published switch, split Markdown editor + live preview, copy share link, purposeful `motion` tactile micro-animations.
-5. **Slice 5 — OpenRouter Anti-Slop Assist & Release Gates:** `POST /api/ai/format`, Admin Assist preview/apply flow, Playwright E2E smoke suite (`tests/e2e/smoke.spec.ts`), and GitHub Actions CI checks.
+5. **Slice 5 — OpenRouter Anti-Slop Assist & Release Gates:** `POST /api/ai/format`, Admin Assist preview/apply flow, Playwright E2E smoke suite (`tests/e2e/smoke.spec.ts`), and local factory verification gates.
