@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import enMessages from "../../messages/en.json";
+import {
+  ALL_TOPICS_KEY,
+  APP_NAME,
+  COPY_FEEDBACK_MS,
+  DEFAULT_LOCALE,
+  ROUTES,
+  SUPPORTED_LOCALES,
+  getNotePath,
+} from "@/config/constants";
+
+describe("central constants", () => {
+  it("defines app identity, locale defaults, and feedback timing", () => {
+    expect(APP_NAME).toBe("iNotes");
+    expect(DEFAULT_LOCALE).toBe("en");
+    expect(SUPPORTED_LOCALES).toContain("en");
+    expect(COPY_FEEDBACK_MS).toBeGreaterThan(0);
+    expect(ALL_TOPICS_KEY).toBe("all");
+  });
+
+  it("defines canonical route paths and note path builder", () => {
+    expect(ROUTES.home).toBe("/");
+    expect(ROUTES.notes).toBe("/notes");
+    expect(ROUTES.login).toBe("/login");
+    expect(ROUTES.admin).toBe("/admin");
+    expect(ROUTES.apiHealth).toBe("/api/health");
+    expect(getNotePath("how-rag-works")).toBe("/notes/how-rag-works");
+  });
+});
+
+describe("messages/en.json catalog", () => {
+  it("contains required top-level namespaces and non-empty strings", () => {
+    expect(Object.keys(enMessages)).toEqual(
+      expect.arrayContaining([
+        "Metadata",
+        "Common",
+        "Library",
+        "NoteReader",
+        "Diagram",
+        "Login",
+        "Admin",
+      ])
+    );
+
+    for (const [namespace, entries] of Object.entries(enMessages)) {
+      expect(typeof entries).toBe("object");
+      for (const [key, value] of Object.entries(entries)) {
+        expect(typeof value, `${namespace}.${key}`).toBe("string");
+        expect(value.trim().length, `${namespace}.${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("includes metadata and core navigation copy", () => {
+    expect(enMessages.Metadata.title).toContain(APP_NAME);
+    expect(enMessages.Common.appName).toBe(APP_NAME);
+  });
+});
