@@ -57,11 +57,15 @@ export async function AdminShell({
           <TabsTrigger value={ADMIN_TABS.setup}>{t("tabsRoadmap")}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value={ADMIN_TABS.notes} className="space-y-4">
+        <TabsContent
+          value={ADMIN_TABS.notes}
+          keepMounted
+          className="space-y-4"
+        >
           <AdminInventory initialNotes={initialNotes} />
         </TabsContent>
 
-        <TabsContent value={ADMIN_TABS.setup}>
+        <TabsContent value={ADMIN_TABS.setup} keepMounted>
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-hand text-2xl font-bold">

@@ -18,7 +18,7 @@ export function SignOutButton() {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signOut();
       if (error) {
-        toast.error(error.message);
+        toast.error(error.message || t("signOutError"));
         setIsSigningOut(false);
         return;
       }

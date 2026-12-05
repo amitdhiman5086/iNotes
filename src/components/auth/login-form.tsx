@@ -34,7 +34,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       });
 
       if (error) {
-        toast.error(error.message);
+        toast.error(error.message || t("errorFallback"));
         setIsSubmitting(false);
         return;
       }

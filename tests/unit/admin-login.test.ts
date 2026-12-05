@@ -71,6 +71,10 @@ describe("AdminShell & /admin routes", () => {
     expect(html).toContain(enMessages.Admin.copyLink);
     expect(html).toContain(enMessages.Admin.view);
     expect(html).toContain(enMessages.Admin.tabsRoadmap);
+    expect(html).toContain(enMessages.Admin.roadmapTitle);
+    expect(html).toContain(enMessages.Admin.roadmapSlice2Label);
+    expect(html).toContain(ROUTES.login);
+    expect(html).toContain(ROUTES.apiAiFormat);
   });
 
   it("renders localized Suspense fallbacks for AdminPage and AdminLayout", async () => {
