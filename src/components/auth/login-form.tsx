@@ -1,22 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { ArrowLeft, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sanitizeNextPath } from "@/lib/supabase/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
+  const t = useTranslations("Login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,7 +21,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail || !password) {
-      toast.error("Enter email and password");
+      toast.error(t("missingCredentials"));
       return;
     }
 
@@ -47,74 +42,46 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       setPassword("");
       window.location.assign(sanitizeNextPath(redirectTo));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not sign in");
+      toast.error(err instanceof Error ? err.message : t("errorFallback"));
       setIsSubmitting(false);
     }
   }
 
   return (
-    <div className="w-full max-w-md space-y-4">
-      <Card>
-        <CardHeader className="space-y-1">
-          <h1 className="font-hand text-3xl font-bold leading-none text-foreground">
-            Owner Sign In
-          </h1>
-          <CardDescription>
-            Sign in to manage notes, publish toggles, and AI Assist.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="owner@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={isSubmitting}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={isSubmitting}
-                required
-              />
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isSubmitting}
-            >
-              <Lock className="size-4" strokeWidth={1.75} />
-              {isSubmitting ? "Signing in..." : "Sign In"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <div className="flex justify-center">
-        <Link
-          href="/"
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          <ArrowLeft className="size-4" strokeWidth={1.75} />
-          Public Library
-        </Link>
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <div className="space-y-1.5">
+        <Label htmlFor="email">{t("emailLabel")}</Label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder={t("emailPlaceholder")}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          disabled={isSubmitting}
+          required
+        />
       </div>
-    </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="password">{t("passwordLabel")}</Label>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          disabled={isSubmitting}
+          required
+        />
+      </div>
+
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <Lock className="size-4" strokeWidth={1.75} />
+        {isSubmitting ? t("submitting") : t("submit")}
+      </Button>
+    </form>
   );
 }
