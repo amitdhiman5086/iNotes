@@ -1,6 +1,5 @@
-"use client";
-
-import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
+import { MotionFigure } from "@/components/notes/motion-figure";
 import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
 import type { DiagramNode } from "@/lib/markdown/parse-note";
 
@@ -75,6 +74,7 @@ export function SketchDiagram({
   caption,
   styleMode = INOTES_THEME.diagramStyle,
 }: SketchDiagramProps) {
+  const t = useTranslations("Diagram");
   if (nodes.length === 0) return null;
 
   const isSketch = styleMode === "sketch";
@@ -86,18 +86,13 @@ export function SketchDiagram({
   const markerId = isSketch ? "inotes-arrow-sketch" : "inotes-arrow-tech";
 
   return (
-    <motion.figure
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: INOTES_THEME.motion.ease }}
-      className="my-6 rounded-xl border border-border bg-secondary/75 p-4"
-    >
+    <MotionFigure className="my-6 rounded-xl border border-border bg-secondary/75 p-4">
       <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="font-hand text-xl font-bold text-foreground">
-          {caption || "Visual Flow"}
+          {caption || t("defaultCaption")}
         </span>
         <span className="min-w-24 text-right font-mono text-[11px]">
-          {isSketch ? "Sketch SVG" : "Technical SVG"}
+          {isSketch ? t("sketchBadge") : t("technicalBadge")}
         </span>
       </figcaption>
 
@@ -105,7 +100,7 @@ export function SketchDiagram({
         viewBox={`0 0 ${viewWidth} ${viewHeight}`}
         className="block h-auto w-full"
         role="img"
-        aria-label={caption || `Flow diagram with ${nodes.length} steps`}
+        aria-label={caption || t("defaultAriaLabel", { count: nodes.length })}
       >
         <defs>
           {isSketch ? (
@@ -221,6 +216,6 @@ export function SketchDiagram({
           );
         })}
       </svg>
-    </motion.figure>
+    </MotionFigure>
   );
 }

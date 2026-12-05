@@ -1,9 +1,26 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
+import enMessages from "../../messages/en.json";
 import { NoteReader } from "@/components/notes/note-reader";
 import { SketchDiagram } from "@/components/notes/sketch-diagram";
+import { DEFAULT_LOCALE } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";
+
+function renderWithIntl(
+  element: React.ReactElement,
+  messages: typeof enMessages = enMessages
+) {
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: DEFAULT_LOCALE,
+      messages,
+      timeZone: "UTC",
+      children: element,
+    })
+  );
+}
 
 const NODES = [
   { label: "Query", sub: "raw" },
@@ -51,17 +68,17 @@ Just a paragraph without diagrams.
 
 describe("SketchDiagram", () => {
   it("renders hand-drawn <path> node shapes by default (sketch mode)", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithIntl(
       createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
     );
 
-    expect(html).toContain("Sketch SVG");
+    expect(html).toContain(enMessages.Diagram.sketchBadge);
     expect(html).toContain("<path");
     expect(html).not.toContain("<rect");
   });
 
   it("renders crisp <rect> node shapes in technical mode", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithIntl(
       createElement(SketchDiagram, {
         nodes: NODES,
         caption: "Flow",
@@ -69,28 +86,44 @@ describe("SketchDiagram", () => {
       })
     );
 
-    expect(html).toContain("Technical SVG");
+    expect(html).toContain(enMessages.Diagram.technicalBadge);
     expect(html).toContain("<rect");
+  });
+
+  it("uses localized Diagram messages for fallback caption, aria-label, and badges", () => {
+    const html = renderWithIntl(createElement(SketchDiagram, { nodes: NODES }), {
+      ...enMessages,
+      Diagram: {
+        ...enMessages.Diagram,
+        defaultCaption: "Localized Flow",
+        sketchBadge: "Localized Sketch",
+        defaultAriaLabel: "Localized {count} steps",
+      },
+    });
+
+    expect(html).toContain("Localized Flow");
+    expect(html).toContain("Localized Sketch");
+    expect(html).toContain('aria-label="Localized 2 steps"');
   });
 });
 
 describe("NoteReader diagram mode toggle", () => {
   it("renders Sketch and Technical tabs when the note contains a diagram", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithIntl(
       createElement(NoteReader, { note: NOTE_WITH_DIAGRAM })
     );
 
-    expect(html).toContain("Sketch");
-    expect(html).toContain("Technical");
-    expect(html).toContain("Sketch SVG");
+    expect(html).toContain(enMessages.NoteReader.sketchMode);
+    expect(html).toContain(enMessages.NoteReader.technicalMode);
+    expect(html).toContain(enMessages.Diagram.sketchBadge);
   });
 
   it("omits diagram mode tabs when the note has no diagrams", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithIntl(
       createElement(NoteReader, { note: NOTE_WITHOUT_DIAGRAM })
     );
 
-    expect(html).not.toContain("Sketch");
-    expect(html).not.toContain("Technical");
+    expect(html).not.toContain(enMessages.NoteReader.sketchMode);
+    expect(html).not.toContain(enMessages.NoteReader.technicalMode);
   });
 });
