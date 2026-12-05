@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SketchDiagram } from "@/components/notes/sketch-diagram";
+import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 import { parseExtendedMarkdown } from "@/lib/markdown/parse-note";
 
@@ -53,7 +55,17 @@ function renderInlineFormatting(text: string): ReactNode[] {
 
 export function NoteReader({ note }: { note: SampleNoteRecord }) {
   const [copied, setCopied] = useState(false);
+  const [diagramStyle, setDiagramStyle] = useState<DiagramStyle>(
+    INOTES_THEME.diagramStyle
+  );
   const parsed = parseExtendedMarkdown(note.contentMd);
+  const hasDiagrams = parsed.blocks.some((block) => block.type === "diagram");
+
+  function handleDiagramStyleChange(value: unknown) {
+    if (value === "sketch" || value === "technical") {
+      setDiagramStyle(value);
+    }
+  }
 
   async function handleCopyShareLink() {
     const shareUrl = `${window.location.origin}/notes/${note.slug}`;
@@ -78,7 +90,23 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
           All notes
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {hasDiagrams ? (
+            <Tabs
+              value={diagramStyle}
+              onValueChange={handleDiagramStyleChange}
+              aria-label="Diagram style"
+            >
+              <TabsList className="group-data-horizontal/tabs:h-7">
+                <TabsTrigger value="sketch" className="min-w-[74px] text-xs">
+                  Sketch
+                </TabsTrigger>
+                <TabsTrigger value="technical" className="min-w-[74px] text-xs">
+                  Technical
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          ) : null}
           <Button
             type="button"
             variant="outline"
@@ -180,6 +208,7 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
                   key={index}
                   nodes={block.nodes}
                   caption={block.caption}
+                  styleMode={diagramStyle}
                 />
               );
             }

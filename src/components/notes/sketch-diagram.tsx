@@ -96,7 +96,7 @@ export function SketchDiagram({
         <span className="font-hand text-xl font-bold text-foreground">
           {caption || "Visual Flow"}
         </span>
-        <span className="font-mono text-[11px]">
+        <span className="min-w-24 text-right font-mono text-[11px]">
           {isSketch ? "Sketch SVG" : "Technical SVG"}
         </span>
       </figcaption>
