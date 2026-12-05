@@ -20,13 +20,15 @@ iNotes/
 │   └── design-explorer.html        # Reference taste explorer
 ├── supabase/
 │   └── migrations/                 # Timestamped SQL migrations with rollback notes
+├── messages/
+│   └── en.json                     # Default i18n message catalog (next-intl; drop-in ready for es.json, etc.)
 ├── tests/
 │   ├── unit/                       # Parser, OpenRouter guards, helpers (Vitest)
 │   └── e2e/                        # Playwright smoke checks (Staging & Production)
 ├── .env.example                    # Required env var names only (zero secrets)
 └── src/
     ├── app/
-    │   ├── layout.tsx              # Fonts (Caveat, Atkinson Hyperlegible, JetBrains Mono) + Toaster
+    │   ├── layout.tsx              # Fonts (Caveat, Atkinson Hyperlegible, JetBrains Mono) + Toaster + NextIntlClientProvider
     │   ├── globals.css             # shadcn/ui CSS tokens synced with src/config/theme.ts
     │   ├── page.tsx                # Public Library (published notes, topic/tag filter, search)
     │   ├── notes/[slug]/page.tsx   # Public Visual Handwritten Note + Live Diagrams
@@ -44,12 +46,20 @@ iNotes/
     │   ├── notes/                  # ExtendedMarkdownView, SketchDiagram, CalloutBlock
     │   └── admin/                  # NoteEditorSplit, OpenRouterAssistPanel, PublishToggle
     ├── config/
-    │   └── theme.ts                # Single editable theme & design token config
+    │   ├── theme.ts                # Single editable theme & design token config
+    │   └── constants.ts            # Shared routes, storage/query keys, and app-wide constants
+    ├── i18n/
+    │   └── request.ts              # next-intl server request locale & message loader
     └── lib/
         ├── supabase/               # browser.ts, server.ts, auth.ts
         ├── markdown/               # Extended Markdown parser & diagram AST extractor
         └── openrouter/             # Client, anti-slop system prompt, response sanitizer
 ```
+
+### Component & i18n Boundaries
+
+- **Server-First Donut/Sandwich Composition:** Keep pages, layouts, data fetchers, and static presentation as React Server Components. Push `"use client"` down to the smallest interactive leaves (filters, toggles, copy buttons, forms) and pass Server Component `children`/slots into Client wrappers when state wraps server-rendered content.
+- **Centralized i18n & Constants:** Read all user-facing UI strings from `messages/<locale>.json` via `next-intl` (`getTranslations` on server, `useTranslations` on client leaves) and import shared non-UI literals (routes, defaults, query keys) from `src/config/constants.ts`.
 
 ---
 
