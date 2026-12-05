@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Copy, ExternalLink, Sparkles } from "lucide-react";
+import { ArrowLeft, Copy, ExternalLink, LogOut, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -25,6 +26,26 @@ export function AdminShell({
   initialNotes: SampleNoteRecord[];
 }) {
   const [notes, setNotes] = useState(initialNotes);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        toast.error(error.message);
+        setIsSigningOut(false);
+        return;
+      }
+      // Full document navigation clears Next.js <Activity> hidden route state and segment caches.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not sign out");
+      setIsSigningOut(false);
+    }
+  }
 
   function toggleStatus(id: string, checked: boolean) {
     const nextStatus: NoteStatus = checked ? "published" : "draft";
@@ -59,13 +80,26 @@ export function AdminShell({
           </p>
         </div>
 
-        <Link
-          href="/"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <ArrowLeft className="size-4" strokeWidth={1.75} />
-          Public Library
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <ArrowLeft className="size-4" strokeWidth={1.75} />
+            Public Library
+          </Link>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            className="min-w-[110px] justify-center"
+          >
+            <LogOut className="size-4" strokeWidth={1.75} />
+            {isSigningOut ? "Signing out..." : "Sign Out"}
+          </Button>
+        </div>
       </header>
 
       <Tabs defaultValue="notes" className="space-y-4">
