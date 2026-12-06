@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminShell } from "@/features/admin/components/admin-shell";
 import { SAMPLE_NOTES } from "@/data/sample-notes";
 import { requireOwnerUser } from "@/lib/supabase/server";
 

@@ -1,4 +1,4 @@
-import { LibraryView } from "@/components/notes/library-view";
+import { LibraryView } from "@/features/notes/components/library-view";
 import { getPublishedSampleNotes } from "@/data/sample-notes";
 
 export default function HomePage() {

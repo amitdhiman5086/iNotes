@@ -7,6 +7,7 @@ import {
   DEFAULT_LOCALE,
   ROUTES,
   SUPPORTED_LOCALES,
+  getFolderPath,
   getNotePath,
 } from "@/config/constants";
 import { getStaticRequestConfig } from "@/i18n/request";
@@ -26,7 +27,10 @@ describe("central constants", () => {
     expect(ROUTES.login).toBe("/login");
     expect(ROUTES.admin).toBe("/admin");
     expect(ROUTES.apiHealth).toBe("/api/health");
+    expect(ROUTES.folders).toBe("/folders");
+    expect(ROUTES.apiMcp).toBe("/api/mcp");
     expect(getNotePath("how-rag-works")).toBe("/notes/how-rag-works");
+    expect(getFolderPath("backend-series")).toBe("/folders/backend-series");
   });
 });
 

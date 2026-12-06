@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
-import { NoteReader } from "@/components/notes/note-reader";
-import { SketchDiagram } from "@/components/notes/sketch-diagram";
+import { NoteReader } from "@/features/notes/components/note-reader";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { DEFAULT_LOCALE, ROUTES } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 

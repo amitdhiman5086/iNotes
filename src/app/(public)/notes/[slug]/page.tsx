@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { NoteReader } from "@/components/notes/note-reader";
+import { NoteReader } from "@/features/notes/components/note-reader";
 import { getSampleNoteBySlug } from "@/data/sample-notes";
 
 async function NoteLoader({
