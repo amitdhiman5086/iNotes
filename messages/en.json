@@ -1,0 +1,87 @@
+{
+  "Metadata": {
+    "title": "iNotes — Visual Revision Notebook",
+    "description": "Personal handwritten-style study notes and live boxes-and-arrows diagrams in your own words."
+  },
+  "Common": {
+    "appName": "iNotes",
+    "copyShareLink": "Copy share link",
+    "copied": "Copied",
+    "copyLinkSuccess": "Share link copied",
+    "copyLinkError": "Could not copy link",
+    "publicLibrary": "Public Library",
+    "admin": "Admin",
+    "adminDashboard": "Admin Dashboard"
+  },
+  "Library": {
+    "tagline": "Visual revision notes and diagrams in my own words.",
+    "filterSectionAria": "Filter and search notes",
+    "searchPlaceholder": "Search notes, topics, or #tags...",
+    "searchAria": "Search published notes",
+    "topicGroupAria": "Filter by topic",
+    "allTopics": "All",
+    "notesListAria": "Published notes list",
+    "emptyTitle": "No matching notes yet",
+    "emptyDescription": "Try clearing your search or switching back to All topics."
+  },
+  "NoteReader": {
+    "loading": "Loading note...",
+    "allNotes": "All notes",
+    "diagramStyleAria": "Diagram style",
+    "sketchMode": "Sketch",
+    "technicalMode": "Technical",
+    "exampleAria": "Concrete recall example",
+    "exampleHeading": "Concrete Example",
+    "factcheckAria": "Fact-check note",
+    "factcheckHeading": "Fact-Check Note"
+  },
+  "Diagram": {
+    "defaultCaption": "Visual Flow",
+    "sketchBadge": "Sketch SVG",
+    "technicalBadge": "Technical SVG",
+    "defaultAriaLabel": "Flow diagram with {count} steps"
+  },
+  "Login": {
+    "loading": "Loading sign-in...",
+    "title": "Owner Sign In",
+    "description": "Sign in to manage notes, publish toggles, and AI Assist.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "owner@example.com",
+    "passwordLabel": "Password",
+    "submit": "Sign In",
+    "submitting": "Signing in...",
+    "missingCredentials": "Enter email and password",
+    "errorFallback": "Could not sign in"
+  },
+  "Admin": {
+    "loading": "Loading dashboard...",
+    "checkingSession": "Checking session...",
+    "title": "Admin Dashboard",
+    "description": "Manage daily visual notes, publish toggles, and OpenRouter AI Assist.",
+    "signOut": "Sign Out",
+    "signingOut": "Signing out...",
+    "signOutError": "Could not sign out",
+    "tabsNotes": "Notes ({count})",
+    "tabsRoadmap": "Slice Roadmap",
+    "inventoryTitle": "Notebook Inventory",
+    "inventoryDescription": "{published} published, {draft} draft. Toggle status below to preview local visibility behavior before Supabase wiring (Slice 3).",
+    "statusPublished": "published",
+    "statusDraft": "draft",
+    "statusToast": "Preview status set to {status}",
+    "publishLabel": "Publish",
+    "togglePublishAria": "Toggle publish for {title}",
+    "copyLink": "Copy Link",
+    "view": "View",
+    "publishToViewTitle": "Publish note to view publicly",
+    "roadmapTitle": "Next Build Slices",
+    "roadmapDescription": "Slice 1 (scaffold, theme.ts, shadcn/ui, motion, Public Library & diagram reader) is active. Upcoming PR Factory issues wire persistence and AI Assist:",
+    "roadmapSlice2Label": "Slice 2:",
+    "roadmapSlice2Text": "Extended parser hardening + technical/sketch diagram toggle.",
+    "roadmapSlice3Label": "Slice 3:",
+    "roadmapSlice3Text": "Supabase SQL migration, RLS, and owner <code>{route}</code> guard.",
+    "roadmapSlice4Label": "Slice 4:",
+    "roadmapSlice4Text": "Split Markdown editor, create/edit/delete, live preview sync.",
+    "roadmapSlice5Label": "Slice 5:",
+    "roadmapSlice5Text": "OpenRouter <code>{route}</code> anti-slop Assist + Playwright E2E checks."
+  }
+}

@@ -31,11 +31,11 @@ Classify findings strictly:
 - **`minor`**: naming, style preference, or non-rule code smell.
 
 ## 3. Live browser UI check (visual diffs only)
-1. Read `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`, `package.json`, and `.env` / `.env.local` / `.env.example` (plus runner `UI preview` config) for exact local host and port (e.g. `app.localhost:<port>`).
+1. Read `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`, `package.json`, and `.env` / `.env.local` / `.env.example` (plus runner `UI preview` and `Browser` config) for exact local host, port (e.g. `app.localhost:<port>`), and browser tool (e.g. `chrome-devtools` MCP `--autoConnect`).
 2. In a git worktree, run the dev server from **that worktree** on a non-conflicting port and rewrite copied `.env` callback/domain ports so redirects stay on the worktree server.
-3. Inspect changed views at desktop and mobile widths for layout breaks, overflow, broken interactions, and console errors.
-4. On the final pass, save `<screen>-desktop.png` and `<screen>-mobile.png` in `.screenshots/` (add `.screenshots/` to `.git/info/exclude`). Clean up test data and stop servers started for the check.
-5. If browser tools or required services/secrets are unavailable, record the exact blocker in 1 line and continue.
+3. Use an `isolatedContext` tab for clean app testing, inspect changed views at desktop (`1440px`) and mobile (`390px`, via `emulate`) widths for layout breaks, overflow, broken interactions, and console errors.
+4. **Required on visual diffs**: on the final pass, save `<screen>-desktop.png` and `<screen>-mobile.png` in `.screenshots/` (add `.screenshots/` to `.git/info/exclude`). When `chrome-devtools-mcp` restricts `filePath` to OS temp (`os.tmpdir()` / `$TMPDIR`), capture to `$TMPDIR/*.png` and copy into `.screenshots/`. Clean up test data and stop servers started for the check.
+5. Never silently omit screenshots on a visual diff. If browser tools or required services/secrets are unavailable, record `Screenshots: blocked (<exact 1-line reason>)` and continue.
 
 ## 4. `must-fix`-only fix loop (max 2 loops)
 - **Zero `must-fix` findings** → **Pass immediately** (`minor` notes **never** trigger a rebuild or re-review loop).
@@ -50,5 +50,5 @@ Do **not** post inline PR comments or verbose `Checked/Skipped/Fixed` logs. Retu
 - `Status`: `pass` | `stuck`
 - `Risk`: `Two-way` | `One-way (<migration, env, or contract reason>)`
 - `Disputed`: 1 bullet per unresolved coder/reviewer disagreement *(omit if none)*
-- `Screenshots`: `.screenshots/*.png` paths + 5-word captions *(omit if none)*
+- `Screenshots`: `.screenshots/*.png` paths + 5-word captions, or `blocked (<reason>)` on visual diffs *(omit only when no visual files changed)*
 - `Rule candidate`: on `/agent-improve` runs caused by an undocumented repo convention, 1 proposed bullet for `AGENTS.md` *(omit otherwise)*

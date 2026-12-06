@@ -1,0 +1,31 @@
+/**
+ * Single centralized source of truth for app-wide non-UI literals, routes, and locale defaults.
+ */
+export const APP_NAME = "iNotes" as const;
+
+export const DEFAULT_LOCALE = "en" as const;
+export const SUPPORTED_LOCALES = [DEFAULT_LOCALE] as const;
+export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
+
+export const COPY_FEEDBACK_MS = 1600;
+export const ALL_TOPICS_KEY = "all" as const;
+
+export const ROUTES = {
+  home: "/",
+  notes: "/notes",
+  login: "/login",
+  admin: "/admin",
+  adminNew: "/admin/new",
+  adminNotes: "/admin/notes",
+  apiHealth: "/api/health",
+  apiAiFormat: "/api/ai/format",
+} as const;
+
+export const ADMIN_TABS = {
+  notes: "notes",
+  setup: "setup",
+} as const;
+
+export function getNotePath(slug: string): string {
+  return `${ROUTES.notes}/${slug}`;
+}

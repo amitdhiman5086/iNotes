@@ -25,6 +25,7 @@ Read before making product, design, or architectural changes:
 1. **PR Factory (`amit/*` -> `develop`)**:
    - Every issue builds on an isolated feature branch (`amit/<short-slug>`).
    - PRs target `develop` (Staging / Vercel Preview).
+   - Dependent issues whose prerequisite PR is still open (`agent-pr-ready`) build as stacked PRs off the dependency PR's head branch (`--base <dep-branch>`) and retarget to `develop` when the parent PR merges.
    - Human or `review-loop` gates every PR before merge.
 2. **Release Factory (`develop` -> `main`)**:
    - Merged PRs accumulate on `develop` (Staging).
@@ -61,6 +62,8 @@ Once Next.js is scaffolded, `package.json` must expose and keep green:
 - **Reversible migrations**: All database changes live in timestamped files under `supabase/migrations/` with explicit rollback notes.
 - **shadcn/ui First**: Always install and use `shadcn/ui` components via CLI (`npx shadcn@latest add ...`); never hand-build duplicate base UI primitives.
 - **Theme Single Source of Truth**: Keep all colors, typography, and surface tokens centralized in `src/config/theme.ts` and `shadcn/ui` CSS variables; never scatter raw hex codes in components.
+- **Zero Hardcoded Strings & i18n First**: Never hardcode user-facing UI strings directly in components or pages; store all UI copy in `messages/<locale>.json` (`messages/en.json` default, wired via `next-intl` for full i18n support) and centralize shared non-UI literals (routes, keys, defaults) in `src/config/constants.ts`.
+- **Server Components First (Donut/Sandwich Pattern)**: Default every page and component to a React Server Component; minimize `"use client"` by using the donut/sandwich composition pattern (pass Server Component `children`/slots through thin Client Component wrappers and push `"use client"` down to the smallest interactive leaves).
 - **Purposeful Micro-Animations**: Use `motion` + CSS transitions (`100–300ms`, natural easing, `prefers-reduced-motion`), guided by `/impeccable animate` (no flashy marketing/hero animations on study screens).
 - **Own-Product Authorship Only**: Never add third-party person names, inspiration credits, or external GitHub repo links to project docs, code, or UI copy unless explicitly required by a software license.
 - **Local verification only (No GitHub Actions)**: Never add `.github/workflows/` CI files; run all verification gates locally via `runner`, `review-loop`, and `release-verify`.
