@@ -64,8 +64,9 @@ describe("LibraryView", () => {
 
     expect(html).toContain(enMessages.Common.appName);
     expect(html).toContain(enMessages.Library.tagline);
-    expect(html).toContain(enMessages.Common.adminDashboard);
-    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.login}"`);
+    expect(html).not.toContain(enMessages.Common.adminDashboard);
     expect(html).toContain(enMessages.Library.allTopics);
     expect(html).toContain(enMessages.Library.searchPlaceholder);
     expect(html).toContain(`href="${getNotePath("rag-basics")}"`);
