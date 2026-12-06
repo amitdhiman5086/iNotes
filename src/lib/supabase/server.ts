@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
+import { ROUTES } from "@/config/constants";
 import { hasSupabaseEnv, validateSupabaseEnv } from "./auth";
 
 export async function createSupabaseServerClient() {
@@ -36,7 +37,7 @@ export async function requireOwnerUser() {
     })
   ) {
     await cookies();
-    redirect("/login");
+    redirect(ROUTES.login);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -46,7 +47,7 @@ export async function requireOwnerUser() {
   } = await supabase.auth.getUser();
 
   if (error || !user) {
-    redirect("/login");
+    redirect(ROUTES.login);
   }
 
   return user;
