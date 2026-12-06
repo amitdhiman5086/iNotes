@@ -22,7 +22,8 @@
     "allTopics": "All",
     "notesListAria": "Published notes list",
     "emptyTitle": "No matching notes yet",
-    "emptyDescription": "Try clearing your search or switching back to All topics."
+    "emptyDescription": "Try clearing your search or switching back to All topics.",
+    "adminUnlockedAria": "Owner dashboard access"
   },
   "NoteReader": {
     "loading": "Loading note...",

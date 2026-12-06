@@ -148,7 +148,6 @@ Fact body
         Common: {
           ...enMessages.Common,
           copyShareLink: "Localized Copy",
-          admin: "Localized Admin",
         },
         NoteReader: {
           ...enMessages.NoteReader,
@@ -162,9 +161,9 @@ Fact body
     );
 
     expect(html).toContain(`href="${ROUTES.home}"`);
-    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.login}"`);
     expect(html).toContain("Localized Copy");
-    expect(html).toContain("Localized Admin");
     expect(html).toContain("Localized Back");
     expect(html).toContain("Localized Sketch");
     expect(html).toContain("Localized Tech");
