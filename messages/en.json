@@ -55,6 +55,7 @@
   },
   "Admin": {
     "loading": "Loading dashboard...",
+    "checkingSession": "Checking session...",
     "title": "Admin Dashboard",
     "description": "Manage daily visual notes, publish toggles, and OpenRouter AI Assist.",
     "signOut": "Sign Out",
@@ -73,6 +74,14 @@
     "view": "View",
     "publishToViewTitle": "Publish note to view publicly",
     "roadmapTitle": "Next Build Slices",
-    "roadmapDescription": "Slice 1 (scaffold, theme.ts, shadcn/ui, motion, Public Library & diagram reader) is active. Upcoming PR Factory issues wire persistence and AI Assist:"
+    "roadmapDescription": "Slice 1 (scaffold, theme.ts, shadcn/ui, motion, Public Library & diagram reader) is active. Upcoming PR Factory issues wire persistence and AI Assist:",
+    "roadmapSlice2Label": "Slice 2:",
+    "roadmapSlice2Text": "Extended parser hardening + technical/sketch diagram toggle.",
+    "roadmapSlice3Label": "Slice 3:",
+    "roadmapSlice3Text": "Supabase SQL migration, RLS, and owner <code>{route}</code> guard.",
+    "roadmapSlice4Label": "Slice 4:",
+    "roadmapSlice4Text": "Split Markdown editor, create/edit/delete, live preview sync.",
+    "roadmapSlice5Label": "Slice 5:",
+    "roadmapSlice5Text": "OpenRouter <code>{route}</code> anti-slop Assist + Playwright E2E checks."
   }
 }

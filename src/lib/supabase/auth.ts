@@ -1,3 +1,5 @@
+import { ROUTES } from "@/config/constants";
+
 export type SupabaseEnv = {
   url: string;
   anonKey: string;
@@ -52,7 +54,7 @@ export function sanitizeNextPath(nextPath?: string | null): string {
     trimmed.startsWith("//") ||
     trimmed.includes("\\")
   ) {
-    return "/admin";
+    return ROUTES.admin;
   }
 
   try {
@@ -62,14 +64,14 @@ export function sanitizeNextPath(nextPath?: string | null): string {
       parsed.origin !== "http://localhost" ||
       !parsed.pathname.startsWith("/") ||
       parsed.pathname.startsWith("//") ||
-      lowerPath === "/login" ||
-      lowerPath.startsWith("/login/")
+      lowerPath === ROUTES.login ||
+      lowerPath.startsWith(`${ROUTES.login}/`)
     ) {
-      return "/admin";
+      return ROUTES.admin;
     }
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
-    return "/admin";
+    return ROUTES.admin;
   }
 }
 
@@ -83,20 +85,23 @@ export function resolveAuthRedirect(input: {
   const lowerPath = pathname.toLowerCase();
 
   if (
-    lowerPath === "/admin" ||
-    lowerPath.startsWith("/admin/") ||
-    lowerPath.startsWith("/admin.")
+    lowerPath === ROUTES.admin ||
+    lowerPath.startsWith(`${ROUTES.admin}/`) ||
+    lowerPath.startsWith(`${ROUTES.admin}.`)
   ) {
     if (isAuthenticated) {
       return null;
     }
-    if ((lowerPath === "/admin" && !search) || lowerPath.startsWith("/admin.")) {
-      return "/login";
+    if (
+      (lowerPath === ROUTES.admin && !search) ||
+      lowerPath.startsWith(`${ROUTES.admin}.`)
+    ) {
+      return ROUTES.login;
     }
-    return `/login?next=${encodeURIComponent(`${pathname}${search}`)}`;
+    return `${ROUTES.login}?next=${encodeURIComponent(`${pathname}${search}`)}`;
   }
 
-  if (lowerPath === "/login" && isAuthenticated) {
+  if (lowerPath === ROUTES.login && isAuthenticated) {
     return sanitizeNextPath(nextParam);
   }
 
