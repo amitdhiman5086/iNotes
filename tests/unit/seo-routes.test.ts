@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_APP_URL, ROUTES } from "@/config/constants";
+import { DEFAULT_APP_URL, ROUTES, getNotePath } from "@/config/constants";
+import { SAMPLE_NOTES, getPublishedSampleNotes } from "@/data/sample-notes";
 import { resolveAppOrigin } from "@/lib/site-url";
 import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { config as proxyConfig } from "@/proxy";
 
 describe("resolveAppOrigin", () => {
   afterEach(() => {
@@ -47,5 +50,40 @@ describe("robots.ts", () => {
       },
     ]);
     expect(result.sitemap).toBe(`https://notes.dhimxn.in${ROUTES.sitemap}`);
+  });
+});
+
+describe("sitemap.ts", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("outputs home and published note URLs only while excluding drafts and private routes", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://notes.dhimxn.in");
+
+    const entries = sitemap();
+    const urls = entries.map((entry) => entry.url);
+    const published = getPublishedSampleNotes();
+    const drafts = SAMPLE_NOTES.filter((note) => note.status !== "published");
+
+    expect(urls).toContain("https://notes.dhimxn.in");
+    for (const note of published) {
+      expect(urls).toContain(`https://notes.dhimxn.in${getNotePath(note.slug)}`);
+    }
+    for (const draft of drafts) {
+      expect(urls).not.toContain(
+        `https://notes.dhimxn.in${getNotePath(draft.slug)}`
+      );
+    }
+    expect(urls.some((url) => url.includes(ROUTES.admin))).toBe(false);
+    expect(urls.some((url) => url.includes(ROUTES.login))).toBe(false);
+    expect(urls.some((url) => url.includes(ROUTES.apiMcp))).toBe(false);
+  });
+});
+
+describe("proxy matcher", () => {
+  it("excludes robots.txt and sitemap.xml from auth session proxy", () => {
+    expect(proxyConfig.matcher[0]).toContain("robots.txt");
+    expect(proxyConfig.matcher[0]).toContain("sitemap.xml");
   });
 });
