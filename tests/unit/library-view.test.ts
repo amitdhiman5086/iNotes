@@ -73,6 +73,14 @@ describe("LibraryView", () => {
     expect(html).toContain("RAG Basics");
   });
 
+  it("renders search input inside a form and hides admin entry initially", () => {
+    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES }));
+
+    expect(html).toMatch(/<form[^>]*>[\s\S]*<input[^>]*type="search"/);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(enMessages.Library.adminUnlockedAria);
+  });
+
   it("renders localized empty state when no notes exist", () => {
     const html = renderWithIntl(createElement(LibraryView, { notes: [] }));
 
