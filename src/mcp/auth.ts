@@ -1,8 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-
-function sha256Digest(value: string): Buffer {
-  return createHash("sha256").update(value, "utf8").digest();
-}
+import { verifyTimingSafeSecret } from "@/lib/timing-safe";
 
 export function extractBearerToken(
   authorizationHeader: string | null | undefined
@@ -16,13 +12,5 @@ export function verifyMcpBearerToken(
   bearerToken: string | null | undefined,
   expectedToken: string | undefined
 ): boolean {
-  if (!bearerToken || !expectedToken) {
-    return false;
-  }
-  const actual = bearerToken.trim();
-  const expected = expectedToken.trim();
-  if (!actual || !expected) {
-    return false;
-  }
-  return timingSafeEqual(sha256Digest(actual), sha256Digest(expected));
+  return verifyTimingSafeSecret(bearerToken, expectedToken);
 }
