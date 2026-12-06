@@ -81,7 +81,7 @@ Loaded via `next/font/google` and wired to Tailwind CSS variables:
 
 - **Install, don't hand-roll:** Every base UI primitive MUST be installed via `npx shadcn@latest add <component>` into `src/components/ui/` (e.g., `button`, `input`, `textarea`, `tabs`, `badge`, `switch`, `dialog`, `sheet`, `select`, `dropdown-menu`, `sonner`, `skeleton`, `separator`, `card`, `label`).
 - **No duplicate primitives:** Never create custom base buttons, inputs, modals, toggles, or toast systems from scratch.
-- **Composition:** Feature components under `src/components/notes/` and `src/components/admin/` compose `shadcn/ui` primitives using semantic Tailwind classes (`bg-card`, `text-foreground`, `border-border`, `bg-primary`, `text-muted-foreground`).
+- **Composition:** Feature components under `src/features/` and registered blocks under `src/blocks/` compose `shadcn/ui` primitives using semantic Tailwind classes (`bg-card`, `text-foreground`, `border-border`, `bg-primary`, `text-muted-foreground`).
 - **Server-First Composition (Donut/Sandwich Pattern):** Keep shells and static presentation as Server Components; isolate `"use client"` to thin interactive leaves passing Server `children`/slots.
 - **Centralized Copy & i18n:** Pull all UI labels, placeholders, empty states, and toasts from `messages/<locale>.json` via `next-intl` and shared literals from `src/config/constants.ts`.
 

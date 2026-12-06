@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { AdminInventory } from "@/components/admin/admin-inventory";
-import { SignOutButton } from "@/components/admin/sign-out-button";
+import { AdminInventory } from "@/features/admin/components/admin-inventory";
+import { SignOutButton } from "@/features/admin/components/sign-out-button";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,

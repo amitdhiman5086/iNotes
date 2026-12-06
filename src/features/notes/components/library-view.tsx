@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { BookOpen, PenLine } from "lucide-react";
-import { LibraryFilterList } from "@/components/notes/library-filter-list";
+import { LibraryFilterList } from "@/features/notes/components/library-filter-list";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";

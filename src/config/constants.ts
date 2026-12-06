@@ -13,12 +13,14 @@ export const ALL_TOPICS_KEY = "all" as const;
 export const ROUTES = {
   home: "/",
   notes: "/notes",
+  folders: "/folders",
   login: "/login",
   admin: "/admin",
   adminNew: "/admin/new",
   adminNotes: "/admin/notes",
   apiHealth: "/api/health",
   apiAiFormat: "/api/ai/format",
+  apiMcp: "/api/mcp",
 } as const;
 
 export const ADMIN_TABS = {
@@ -28,4 +30,8 @@ export const ADMIN_TABS = {
 
 export function getNotePath(slug: string): string {
   return `${ROUTES.notes}/${slug}`;
+}
+
+export function getFolderPath(slug: string): string {
+  return `${ROUTES.folders}/${slug}`;
 }

@@ -7,8 +7,8 @@ import {
   DiagramModeProvider,
   DiagramModeSlot,
   DiagramModeToggle,
-} from "@/components/notes/note-reader-controls";
-import { SketchDiagram } from "@/components/notes/sketch-diagram";
+} from "@/features/notes/components/note-reader-controls";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
