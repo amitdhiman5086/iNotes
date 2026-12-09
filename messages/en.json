@@ -165,7 +165,11 @@
     "typeArrowFlow": "Arrow flow",
     "typeSketch": "Sketch",
     "typeToggle": "Toggle",
-    "typeColumns": "Columns"
+    "typeColumns": "Columns",
+    "typeFlashcard": "Flashcard",
+    "flashcardFrontLabel": "Question",
+    "flashcardBackLabel": "Answer",
+    "flashcardReveal": "Reveal answer"
   },
   "BlockEditor": {
     "invalidHint": "Not valid yet. The preview keeps the last valid version.",
@@ -217,6 +221,8 @@
     "diagramNodeLabelField": "Node {n} label",
     "diagramNodeSubField": "Node {n} subtitle (optional)",
     "toggleSummary": "Summary",
+    "flashcardFront": "Front (question)",
+    "flashcardBack": "Back (answer)",
     "columnsCount": "Columns per row",
     "columnsCountOption": "{count} columns"
   },

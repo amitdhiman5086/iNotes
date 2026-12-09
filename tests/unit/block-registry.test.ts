@@ -163,6 +163,7 @@ describe("v1 block catalog", () => {
     "sketch",
     "toggle",
     "columns",
+    "flashcard",
   ];
 
   it("blockRegistry registers exactly the v1 types", () => {
@@ -209,6 +210,26 @@ describe("v1 block catalog", () => {
       }
     }
     vi.unstubAllEnvs();
+  });
+
+  it("flashcard validateProps requires front and back spans", () => {
+    const flashcard = blockRegistry.get("flashcard")!;
+    const spans = [{ text: "x" }];
+    expect(flashcard.validateProps({ front: spans, back: spans })).toBe(true);
+    expect(flashcard.validateProps({ front: spans })).toBe(false);
+    expect(flashcard.validateProps({ front: spans, back: [] })).toBe(false);
+  });
+
+  it("flashcard toPlainText joins front and back", () => {
+    expect(
+      blockRegistry.extractPlainText([
+        {
+          id: "f",
+          type: "flashcard",
+          props: { front: [{ text: "Q?" }], back: [{ text: "A." }] },
+        },
+      ])
+    ).toBe("Q?\nA.");
   });
 
   it("columns validateProps accepts 2|3 only", () => {

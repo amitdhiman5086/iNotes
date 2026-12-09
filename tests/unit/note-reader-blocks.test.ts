@@ -138,6 +138,22 @@ describe("toggle block", () => {
   });
 });
 
+describe("flashcard block", () => {
+  it("renders aria-pressed=false toggle, front visible and back face aria-hidden/inert", () => {
+    const html = renderNote([
+      {
+        id: "f",
+        type: "flashcard",
+        props: { front: [{ text: "Front text" }], back: [{ text: "Back text" }] },
+      },
+    ]);
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"/);
+    expect(html).toContain(enMessages.Blocks.flashcardReveal);
+    expect(html).toMatch(/aria-hidden="true"[^>]*inert=""[^>]*>[\s\S]*Back text/);
+    expect(html).toMatch(/aria-hidden="false"[^>]*>[\s\S]*Front text/);
+  });
+});
+
 describe("columns block", () => {
   const cell = (id: string, text: string): BlockInstance => ({
     id,
