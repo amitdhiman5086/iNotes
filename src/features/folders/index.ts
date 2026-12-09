@@ -1,3 +1,9 @@
+export {
+  getPublishedFolderBySlug,
+  listPublishedFolders,
+  mapFolderRow,
+} from "@/features/folders/queries";
+export type { FolderRow } from "@/features/folders/queries";
 export { buildFolderTree } from "@/features/folders/tree";
 export type {
   FolderRecord,
