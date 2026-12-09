@@ -143,7 +143,7 @@ create table public.notes (
 - **RLS on `public.folders` and `public.notes`:**
   - `anon` + `authenticated` (`SELECT`): allowed only when `status = 'published'`.
   - `authenticated` owner (`auth.uid() = owner_id`): full `SELECT`, `INSERT`, `UPDATE`, `DELETE`.
-- **Image Storage (Phase 4):** Uploaded `image` block assets live in the `note-images` Supabase Storage bucket (5 MiB limit; png/jpeg/webp/gif/avif, no SVG). The bucket is public, so images are read through their public object URL; there is no public `SELECT` policy, so objects cannot be listed. Owner-only `SELECT`/`INSERT`/`UPDATE`/`DELETE` policies require the path `<auth.uid()>/<note-id>/<file>`.
+- **Image Storage (Phase 4):** Uploaded `image` block assets live in the `note-images` Supabase Storage bucket (5 MiB limit; png/jpeg/webp/gif/avif, no SVG). The bucket is public, so images are read through their public object URL; there is no public `SELECT` policy, so objects cannot be listed. Owner-only `SELECT`/`INSERT`/`UPDATE`/`DELETE` policies require the first path segment to be `auth.uid()` (convention: `<auth.uid()>/<note-id>/<file>`).
 - Next.js `src/proxy.ts` refreshes Supabase sessions and redirects unauthenticated `/admin/*` requests to `/login`.
 
 ---

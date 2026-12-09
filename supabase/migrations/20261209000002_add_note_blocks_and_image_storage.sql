@@ -15,6 +15,8 @@
 alter table public.notes
   add column if not exists blocks jsonb not null default '[]'::jsonb;
 alter table public.notes
+  drop constraint if exists notes_blocks_is_array;
+alter table public.notes
   add constraint notes_blocks_is_array check (jsonb_typeof(blocks) = 'array');
 alter table public.notes
   alter column content_md set default '';
