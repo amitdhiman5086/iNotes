@@ -54,3 +54,16 @@ export function getFolderPath(slug: string): string {
 }
 
 export const FOLDER_PARENT_NONE_VALUE = "none" as const;
+
+export const BLOCK_LIMITS = {
+  headingMax: 200,
+  spanTextMax: 2000,
+  spansMax: 100,
+  listItemsMax: 50,
+  captionMax: 300,
+  altMax: 300,
+  titleMax: 120,
+  codeMax: 20000,
+  languageMax: 24,
+  filenameMax: 120,
+} as const;
