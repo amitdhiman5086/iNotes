@@ -155,7 +155,15 @@
     "calloutWarningHeading": "Warning",
     "codeCopy": "Copy code",
     "codeCopied": "Copied",
-    "codeCopyError": "Could not copy code"
+    "codeCopyError": "Could not copy code",
+    "typeHeading": "Heading",
+    "typeParagraph": "Paragraph",
+    "typeList": "List",
+    "typeCode": "Code",
+    "typeCallout": "Callout",
+    "typeImage": "Image",
+    "typeArrowFlow": "Arrow flow",
+    "typeSketch": "Sketch"
   },
   "BlockEditor": {
     "invalidHint": "Not valid yet. The preview keeps the last valid version.",
@@ -191,6 +199,7 @@
     "calloutTitle": "Title (optional)",
     "calloutText": "Text",
     "imageStoragePath": "Stored image: {path}",
+    "imageUseStored": "Use stored image",
     "imageUrl": "Image URL (https, replaces the stored image)",
     "imageAlt": "Alt text",
     "imageCaption": "Caption (optional)",
@@ -257,6 +266,7 @@
     "aiFormatting": "Formatting...",
     "aiPreviewLabel": "Preview",
     "aiInsertAction": "Insert",
+    "aiBlocksDropped": "{count, plural, one {# AI block was not inserted because the note reached its block limit.} other {# AI blocks were not inserted because the note reached its block limit.}}",
     "aiErrorUnauthorized": "Your session expired. Sign in again.",
     "aiErrorInvalidRequest": "Those notes could not be sent. Check the text and try again.",
     "aiErrorPayloadTooLarge": "Those notes are too long. Shorten them and try again.",

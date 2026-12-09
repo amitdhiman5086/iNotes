@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { INOTES_THEME } from "@/config/theme";
 import { createDefaultBlock } from "@/features/admin/studio/block-factory";
+import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
 import type { StudioAction } from "@/features/admin/studio/reducer";
 
 const BLOCK_MOTION = {
@@ -29,6 +30,14 @@ const BLOCK_MOTION = {
     ease: INOTES_THEME.motion.ease,
   },
 } as const;
+
+function blockTypeLabel(
+  t: { has: (key: string) => boolean; (key: string): string },
+  type: string
+): string {
+  const key = blockTypeMessageKey(type);
+  return t.has(key) ? t(key) : type;
+}
 
 function BlockCard({
   block,
@@ -42,9 +51,10 @@ function BlockCard({
   dispatch: Dispatch<StudioAction>;
 }) {
   const t = useTranslations("Studio");
+  const tBlocks = useTranslations("Blocks");
   const definition = blockRegistry.get(block.type);
   const Editor = definition?.editor;
-  const label = definition?.label ?? block.type;
+  const label = blockTypeLabel(tBlocks, block.type);
 
   return (
     <Card size="sm">
@@ -112,9 +122,11 @@ export function BlockListEditor({
   dispatch: Dispatch<StudioAction>;
 }) {
   const t = useTranslations("Studio");
-  const options = blockRegistry
-    .list()
-    .map((definition) => ({ value: definition.type, label: definition.label }));
+  const tBlocks = useTranslations("Blocks");
+  const options = blockRegistry.list().map((definition) => ({
+    value: definition.type,
+    label: blockTypeLabel(tBlocks, definition.type),
+  }));
 
   function addBlock(type: string) {
     const block = createDefaultBlock(blockRegistry, type);

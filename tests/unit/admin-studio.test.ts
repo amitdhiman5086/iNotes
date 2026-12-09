@@ -5,7 +5,8 @@ import {
   createBlockId,
   createDefaultBlock,
 } from "@/features/admin/studio/block-factory";
-import { studioReducer } from "@/features/admin/studio/reducer";
+import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
+import { planInsert, studioReducer } from "@/features/admin/studio/reducer";
 import type { BlockInstance } from "@/blocks";
 import {
   NOTE_DEFAULT_TOPIC,
@@ -215,19 +216,25 @@ describe("note Server Actions", () => {
     });
   });
 
-  it("createNote inserts an empty draft, publishes when asked and revalidates", async () => {
-    const { calls } = signIn([
-      { body: [{ id: NOTE_ID }] },
-      { body: [{ id: NOTE_ID }] },
-    ]);
+  it("createNote inserts a published note in a single request and revalidates", async () => {
+    const { calls } = signIn([{ body: [{ id: NOTE_ID }] }]);
     expect(await createNote({ ...META, published: true })).toEqual({
       ok: true,
       data: { id: NOTE_ID },
     });
     expect(calls[0].method).toBe("POST");
-    expect(calls[0].body).toMatchObject({ blocks: [], status: "draft" });
-    expect(calls[1].body).toMatchObject({ status: "published" });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toMatchObject({ blocks: [], status: "published" });
+    expect(calls[0].body).toHaveProperty("published_at");
     expect(revalidatePath).toHaveBeenCalled();
+  });
+
+  it("createNote inserts a draft without published_at", async () => {
+    const { calls } = signIn([{ body: [{ id: NOTE_ID }] }]);
+    await createNote(META);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toMatchObject({ status: "draft" });
+    expect(calls[0].body).not.toHaveProperty("published_at");
   });
 
   it("saveNote reports conflict when no row matches the token", async () => {
@@ -331,6 +338,25 @@ describe("block reorder/delete reducer", () => {
     expect(next).toHaveLength(2);
     expect(next[1].id).not.toBe("a");
     expect(next[1].meta?.author).toBe("ai");
+  });
+
+  it("planInsert reports how many incoming blocks were dropped", () => {
+    const full = Array.from({ length: NOTE_LIMITS.blocksMax }, (_, i) =>
+      heading(`k${i}`)
+    ) as BlockInstance[];
+    expect(planInsert(full, [a, b]).dropped).toBe(2);
+    expect(planInsert(full.slice(1), [a, b])).toMatchObject({ dropped: 1 });
+    expect(planInsert([], [a, b]).dropped).toBe(0);
+  });
+
+  it("has an English label for every registered block type", () => {
+    for (const definition of blockRegistry.list()) {
+      expect(
+        Object.entries(enMessages.Blocks).find(
+          ([key]) => key === blockTypeMessageKey(definition.type)
+        )?.[1]
+      ).toBeTruthy();
+    }
   });
 
   it("honours the block cap", () => {
