@@ -36,6 +36,7 @@ import { AI_FORMAT_ERRORS } from "@/config/constants";
 import enMessages from "../../messages/en.json";
 import { createTryChange, withOptional } from "@/blocks/editors/fields";
 import { headingPropsSchema } from "@/blocks/definitions/heading";
+import { BlockListEditor } from "@/features/admin/components/studio/block-list-editor";
 import { renderWithIntl } from "./admin-login-helper";
 import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
 
@@ -417,6 +418,40 @@ describe("nested container ops", () => {
     expect(
       studioReducer(list, { type: "add", block: leaf("z"), parentId: "nope" })
     ).toBe(list);
+  });
+});
+
+describe("container block card", () => {
+  it("lists child editors and a leaf-only add select", () => {
+    const markup = renderWithIntl(
+      createElement(BlockListEditor, {
+        blocks: [
+          {
+            id: "p",
+            type: "columns",
+            props: { count: 2 },
+            children: [heading("kid") as BlockInstance],
+          },
+          heading("top") as BlockInstance,
+        ],
+        dispatch: () => undefined,
+      })
+    );
+    expect(markup).toContain(enMessages.Studio.childBlocksLegend);
+    expect(markup).toContain(enMessages.Studio.addChildBlockAria);
+    expect(markup).not.toContain(enMessages.Studio.childBlocksEmpty);
+    expect(markup.match(/Heading text/g)).toHaveLength(2);
+    expect(markup.match(enMessages.Studio.addChildBlockAria)).toHaveLength(1);
+  });
+
+  it("shows the empty state for a container without children", () => {
+    const markup = renderWithIntl(
+      createElement(BlockListEditor, {
+        blocks: [{ id: "p", type: "toggle", props: { summary: "More" } }],
+        dispatch: () => undefined,
+      })
+    );
+    expect(markup).toContain(enMessages.Studio.childBlocksEmpty);
   });
 });
 
