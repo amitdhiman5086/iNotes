@@ -242,3 +242,49 @@ describe("callout block", () => {
     ).toBe("T\nbody");
   });
 });
+
+describe("code block", () => {
+  function renderCode(props: Record<string, unknown>) {
+    const def = blockRegistry.get("code")!;
+    return renderToStaticMarkup(
+      createElement(
+        NextIntlClientProvider,
+        {
+          locale: DEFAULT_LOCALE,
+          messages: enMessages,
+          children: def.render({ block: { id: "k", type: "code", props } }),
+        } satisfies ComponentProps<typeof NextIntlClientProvider>
+      )
+    );
+  }
+
+  it("code renders pre/code with language badge and copy button label", () => {
+    const html = renderCode({ code: "ls -la", language: "bash" });
+    expect(html).toContain("<pre");
+    expect(html).toContain("<code>ls -la</code>");
+    expect(html).toContain("bash");
+    expect(html).toContain(`aria-label="${enMessages.Blocks.codeCopy}"`);
+  });
+
+  it("code text is escaped, not injected as HTML", () => {
+    const html = renderCode({ code: "<img src=x onerror=alert(1)>" });
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img");
+  });
+
+  it("rejects language with spaces", () => {
+    expect(
+      blockRegistry.get("code")!.validateProps({ code: "x", language: "my lang" })
+    ).toBe(false);
+  });
+
+  it("toPlainText returns code verbatim", () => {
+    expect(
+      blockRegistry.get("code")!.toPlainText({
+        id: "k",
+        type: "code",
+        props: { code: "a\nb" },
+      })
+    ).toBe("a\nb");
+  });
+});

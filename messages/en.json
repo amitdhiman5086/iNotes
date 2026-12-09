@@ -152,6 +152,9 @@
     "calloutExampleHeading": "Example",
     "calloutFactcheckHeading": "Fact check",
     "calloutTipHeading": "Tip",
-    "calloutWarningHeading": "Warning"
+    "calloutWarningHeading": "Warning",
+    "codeCopy": "Copy code",
+    "codeCopied": "Copied",
+    "codeCopyError": "Could not copy code"
   }
 }
