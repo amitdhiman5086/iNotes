@@ -7,7 +7,7 @@ import {
 } from "@/config/constants";
 import { ownerFolderExists } from "@/features/folders/mutations";
 import { isSlug, slugify } from "@/features/folders/validation";
-import { insertOwnerNote } from "@/features/notes/mutations";
+import { insertOwnerNote, setOwnerNoteStatus } from "@/features/notes/mutations";
 import { toolError, toolOk } from "@/mcp/tools/result";
 import {
   defineMcpTool,
@@ -64,5 +64,30 @@ export function createNoteTool(runtime: ToolRuntime): McpToolDefinition {
         return toolOk({ id: created.data.id, slug });
       });
     }
+  );
+}
+
+const publishNoteInput = z.object({
+  noteId: z.uuid(),
+  published: z.boolean(),
+});
+
+export function publishNoteTool(runtime: ToolRuntime): McpToolDefinition {
+  return defineMcpTool(
+    MCP_TOOL_NAMES.publishNote,
+    publishNoteInput,
+    ({ noteId, published }) =>
+      withOwner(runtime, async ({ client, ownerId }) => {
+        const result = await setOwnerNoteStatus(
+          client,
+          ownerId,
+          noteId,
+          published
+        );
+        if (!result.ok) return toolError(result.error);
+
+        runtime.revalidate();
+        return toolOk({ id: noteId, published });
+      })
   );
 }
