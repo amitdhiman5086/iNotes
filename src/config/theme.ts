@@ -52,6 +52,14 @@ export const INOTES_THEME = {
   },
 } as const;
 
+export function getMotionStyle(ms: number): CSSProperties {
+  const [x1, y1, x2, y2] = INOTES_THEME.motion.ease;
+  return {
+    transitionDuration: `${ms}ms`,
+    transitionTimingFunction: `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
+  };
+}
+
 export function getThemeStyleVars(): CSSProperties {
   const { colors, domain } = INOTES_THEME;
   return {

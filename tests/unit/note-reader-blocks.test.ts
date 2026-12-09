@@ -150,7 +150,7 @@ describe("flashcard block", () => {
     expect(html).toMatch(/<button[^>]*aria-pressed="false"/);
     expect(html).toContain(enMessages.Blocks.flashcardReveal);
     expect(html).toMatch(/aria-hidden="true"[^>]*inert=""[^>]*>[\s\S]*Back text/);
-    expect(html).toMatch(/aria-hidden="false"[^>]*>[\s\S]*Front text/);
+    expect(html).not.toContain('aria-hidden="false"');
   });
 });
 

@@ -9,6 +9,7 @@ import { ToggleEditor } from "@/blocks/editors/toggle-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import { BLOCK_LIMITS } from "@/config/constants";
+import { INOTES_THEME, getMotionStyle } from "@/config/theme";
 
 export const togglePropsSchema = z.strictObject({
   summary: z.string().min(1).max(BLOCK_LIMITS.titleMax),
@@ -27,7 +28,8 @@ export const toggleBlock = defineBlock<ToggleProps>({
     <Collapsible className="rounded-lg border border-border bg-card">
       <CollapsibleTrigger className="group/trigger flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-hand text-lg font-bold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <ChevronRight
-          className="size-4 shrink-0 transition-transform duration-200 group-data-[panel-open]/trigger:rotate-90 motion-reduce:transition-none"
+          className="size-4 shrink-0 transition-transform group-data-[panel-open]/trigger:rotate-90 motion-reduce:transition-none"
+          style={getMotionStyle(INOTES_THEME.motion.normalMs)}
           strokeWidth={1.75}
           aria-hidden="true"
         />
@@ -35,7 +37,8 @@ export const toggleBlock = defineBlock<ToggleProps>({
       </CollapsibleTrigger>
       <CollapsibleContent
         keepMounted
-        className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none"
+        style={getMotionStyle(INOTES_THEME.motion.normalMs)}
+        className="h-(--collapsible-panel-height) overflow-hidden transition-[height] data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none"
       >
         <div className="space-y-4 px-3 pb-3 pt-1">{children}</div>
       </CollapsibleContent>
