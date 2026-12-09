@@ -160,6 +160,7 @@ describe("v1 block catalog", () => {
     "code",
     "image",
     "arrow_flow",
+    "sketch",
   ];
 
   it("blockRegistry registers exactly the v1 types", () => {

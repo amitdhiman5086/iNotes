@@ -12,6 +12,7 @@ import {
   type BlockRegistry,
 } from "@/blocks";
 import { BlockRenderer } from "@/blocks/renderer";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { DEFAULT_LOCALE } from "@/config/constants";
 import { getNoteImagePublicUrl } from "@/lib/supabase/storage";
 
@@ -439,5 +440,55 @@ describe("arrow_flow block", () => {
         props: { caption: "Flow", nodes },
       }),
     ).toBe("Flow\nYour Query -> Vector DB (search)");
+  });
+});
+
+describe("sketch block", () => {
+  const nodes = [{ label: "Cache", sub: "hot" }, { label: "Disk" }];
+
+  it("renders boxes with no marker-end connectors", () => {
+    const html = renderIntl({ id: "s", type: "sketch", props: { nodes } });
+    expect(html).toContain("<path");
+    expect(html).toContain("Cache");
+    expect(html).not.toContain("marker-end");
+    expect(html).not.toContain("<marker");
+  });
+
+  it("sketch technical slot renders <rect>", () => {
+    const html = renderToStaticMarkup(
+      createElement(NextIntlClientProvider, {
+        locale: DEFAULT_LOCALE,
+        messages: enMessages,
+        children: createElement(SketchDiagram, {
+          nodes,
+          styleMode: "technical",
+          connected: false,
+        }),
+      } satisfies ComponentProps<typeof NextIntlClientProvider>),
+    );
+    expect(html).toContain("<rect");
+    expect(html).not.toContain("marker-end");
+  });
+
+  it("SketchDiagram connected=false uses boxes aria label", () => {
+    const html = renderIntl({ id: "s", type: "sketch", props: { nodes } });
+    expect(html).toContain('aria-label="Sketch with 2 boxes"');
+  });
+
+  it("accepts one node, rejects empty nodes and unknown keys", () => {
+    const def = blockRegistry.get("sketch")!;
+    expect(def.validateProps({ nodes: [{ label: "a" }] })).toBe(true);
+    expect(def.validateProps({ nodes: [] })).toBe(false);
+    expect(def.validateProps({ nodes, paths: "M0 0" })).toBe(false);
+  });
+
+  it("toPlainText joins caption and labels", () => {
+    expect(
+      blockRegistry.get("sketch")!.toPlainText({
+        id: "s",
+        type: "sketch",
+        props: { caption: "Layers", nodes },
+      }),
+    ).toBe("Layers\nCache (hot), Disk");
   });
 });

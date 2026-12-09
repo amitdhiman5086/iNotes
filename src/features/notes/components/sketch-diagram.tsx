@@ -7,6 +7,7 @@ interface SketchDiagramProps {
   nodes: DiagramNode[];
   caption?: string;
   styleMode?: DiagramStyle;
+  connected?: boolean;
 }
 
 interface PositionedNode {
@@ -73,6 +74,7 @@ export function SketchDiagram({
   nodes,
   caption,
   styleMode = INOTES_THEME.diagramStyle,
+  connected = true,
 }: SketchDiagramProps) {
   const t = useTranslations("Diagram");
   if (nodes.length === 0) return null;
@@ -100,10 +102,15 @@ export function SketchDiagram({
         viewBox={`0 0 ${viewWidth} ${viewHeight}`}
         className="block h-auto w-full"
         role="img"
-        aria-label={caption || t("defaultAriaLabel", { count: nodes.length })}
+        aria-label={
+          caption ||
+          t(connected ? "defaultAriaLabel" : "boxesAriaLabel", {
+            count: nodes.length,
+          })
+        }
       >
         <defs>
-          {isSketch ? (
+          {!connected ? null : isSketch ? (
             <marker
               id={markerId}
               viewBox="0 0 12 12"
@@ -200,7 +207,7 @@ export function SketchDiagram({
           );
         })}
 
-        {positioned.slice(0, -1).map((from, idx) => {
+        {(connected ? positioned.slice(0, -1) : []).map((from, idx) => {
           const to = positioned[idx + 1];
           const path = buildConnectorPath(from, to, isSketch);
           return (

@@ -61,7 +61,8 @@
     "defaultCaption": "Visual Flow",
     "sketchBadge": "Sketch SVG",
     "technicalBadge": "Technical SVG",
-    "defaultAriaLabel": "Flow diagram with {count} steps"
+    "defaultAriaLabel": "Flow diagram with {count} steps",
+    "boxesAriaLabel": "Sketch with {count} boxes"
   },
   "Login": {
     "loading": "Loading sign-in...",
