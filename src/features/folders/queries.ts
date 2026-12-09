@@ -1,5 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { FolderRecord, FolderStatus } from "@/features/folders/types";
+import { buildFolderTree } from "@/features/folders/tree";
+import type {
+  FolderRecord,
+  FolderStatus,
+  FolderTreeNode,
+} from "@/features/folders/types";
 
 const FOLDERS_TABLE = "folders";
 const FOLDER_COLUMNS =
@@ -67,4 +72,51 @@ export async function getPublishedFolderBySlug(
 
   if (error) throw loadError(error.message, error);
   return data ? mapFolderRow(data) : null;
+}
+
+export async function getPublishedFolderTree(
+  client: SupabaseClient
+): Promise<FolderTreeNode[]> {
+  const folders = await listPublishedFolders(client);
+  return buildFolderTree(folders).filter((node) => node.parentId === null);
+}
+
+export async function listPublishedChildFolders(
+  client: SupabaseClient,
+  parentId: string
+): Promise<FolderRecord[]> {
+  const { data, error } = await client
+    .from(FOLDERS_TABLE)
+    .select(FOLDER_COLUMNS)
+    .eq("parent_id", parentId)
+    .eq("status", PUBLISHED)
+    .order("position", { ascending: true })
+    .order("title", { ascending: true })
+    .overrideTypes<FolderRow[], { merge: false }>();
+
+  if (error) throw loadError(error.message, error);
+  return data.map(mapFolderRow);
+}
+
+export async function listOwnerFolders(
+  client: SupabaseClient,
+  ownerId: string
+): Promise<FolderRecord[]> {
+  const { data, error } = await client
+    .from(FOLDERS_TABLE)
+    .select(FOLDER_COLUMNS)
+    .eq("owner_id", ownerId)
+    .order("position", { ascending: true })
+    .order("title", { ascending: true })
+    .overrideTypes<FolderRow[], { merge: false }>();
+
+  if (error) throw loadError(error.message, error);
+  return data.map(mapFolderRow);
+}
+
+export async function getOwnerFolderTree(
+  client: SupabaseClient,
+  ownerId: string
+): Promise<FolderTreeNode[]> {
+  return buildFolderTree(await listOwnerFolders(client, ownerId));
 }
