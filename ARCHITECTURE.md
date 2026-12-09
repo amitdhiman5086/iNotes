@@ -187,6 +187,8 @@ Never commit real values. Document only variable names in `.env.example`:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase publishable anon key
 - `ADMIN_ENTRY_SECRET` — Server-only secret string for the hidden search trigger
 - `MCP_API_TOKEN` — Server-only bearer token required on every `/api/mcp` request
+- `SUPABASE_SERVICE_ROLE_KEY` — Server-only service-role key used by MCP write tools (bypasses RLS; every write is scoped by `owner_id`)
+- `MCP_OWNER_ID` — Auth user id (uuid) that owns all content written through MCP tools
 - `OPENROUTER_API_KEY` — Server-only OpenRouter API key
 - `OPENROUTER_MODEL` — Configurable OpenRouter model ID
 - `NEXT_PUBLIC_APP_URL` — Canonical app origin (used for share links, sitemap, and E2E base URL)

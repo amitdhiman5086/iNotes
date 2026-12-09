@@ -1,7 +1,10 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createStubClient } from "./supabase-fetch-stub";
 import { createBlockRegistry, defineBlock } from "@/blocks";
 import { MCP_TEMPLATE_INPUT_MAX, ROUTES } from "@/config/constants";
+import { getMcpOwnerContext } from "@/lib/supabase/service";
 import {
   MCP_PROMPT_NAMES,
   MCP_RESOURCE_URIS,
@@ -431,5 +434,63 @@ describe("MCP endpoint handler", () => {
     const challenge = response.headers.get("www-authenticate") ?? "";
     expect(challenge).toContain("https://notes.example.test");
     expect(challenge).not.toContain("evil.example");
+  });
+});
+
+const OWNER_ID = "11111111-1111-4111-8111-111111111111";
+
+describe("MCP service-role owner context", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function stubServiceEnv(overrides: Record<string, string> = {}) {
+    const env: Record<string, string> = {
+      NEXT_PUBLIC_SUPABASE_URL: "http://supabase.test",
+      SUPABASE_SERVICE_ROLE_KEY: "service-test-key",
+      MCP_OWNER_ID: OWNER_ID,
+      ...overrides,
+    };
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+  }
+
+  it("returns the owner id and a client when fully configured", async () => {
+    stubServiceEnv();
+    const context = await getMcpOwnerContext();
+    expect(context?.ownerId).toBe(OWNER_ID);
+    expect(context?.client).toBeDefined();
+  });
+
+  it.each([
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "MCP_OWNER_ID",
+  ])("fails closed when %s is missing", async (name) => {
+    stubServiceEnv({ [name]: "" });
+    await expect(getMcpOwnerContext()).resolves.toBeNull();
+  });
+
+  it("fails closed when the owner id is not a uuid", async () => {
+    stubServiceEnv({ MCP_OWNER_ID: "not-a-uuid" });
+    await expect(getMcpOwnerContext()).resolves.toBeNull();
+  });
+
+  it("is never imported from a client component", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walk(path);
+        else if (/\.(ts|tsx)$/.test(entry.name)) {
+          const source = readFileSync(path, "utf8");
+          if (
+            /^["']use client["']/m.test(source) &&
+            source.includes("@/lib/supabase/service")
+          ) {
+            offenders.push(path);
+          }
+        }
+      }
+    };
+    walk(join(process.cwd(), "src"));
+    expect(offenders).toEqual([]);
   });
 });
