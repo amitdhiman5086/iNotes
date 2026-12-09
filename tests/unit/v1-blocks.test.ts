@@ -67,3 +67,35 @@ describe("heading and paragraph blocks", () => {
     ).toBe("a b");
   });
 });
+
+describe("list block", () => {
+  const items = [[{ text: "one" }], [{ text: "two", emphasis: "bold" as const }]];
+
+  it("ordered list renders ol with li per item", () => {
+    const html = render({ id: "l", type: "list", props: { ordered: true, items } });
+    expect(html).toContain("<ol");
+    expect(html.match(/<li>/g)).toHaveLength(2);
+    expect(html).toContain("list-decimal");
+  });
+
+  it("unordered list renders ul", () => {
+    const html = render({ id: "l", type: "list", props: { ordered: false, items } });
+    expect(html).toContain("<ul");
+  });
+
+  it("rejects empty items", () => {
+    expect(
+      blockRegistry.get("list")!.validateProps({ ordered: true, items: [] })
+    ).toBe(false);
+  });
+
+  it("toPlainText emits one line per item", () => {
+    expect(
+      blockRegistry.get("list")!.toPlainText({
+        id: "l",
+        type: "list",
+        props: { ordered: false, items },
+      })
+    ).toBe("one\ntwo");
+  });
+});
