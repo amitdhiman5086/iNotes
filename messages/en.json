@@ -222,6 +222,23 @@
     "publishedLabel": "Published",
     "createAction": "Create note",
     "creating": "Creating...",
-    "noteCreated": "Note created."
+    "noteCreated": "Note created.",
+    "editTitle": "Edit note",
+    "unsaved": "Unsaved changes",
+    "allSaved": "All changes saved",
+    "saveAction": "Save",
+    "saving": "Saving...",
+    "saved": "Note saved.",
+    "editTab": "Edit",
+    "previewTab": "Preview",
+    "previewUntitled": "Untitled note",
+    "previewEmpty": "Add a block to see the preview.",
+    "blocksEmpty": "No blocks yet. Add one below.",
+    "addBlock": "Add block",
+    "addBlockAria": "Add a block",
+    "moveBlockUpAria": "Move {label} block up",
+    "moveBlockDownAria": "Move {label} block down",
+    "removeBlockAria": "Remove {label} block",
+    "unknownBlockEditor": "This block type is not recognized. You can move or remove it."
   }
 }
