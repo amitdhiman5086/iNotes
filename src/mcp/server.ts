@@ -1,9 +1,20 @@
-import { ResourceNotFoundError, ResourceTemplate, type McpServer } from "@modelcontextprotocol/server";
+import {
+  ProtocolError,
+  ProtocolErrorCode,
+  ResourceNotFoundError,
+  ResourceTemplate,
+  type McpServer,
+} from "@modelcontextprotocol/server";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { blockRegistry, type BlockRegistry } from "@/blocks";
 import { MCP_PROMPT_CATALOG } from "@/mcp/prompts";
 import { verifyMcpRequest } from "@/mcp/auth";
+import {
+  MCP_INTERNAL_ERROR_MESSAGE,
+  MCP_TEMPLATE_INPUT_MAX,
+} from "@/config/constants";
+import { resolveAppOrigin } from "@/lib/site-url";
 import { createMcpResources, type McpResourceDeps } from "@/mcp/resources";
 import { MCP_TOOL_CATALOG } from "@/mcp/tools";
 import {
@@ -47,7 +58,22 @@ export function registerInotesMcpResources(
       mimeType: resource.mimeType,
     };
     const respond = async (uri: URL, variables: Record<string, string>) => {
-      const text = await resource.read(variables);
+      if (
+        Object.values(variables).some(
+          (value) => value.length > MCP_TEMPLATE_INPUT_MAX
+        )
+      ) {
+        throw new ResourceNotFoundError(uri.href);
+      }
+      let text: string | null;
+      try {
+        text = await resource.read(variables);
+      } catch {
+        throw new ProtocolError(
+          ProtocolErrorCode.InternalError,
+          MCP_INTERNAL_ERROR_MESSAGE
+        );
+      }
       if (text === null) throw new ResourceNotFoundError(uri.href);
       return {
         contents: [{ uri: uri.href, mimeType: resource.mimeType, text }],
@@ -90,5 +116,8 @@ export function createInotesMcpHandler(
       },
     }
   );
-  return withMcpAuth(handler, verifyMcpRequest, { required: true });
+  return withMcpAuth(handler, verifyMcpRequest, {
+    required: true,
+    resourceUrl: resolveAppOrigin(),
+  });
 }

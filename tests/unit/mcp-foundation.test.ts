@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createStubClient } from "./supabase-fetch-stub";
 import { createBlockRegistry, defineBlock } from "@/blocks";
-import { ROUTES } from "@/config/constants";
+import { MCP_TEMPLATE_INPUT_MAX, ROUTES } from "@/config/constants";
 import {
   MCP_PROMPT_NAMES,
   MCP_RESOURCE_URIS,
@@ -145,6 +145,23 @@ function paragraphBlock() {
   });
 }
 
+function publishedFolder(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "series",
+    owner_id: "o1",
+    parent_id: null,
+    slug: "series",
+    title: "Series",
+    description: null,
+    position: 0,
+    status: "published",
+    created_at: "2026-12-01T00:00:00Z",
+    updated_at: "2026-12-01T00:00:00Z",
+    published_at: "2026-12-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
 describe("MCP live resource readers", () => {
   it("reads one AI block definition by type and returns null for unknown types", async () => {
     const { byUri } = stubbedResources([]);
@@ -211,6 +228,32 @@ describe("MCP live resource readers", () => {
     expect(requests[0].searchParams.get("status")).toBe("eq.published");
 
     await expect(resource.read({ slug: "missing" })).resolves.toBeNull();
+  });
+
+  it("does not serve a published note inside a draft-ancestor folder", async () => {
+    const note = {
+      id: "n1",
+      owner_id: "o1",
+      folder_id: "ch",
+      slug: "hidden",
+      title: "Hidden",
+      topic: "General",
+      tags: [],
+      status: "published",
+      position: 0,
+      created_at: "2026-12-01T00:00:00Z",
+      updated_at: "2026-12-01T00:00:00Z",
+      published_at: "2026-12-01T00:00:00Z",
+      blocks: [],
+    };
+    const { byUri } = stubbedResources([
+      { body: [note] },
+      { body: [publishedFolder({ id: "ch", slug: "ch", parent_id: "draft-parent" })] },
+    ]);
+
+    await expect(
+      byUri(MCP_RESOURCE_URIS.noteBySlug).read({ slug: "hidden" })
+    ).resolves.toBeNull();
   });
 
   it("rejects when Supabase is not configured", async () => {
@@ -312,5 +355,81 @@ describe("MCP endpoint handler", () => {
       await handler(post(rpc("resources/read", { uri: "inotes://notes/nope" }), auth))
     );
     expect(missing.error).toBeDefined();
+  });
+
+  it("rejects GET and DELETE without a token", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const handler = handlerWith();
+    for (const method of ["GET", "DELETE"]) {
+      const response = await handler(new Request(MCP_URL, { method }));
+      expect(response.status).toBe(401);
+    }
+  });
+
+  it("reads blocks/{type} and folders/tree over JSON-RPC", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const auth = `Bearer ${TOKEN}`;
+    const handler = handlerWith([
+      {
+        body: [
+          publishedFolder(),
+          publishedFolder({ id: "ok", slug: "ok", parent_id: "series" }),
+          publishedFolder({ id: "draft", slug: "draft", status: "draft" }),
+          publishedFolder({ id: "orphan", slug: "orphan", parent_id: "draft" }),
+        ],
+      },
+    ]);
+
+    const block = await readRpc(
+      await handler(post(rpc("resources/read", { uri: "inotes://blocks/paragraph" }), auth))
+    );
+    expect(JSON.parse(block.result.contents[0].text).type).toBe("paragraph");
+
+    const tree = await readRpc(
+      await handler(post(rpc("resources/read", { uri: MCP_RESOURCE_URIS.foldersTree }), auth))
+    );
+    const roots = JSON.parse(tree.result.contents[0].text);
+    expect(roots.map((r: { slug: string }) => r.slug)).toEqual(["series"]);
+    expect(roots[0].children.map((c: { slug: string }) => c.slug)).toEqual(["ok"]);
+    expect(JSON.stringify(roots)).not.toContain("orphan");
+  });
+
+  it("hides upstream error messages from clients", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const handler = handlerWith([
+      { status: 500, body: { message: "secret-db-detail" } },
+    ]);
+    const response = await handler(
+      post(rpc("resources/read", { uri: MCP_RESOURCE_URIS.foldersTree }), `Bearer ${TOKEN}`)
+    );
+    const raw = JSON.stringify(await readRpc(response));
+    expect(raw).toContain("error");
+    expect(raw).not.toContain("secret-db-detail");
+  });
+
+  it("rejects oversized template inputs without querying", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const handler = handlerWith();
+    const slug = "a".repeat(MCP_TEMPLATE_INPUT_MAX + 1);
+    const body = await readRpc(
+      await handler(
+        post(rpc("resources/read", { uri: `inotes://notes/${slug}` }), `Bearer ${TOKEN}`)
+      )
+    );
+    expect(body.error).toBeDefined();
+  });
+
+  it("advertises a stable resource_metadata origin, ignoring forwarded host", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://notes.example.test");
+    const request = new Request(MCP_URL, {
+      method: "POST",
+      headers: { "x-forwarded-host": "evil.example" },
+      body: INITIALIZE,
+    });
+    const response = await handlerWith()(request);
+    const challenge = response.headers.get("www-authenticate") ?? "";
+    expect(challenge).toContain("https://notes.example.test");
+    expect(challenge).not.toContain("evil.example");
   });
 });

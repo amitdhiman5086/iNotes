@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { blockRegistry, type BlockRegistry } from "@/blocks";
-import { getPublishedFolderTree } from "@/features/folders/queries";
+import {
+  getFolderTrail,
+  indexReachableFolders,
+} from "@/features/folders/browse";
+import { listPublishedFolders } from "@/features/folders/queries";
+import { buildFolderTree } from "@/features/folders/tree";
 import { getPublishedNoteBySlug } from "@/features/notes/queries";
 import { MCP_RESOURCE_URIS, type McpResourceDescriptor } from "@/mcp/types";
 
@@ -52,7 +57,13 @@ export function createMcpResources({
       uri: MCP_RESOURCE_URIS.foldersTree,
       description: "Hierarchical Series and Chapters folder tree for iNotes.",
       mimeType: JSON_MIME_TYPE,
-      read: async () => toJson(await getPublishedFolderTree(await requireClient())),
+      read: async () => {
+        const folders = await listPublishedFolders(await requireClient());
+        const reachable = [...indexReachableFolders(folders).values()];
+        return toJson(
+          buildFolderTree(reachable).filter((node) => node.parentId === null)
+        );
+      },
     },
     {
       name: "note_by_slug",
@@ -60,8 +71,16 @@ export function createMcpResources({
       description: "Structured JSON blocks and metadata for a single note.",
       mimeType: JSON_MIME_TYPE,
       read: async ({ slug }) => {
-        const note = await getPublishedNoteBySlug(await requireClient(), slug);
-        return note ? toJson(note) : null;
+        const client = await requireClient();
+        const note = await getPublishedNoteBySlug(client, slug);
+        if (!note) return null;
+        if (note.folderId !== null) {
+          const reachable = indexReachableFolders(
+            await listPublishedFolders(client)
+          );
+          if (!getFolderTrail(reachable, note.folderId)) return null;
+        }
+        return toJson(note);
       },
     },
   ];
