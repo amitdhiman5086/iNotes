@@ -49,6 +49,10 @@ export function getNotePath(slug: string): string {
   return `${ROUTES.notes}/${slug}`;
 }
 
+export function getAdminNotePath(id: string): string {
+  return `${ROUTES.adminNotes}/${id}`;
+}
+
 export function getFolderPath(slug: string): string {
   return `${ROUTES.folders}/${slug}`;
 }
@@ -83,6 +87,10 @@ export const NOTE_LIMITS = {
   rawNotesMax: 20000,
   conceptMax: 4000,
 } as const;
+
+export const EDITOR_UNSET_VALUE = "default" as const;
+
+export const BLOCK_ID_PREFIX = "blk_" as const;
 
 export const NOTE_DEFAULT_TOPIC = "General" as const;
 

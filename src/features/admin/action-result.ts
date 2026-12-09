@@ -5,6 +5,7 @@ export type AdminActionError =
   | "slugTaken"
   | "cycle"
   | "hasChildren"
+  | "conflict"
   | "failed";
 
 export type ActionResult<T = undefined> =

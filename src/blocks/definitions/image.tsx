@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ImageEditor } from "@/blocks/editors/image-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import { BLOCK_LIMITS } from "@/config/constants";
@@ -36,6 +37,7 @@ export const imageBlock = defineBlock<ImageProps>({
   label: "Image",
   category: "media",
   validateProps: zodGuard(imagePropsSchema),
+  editor: (args) => <ImageEditor {...args} schema={imagePropsSchema} />,
   render: ({ block }) => {
     const src = resolveImageSrc(block.props);
     if (!src) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ListEditor } from "@/blocks/editors/list-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import {
@@ -18,6 +19,7 @@ export const listBlock = defineBlock<z.infer<typeof listPropsSchema>>({
   label: "List",
   category: "text",
   validateProps: zodGuard(listPropsSchema),
+  editor: (args) => <ListEditor {...args} schema={listPropsSchema} />,
   render: ({ block }) => {
     const { ordered, items } = block.props;
     const Tag = ordered ? "ol" : "ul";

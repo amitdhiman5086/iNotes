@@ -44,8 +44,8 @@ iNotes/
     │   │   └── admin/
     │   │       ├── layout.tsx      # Server auth guard (redirects unauthenticated -> /login)
     │   │       ├── page.tsx        # Admin Dashboard (all notes, Draft/Published switch, folders)
-    │   │       ├── new/page.tsx    # (Phase 6) Create note
-    │   │       └── notes/[id]/page.tsx     # (Phase 6) Block Studio editor + AI Assist
+    │   │       ├── new/page.tsx    # Create note (metadata + folder); blocks are edited on the next screen
+    │   │       └── notes/[id]/page.tsx     # Block Studio: metadata, per-block editors, reorder, live preview, AI Assist insert, delete
     │   └── api/
     │       ├── ai/format/route.ts  # POST /api/ai/format (owner-only AI Assist preview; thin wrapper over features/admin/ai/format.ts)
     │       ├── health/route.ts     # GET /api/health -> { status: "ok", version }
@@ -67,7 +67,7 @@ iNotes/
     ├── features/                   # Domain modules (RSC-first, thin client leaves)
     │   ├── notes/                  # components/ (LibraryView, NoteReader, SketchDiagram) + queries/actions
     │   ├── folders/                # types.ts, tree.ts (Series -> Chapters -> Notes) + UI/queries
-    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed) + ai/ (prompt builder, model output parser, OpenRouter client, format handler); publish toggle in notes/actions.ts, folder CRUD in folders/actions.ts
+    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed) + ai/ (prompt builder, model output parser, OpenRouter client, format handler); components/studio/ (BlockStudio, BlockListEditor, BlockPreview, NoteMetaFields, AiAssistDialog) + studio/ (pure reducer, block factory, meta draft helpers); note create/save/delete/publish in notes/actions.ts (saves are optimistic-concurrency on `updated_at`, owner writes keep each block's `meta.author` and default to `human`), folder CRUD in folders/actions.ts; per-block editors live in `src/blocks/editors/`
     │   └── auth/                   # components/ (LoginForm)
     ├── components/
     │   ├── ui/                     # Strictly shadcn/ui CLI-installed primitives

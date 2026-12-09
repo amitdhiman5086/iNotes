@@ -2,7 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import Link from "next/link";
-import { Copy, ExternalLink } from "lucide-react";
+import { Copy, ExternalLink, Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { getNotePath } from "@/config/constants";
+import { ROUTES, getAdminNotePath, getNotePath } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { SeedStarterButton } from "@/features/admin/components/seed-starter-button";
 import { setNotePublished } from "@/features/notes/actions";
@@ -64,22 +64,48 @@ export function AdminInventory({ notes: savedNotes }: { notes: NoteSummary[] }) 
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="font-hand text-2xl font-bold">
-          {t("inventoryTitle")}
-        </CardTitle>
-        <CardDescription>
-          {t("inventoryDescription", {
-            published: publishedCount,
-            draft: draftCount,
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <div className="space-y-1">
+          <CardTitle className="font-hand text-2xl font-bold">
+            {t("inventoryTitle")}
+          </CardTitle>
+          <CardDescription>
+            {t("inventoryDescription", {
+              published: publishedCount,
+              draft: draftCount,
+            })}
+          </CardDescription>
+        </div>
+        <Link
+          href={ROUTES.adminNew}
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "min-w-[110px] justify-center",
           })}
-        </CardDescription>
+        >
+          <Plus className="size-4" strokeWidth={1.75} />
+          {t("newNote")}
+        </Link>
       </CardHeader>
       <CardContent className="space-y-0 px-0">
         {notes.length === 0 ? (
           <div className="flex flex-col items-start gap-3 px-5 py-4">
             <p className="text-sm text-muted-foreground">{t("notesEmpty")}</p>
-            <SeedStarterButton />
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={ROUTES.adminNew}
+                className={buttonVariants({
+                  variant: "default",
+                  size: "sm",
+                  className: "min-w-[110px] justify-center",
+                })}
+              >
+                <Plus className="size-4" strokeWidth={1.75} />
+                {t("newNote")}
+              </Link>
+              <SeedStarterButton />
+            </div>
           </div>
         ) : null}
         {notes.map((note, idx) => {
@@ -123,6 +149,18 @@ export function AdminInventory({ notes: savedNotes }: { notes: NoteSummary[] }) 
                       })}
                     />
                   </label>
+
+                  <Link
+                    href={getAdminNotePath(note.id)}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "w-[78px] justify-center",
+                    })}
+                  >
+                    <Pencil className="size-3.5" strokeWidth={1.75} />
+                    {t("edit")}
+                  </Link>
 
                   <Button
                     type="button"

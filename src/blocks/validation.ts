@@ -16,18 +16,30 @@ export type BlockWriteResult =
   | { ok: true; blocks: BlockInstance[] }
   | { ok: false; error: BlockWriteError; path: string };
 
-function stampAiAuthor(blocks: readonly BlockInstance[]): BlockInstance[] {
+export type BlockWriteMode = "ai" | "owner";
+
+function stampAuthor(
+  blocks: readonly BlockInstance[],
+  mode: BlockWriteMode
+): BlockInstance[] {
   return blocks.map((block) => ({
     ...block,
-    meta: { ...block.meta, author: "ai" as const },
-    ...(block.children ? { children: stampAiAuthor(block.children) } : {}),
+    meta: {
+      ...block.meta,
+      author:
+        mode === "ai" ? ("ai" as const) : (block.meta?.author ?? "human"),
+    },
+    ...(block.children
+      ? { children: stampAuthor(block.children, mode) }
+      : {}),
   }));
 }
 
 export function validateBlocksForWrite(
   registry: BlockRegistry,
   input: unknown,
-  existingIds: ReadonlySet<string> = new Set()
+  existingIds: ReadonlySet<string> = new Set(),
+  mode: BlockWriteMode = "ai"
 ): BlockWriteResult {
   const parsed = blocksWriteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "envelope", path: "" };
@@ -50,7 +62,7 @@ export function validateBlocksForWrite(
 
       const definition = registry.get(block.type);
       if (!definition) return fail("unknownType", path);
-      if (!definition.ai.allowedInAi) return fail("notAllowed", path);
+      if (mode === "ai" && !definition.ai.allowedInAi) return fail("notAllowed", path);
       if (!definition.validateProps(block.props)) {
         return fail("invalidProps", path);
       }
@@ -66,5 +78,5 @@ export function validateBlocksForWrite(
   }
 
   const failure = check(parsed.data, "");
-  return failure ?? { ok: true, blocks: stampAiAuthor(parsed.data) };
+  return failure ?? { ok: true, blocks: stampAuthor(parsed.data, mode) };
 }

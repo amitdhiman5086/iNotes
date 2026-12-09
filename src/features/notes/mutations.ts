@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { blocksSchema, type BlockInstance } from "@/blocks";
+import type { NoteStatus } from "@/features/notes/types";
 import {
   toActionError,
   type ActionResult,
@@ -8,7 +9,7 @@ import {
 
 export type NoteWriteResult<T = undefined> =
   | { ok: true; data: T }
-  | { ok: false; error: AdminActionError | "conflict" };
+  | { ok: false; error: AdminActionError };
 
 export async function setOwnerNoteStatus(
   client: SupabaseClient,
@@ -40,6 +41,7 @@ export interface NewOwnerNote {
   folderId: string | null;
   position: number;
   blocks: BlockInstance[];
+  published?: boolean;
 }
 
 export async function insertOwnerNote(
@@ -58,7 +60,9 @@ export async function insertOwnerNote(
       folder_id: note.folderId,
       position: note.position,
       blocks: note.blocks,
-      status: "draft",
+      ...(note.published
+        ? { status: "published", published_at: new Date().toISOString() }
+        : { status: "draft" }),
     })
     .select("id");
 
@@ -119,4 +123,73 @@ export async function saveOwnerNoteBlocks(
   if (error) return { ok: false, error: toActionError(error) };
   if (data.length === 0) return { ok: false, error: "conflict" };
   return { ok: true, data: undefined };
+}
+
+export interface OwnerNotePatch {
+  title: string;
+  slug: string;
+  topic: string;
+  tags: string[];
+  folder_id: string | null;
+  blocks: BlockInstance[];
+  status: NoteStatus;
+  published_at?: string;
+}
+
+export async function updateOwnerNote(
+  client: SupabaseClient,
+  ownerId: string,
+  noteId: string,
+  patch: OwnerNotePatch,
+  previousUpdatedAt: string
+): Promise<NoteWriteResult<{ updatedAt: string }>> {
+  const { data, error } = await client
+    .from("notes")
+    .update(patch)
+    .eq("id", noteId)
+    .eq("owner_id", ownerId)
+    .eq("updated_at", previousUpdatedAt)
+    .select("id, updated_at")
+    .overrideTypes<{ id: string; updated_at: string }[], { merge: false }>();
+
+  if (error) return { ok: false, error: toActionError(error) };
+  const [row] = data;
+  if (!row) return { ok: false, error: "conflict" };
+  return { ok: true, data: { updatedAt: row.updated_at } };
+}
+
+export async function deleteOwnerNote(
+  client: SupabaseClient,
+  ownerId: string,
+  noteId: string
+): Promise<ActionResult> {
+  const { data, error } = await client
+    .from("notes")
+    .delete()
+    .eq("id", noteId)
+    .eq("owner_id", ownerId)
+    .select("id");
+
+  if (error) return { ok: false, error: toActionError(error) };
+  if (data.length === 0) return { ok: false, error: "notFound" };
+  return { ok: true, data: undefined };
+}
+
+export async function getOwnerNoteStatus(
+  client: SupabaseClient,
+  ownerId: string,
+  noteId: string
+): Promise<ActionResult<{ status: NoteStatus }>> {
+  const { data, error } = await client
+    .from("notes")
+    .select("id, status")
+    .eq("id", noteId)
+    .eq("owner_id", ownerId)
+    .limit(1)
+    .overrideTypes<{ id: string; status: NoteStatus }[], { merge: false }>();
+
+  if (error) return { ok: false, error: "failed" };
+  const [row] = data;
+  if (!row) return { ok: false, error: "notFound" };
+  return { ok: true, data: { status: row.status } };
 }

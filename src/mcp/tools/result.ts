@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { AdminActionError } from "@/features/admin/action-result";
 
-export type McpToolError = AdminActionError | "unavailable" | "conflict";
+export type McpToolError = AdminActionError | "unavailable";
 
 export function toolOk(data: unknown): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };

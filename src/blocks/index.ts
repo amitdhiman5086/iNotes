@@ -18,6 +18,7 @@ export { validateBlocksForWrite } from "@/blocks/validation";
 export type {
   BlockWriteResult,
   BlockWriteError,
+  BlockWriteMode,
 } from "@/blocks/validation";
 export { blockRegistry, createBlockRegistry } from "@/blocks/registry";
 export type { BlockRegistry } from "@/blocks/registry";
