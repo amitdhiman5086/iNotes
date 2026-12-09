@@ -21,7 +21,7 @@ import {
   toMetaInput,
   type FolderOption,
 } from "@/features/admin/studio/meta";
-import { studioReducer } from "@/features/admin/studio/reducer";
+import { planInsert, studioReducer } from "@/features/admin/studio/reducer";
 import { saveNote } from "@/features/notes/actions";
 import type { NoteRecord } from "@/features/notes/types";
 
@@ -88,9 +88,13 @@ export function BlockStudio({
           </Link>
           <AiAssistDialog
             title={draft.title}
-            onInsert={(inserted) =>
-              dispatch({ type: "insertMany", blocks: inserted })
-            }
+            onInsert={(inserted) => {
+              const { dropped } = planInsert(blocks, inserted);
+              if (dropped > 0) {
+                toast.warning(t("aiBlocksDropped", { count: dropped }));
+              }
+              dispatch({ type: "insertMany", blocks: inserted });
+            }}
           />
           <DeleteNoteButton noteId={note.id} title={draft.title} />
           <Button

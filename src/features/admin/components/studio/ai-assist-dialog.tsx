@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { BlockInstance } from "@/blocks";
@@ -52,6 +52,7 @@ export function AiAssistDialog({
   onInsert: (blocks: BlockInstance[]) => void;
 }) {
   const t = useTranslations("Studio");
+  const notesId = useId();
   const [open, setOpen] = useState(false);
   const [rawNotes, setRawNotes] = useState("");
   const [preview, setPreview] = useState<BlockInstance[] | null>(null);
@@ -102,9 +103,9 @@ export function AiAssistDialog({
           <DialogDescription>{t("aiAssistDescription")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
-          <Label htmlFor="ai-assist-notes">{t("aiRawNotesLabel")}</Label>
+          <Label htmlFor={notesId}>{t("aiRawNotesLabel")}</Label>
           <Textarea
-            id="ai-assist-notes"
+            id={notesId}
             value={rawNotes}
             maxLength={NOTE_LIMITS.rawNotesMax}
             className="max-h-60 min-h-32"

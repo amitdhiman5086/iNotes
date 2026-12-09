@@ -26,15 +26,23 @@ function reId(
   });
 }
 
-function insertBlocks(
+export interface InsertPlan {
+  blocks: BlockInstance[];
+  dropped: number;
+}
+
+export function planInsert(
   state: BlockInstance[],
   incoming: readonly BlockInstance[]
-): BlockInstance[] {
+): InsertPlan {
   const used = collectBlockIds(state);
   const room = NOTE_LIMITS.blocksMax - used.size;
-  if (room <= 0) return state;
-  const accepted = reId(incoming.slice(0, room), used);
-  return [...state, ...accepted];
+  if (room <= 0) return { blocks: state, dropped: incoming.length };
+  const kept = incoming.slice(0, room);
+  return {
+    blocks: [...state, ...reId(kept, used)],
+    dropped: incoming.length - kept.length,
+  };
 }
 
 export function studioReducer(
@@ -43,9 +51,9 @@ export function studioReducer(
 ): BlockInstance[] {
   switch (action.type) {
     case "add":
-      return insertBlocks(state, [action.block]);
+      return planInsert(state, [action.block]).blocks;
     case "insertMany":
-      return insertBlocks(state, action.blocks);
+      return planInsert(state, action.blocks).blocks;
     case "update":
       return state.map((block) =>
         block.id === action.block.id ? action.block : block
