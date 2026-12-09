@@ -172,10 +172,10 @@ create table public.notes (
 - Built for the **MCP 2.0 (2026-07-28) Stateless Streamable HTTP** specification using `mcp-handler@^2`, `@modelcontextprotocol/server@^2`, and `zod@^4`.
 - Single route endpoint at `/api/mcp` (`GET`, `POST`, `DELETE`) — no legacy split SSE connections.
 - Clean separation inside `src/mcp/`:
-  - `resources/`: `inotes://blocks/registry`, `inotes://blocks/{type}`, `inotes://folders/tree`, `inotes://notes/{slug}`.
+  - `resources/`: `inotes://blocks/registry`, `inotes://blocks/{type}`, `inotes://folders/tree`, `inotes://notes/{slug}` (published content only, read via the anon Supabase client).
   - `tools/`: `list_blocks`, `get_block_definition`, `list_folders`, `create_folder`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note` (with MCP read-only/destructive annotations).
   - `prompts/`: `format_raw_notes`, `explain_with_diagram`.
-  - `auth.ts`: `withMcpAuth` bearer token check against `MCP_API_TOKEN` using `crypto.timingSafeEqual`.
+  - `auth.ts`: `withMcpAuth` (`required: true`) bearer token check against `MCP_API_TOKEN` using `crypto.timingSafeEqual`; every `/api/mcp` request needs the token and an unset token rejects all requests.
 
 ---
 
@@ -186,7 +186,7 @@ Never commit real values. Document only variable names in `.env.example`:
 - `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase publishable anon key
 - `ADMIN_ENTRY_SECRET` — Server-only secret string for the hidden search trigger
-- `MCP_API_TOKEN` — Server-only bearer token for authenticated MCP write tools
+- `MCP_API_TOKEN` — Server-only bearer token required on every `/api/mcp` request
 - `OPENROUTER_API_KEY` — Server-only OpenRouter API key
 - `OPENROUTER_MODEL` — Configurable OpenRouter model ID
 - `NEXT_PUBLIC_APP_URL` — Canonical app origin (used for share links, sitemap, and E2E base URL)

@@ -74,3 +74,6 @@ export const BLOCK_LIMITS = {
 export const NOTE_IMAGES_BUCKET = "note-images" as const;
 export const STORAGE_PUBLIC_OBJECT_PREFIX =
   "/storage/v1/object/public" as const;
+
+export const MCP_TEMPLATE_INPUT_MAX = 200 as const;
+export const MCP_INTERNAL_ERROR_MESSAGE = "Internal error" as const;
