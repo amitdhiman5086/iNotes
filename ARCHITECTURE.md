@@ -25,7 +25,7 @@ iNotes/
 ├── messages/
 │   └── en.json                     # Default i18n message catalog (next-intl)
 ├── tests/
-│   ├── unit/                       # Block registry, folders, MCP, auth, UI unit tests (Vitest)
+│   ├── unit/                       # Block registry, folders, folder/note queries, MCP, auth, UI unit tests (Vitest)
 │   └── e2e/                        # Playwright smoke checks (Staging & Production)
 ├── .env.example                    # Required env var names only (zero secrets)
 └── src/
@@ -107,9 +107,12 @@ create table public.folders (
   position integer not null default 0,
   status text not null default 'draft' check (status in ('draft', 'published')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint folders_parent_not_self check (parent_id is null or parent_id <> id)
 );
 ```
+
+A `before insert or update of parent_id` trigger (`prevent_folder_cycle`) rejects multi-node cycles; `buildFolderTree` keeps a cycle guard as defense in depth.
 
 Supports Series -> Chapters -> Notes (and optional standalone notes) using a single self-referencing tree with deterministic `position` ordering.
 
