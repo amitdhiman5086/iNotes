@@ -4,7 +4,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
 import type { BlockInstance } from "@/blocks";
-import { DEFAULT_LOCALE } from "@/config/constants";
+import { createBlockRegistry, defineBlock } from "@/blocks";
+import { BlockRenderer } from "@/blocks/renderer";
+import { BLOCK_NESTING, DEFAULT_LOCALE } from "@/config/constants";
 import { NoteReader } from "@/features/notes/components/note-reader";
 import type { ReaderNote } from "@/features/notes/types";
 
@@ -115,5 +117,46 @@ describe("NoteReader block rendering", () => {
     const sketch = renderNote([arrowFlow()]);
     expect(sketch).toContain(enMessages.Diagram.sketchBadge);
     expect(sketch).not.toContain(enMessages.Diagram.technicalBadge);
+  });
+});
+
+describe("BlockRenderer nesting", () => {
+  const box = defineBlock<Record<string, unknown>>({
+    type: "box",
+    label: "Box",
+    category: "text",
+    supportsChildren: true,
+    validateProps: (value): value is Record<string, unknown> =>
+      typeof value === "object" && value !== null,
+    render: ({ children }) => createElement("section", null, children),
+    toPlainText: () => "",
+    ai: {
+      description: "d",
+      whenToUse: "w",
+      propSchema: {},
+      examples: [],
+      allowedInAi: false,
+    },
+  });
+  const registry = createBlockRegistry([box]);
+  const node = (id: string, children?: BlockInstance[]): BlockInstance => ({
+    id,
+    type: "box",
+    props: {},
+    ...(children ? { children } : {}),
+  });
+  const render = (blocks: BlockInstance[]) =>
+    renderToStaticMarkup(createElement(BlockRenderer, { blocks, registry }));
+
+  it("renders container children nested in the parent wrapper", () => {
+    const html = render([node("p", [node("kid")])]);
+    expect(html).toMatch(/<section><div data-block-type="box"><section><\/section><\/div><\/section>/);
+  });
+
+  it("ignores children past maxDepth", () => {
+    const html = render([node("p", [node("kid", [node("deep")])])]);
+    expect(html.match(/data-block-type="box"/g)).toHaveLength(
+      BLOCK_NESTING.maxDepth
+    );
   });
 });

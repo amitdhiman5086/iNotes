@@ -6,7 +6,7 @@ import {
   validateBlocksForWrite,
   type BlockInstance,
 } from "@/blocks";
-import { NOTE_LIMITS } from "@/config/constants";
+import { BLOCK_NESTING, NOTE_LIMITS } from "@/config/constants";
 
 function paragraph(id: string, text = "hello"): BlockInstance {
   return { id, type: "paragraph", props: { text: [{ text }] } };
@@ -145,5 +145,67 @@ describe("validateBlocksForWrite", () => {
         Array.from({ length: NOTE_LIMITS.blocksMax - 1 }, (_, i) => `e${i}`)
       ))
     ).toMatchObject({ ok: false, error: "tooMany" });
+  });
+
+  it("rejects depth beyond maxDepth as envelope", () => {
+    const registry = containerRegistry();
+    const deep = {
+      id: "a",
+      type: "box",
+      props: {},
+      children: [
+        {
+          id: "b",
+          type: "leaf",
+          props: {},
+          children: [{ id: "c", type: "leaf", props: {} }],
+        },
+      ],
+    };
+    expect(validateBlocksForWrite(registry, [deep])).toEqual({
+      ok: false,
+      error: "envelope",
+      path: "",
+    });
+  });
+
+  it("rejects more than childrenMax children", () => {
+    const registry = containerRegistry();
+    const children = Array.from(
+      { length: BLOCK_NESTING.childrenMax + 1 },
+      (_, i) => ({ id: `c${i}`, type: "leaf", props: {} })
+    );
+    expect(
+      validateBlocksForWrite(registry, [
+        { id: "a", type: "box", props: {}, children },
+      ])
+    ).toMatchObject({ ok: false, error: "envelope" });
+    expect(
+      validateBlocksForWrite(registry, [
+        {
+          id: "a",
+          type: "box",
+          props: {},
+          children: children.slice(0, BLOCK_NESTING.childrenMax),
+        },
+      ]).ok
+    ).toBe(true);
+  });
+
+  it("rejects a container nested in a container", () => {
+    expect(
+      validateBlocksForWrite(containerRegistry(), [
+        {
+          id: "a",
+          type: "box",
+          props: {},
+          children: [{ id: "b", type: "box", props: {} }],
+        },
+      ])
+    ).toEqual({
+      ok: false,
+      error: "nestedContainer",
+      path: "[0].children[0]",
+    });
   });
 });

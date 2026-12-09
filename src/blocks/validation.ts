@@ -10,6 +10,7 @@ export type BlockWriteError =
   | "notAllowed"
   | "invalidProps"
   | "childrenNotSupported"
+  | "nestedContainer"
   | "duplicateId";
 
 export type BlockWriteResult =
@@ -52,7 +53,8 @@ export function validateBlocksForWrite(
 
   function check(
     blocks: readonly BlockInstance[],
-    parentPath: string
+    parentPath: string,
+    nested = false
   ): BlockWriteResult | null {
     for (const [index, block] of blocks.entries()) {
       const path = `${parentPath}[${index}]`;
@@ -66,11 +68,14 @@ export function validateBlocksForWrite(
       if (!definition.validateProps(block.props)) {
         return fail("invalidProps", path);
       }
+      if (nested && definition.supportsChildren) {
+        return fail("nestedContainer", path);
+      }
       if (block.children) {
         if (!definition.supportsChildren) {
           return fail("childrenNotSupported", path);
         }
-        const nested = check(block.children, `${path}.children`);
+        const nested = check(block.children, `${path}.children`, true);
         if (nested) return nested;
       }
     }
