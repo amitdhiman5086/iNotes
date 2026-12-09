@@ -82,7 +82,7 @@ Every block definition in `src/blocks/definitions/` provides:
 
 | Type | Category | Purpose |
 |---|---|---|
-| `flashcard` | `study` | Q/A active recall card (`front`, `back` spans); flips with a keyboard-reachable `aria-pressed` button, crossfades under `prefers-reduced-motion` |
+| `flashcard` | `study` | Q/A active recall card (`front`, `back` spans); flips with a keyboard-reachable `aria-pressed` button, swaps faces instantly under `prefers-reduced-motion` |
 | `toggle` | `text` | Collapsible section (`summary`), closed by default; children stay in the HTML |
 | `columns` | `visual` | Responsive grid (`count: 2 \| 3`); each child is one cell and cells stack on mobile |
 
