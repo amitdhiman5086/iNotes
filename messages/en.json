@@ -146,5 +146,8 @@
     "errorCycle": "A folder cannot be moved inside itself.",
     "errorHasChildren": "Delete or move the subfolders first.",
     "errorFailed": "Something went wrong. Try again."
+  },
+  "Blocks": {
+    "unknownBlock": "This block cannot be shown."
   }
 }

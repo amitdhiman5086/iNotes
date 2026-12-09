@@ -1,7 +1,17 @@
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { blockRegistry, type BlockInstance } from "@/blocks";
+import { NextIntlClientProvider } from "next-intl";
+import enMessages from "../../messages/en.json";
+import {
+  blockRegistry,
+  createBlockRegistry,
+  defineBlock,
+  type BlockInstance,
+  type BlockRegistry,
+} from "@/blocks";
+import { BlockRenderer } from "@/blocks/renderer";
+import { DEFAULT_LOCALE } from "@/config/constants";
 
 function render(block: BlockInstance): string {
   const def = blockRegistry.get(block.type);
@@ -97,5 +107,82 @@ describe("list block", () => {
         props: { ordered: false, items },
       })
     ).toBe("one\ntwo");
+  });
+});
+
+describe("BlockRenderer", () => {
+  function renderAll(blocks: BlockInstance[], registry?: BlockRegistry) {
+    const providerProps: ComponentProps<typeof NextIntlClientProvider> = {
+      locale: DEFAULT_LOCALE,
+      messages: enMessages,
+      children: createElement(BlockRenderer, { blocks, registry }),
+    };
+    return renderToStaticMarkup(
+      createElement(NextIntlClientProvider, providerProps)
+    );
+  }
+
+  const heading: BlockInstance = {
+    id: "a",
+    type: "heading",
+    props: { text: "First", level: 1 },
+  };
+  const para: BlockInstance = {
+    id: "b",
+    type: "paragraph",
+    props: { text: [{ text: "Second" }] },
+  };
+
+  it("renders known blocks in order", () => {
+    const html = renderAll([heading, para]);
+    expect(html.indexOf("First")).toBeGreaterThan(-1);
+    expect(html.indexOf("First")).toBeLessThan(html.indexOf("Second"));
+  });
+
+  it("unknown type renders neutral placeholder without throwing", () => {
+    const html = renderAll([{ id: "x", type: "future_widget", props: {} }]);
+    expect(html).toContain(enMessages.Blocks.unknownBlock);
+    expect(html).toContain("border-dashed");
+  });
+
+  it("invalid props render placeholder", () => {
+    const html = renderAll([
+      { id: "x", type: "heading", props: { text: "x", level: 9 } },
+    ]);
+    expect(html).toContain(enMessages.Blocks.unknownBlock);
+  });
+
+  it("nested children of a non-container block are ignored", () => {
+    const html = renderAll([{ ...heading, children: [para] }]);
+    expect(html).toContain("First");
+    expect(html).not.toContain("Second");
+  });
+
+  it("passes rendered children to container blocks", () => {
+    const registry = createBlockRegistry([
+      defineBlock<{ label: string }>({
+        type: "box",
+        label: "Box",
+        category: "callout",
+        supportsChildren: true,
+        validateProps: (v): v is { label: string } =>
+          typeof v === "object" && v !== null && "label" in v,
+        render: ({ children }) => createElement("section", null, children),
+        ai: {
+          description: "Container",
+          whenToUse: "Test",
+          propSchema: {},
+          examples: [],
+          allowedInAi: false,
+        },
+        toPlainText: (block) => block.props.label,
+      }),
+      ...blockRegistry.list(),
+    ]);
+    const html = renderAll(
+      [{ id: "c", type: "box", props: { label: "l" }, children: [para] }],
+      registry
+    );
+    expect(html).toContain("<section><div><p");
   });
 });
