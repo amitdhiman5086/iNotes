@@ -23,30 +23,28 @@ function noteRow(overrides: Partial<NoteRow> = {}): NoteRow {
     created_at: "2026-12-01T00:00:00Z",
     updated_at: "2026-12-02T00:00:00Z",
     published_at: "2026-12-03T00:00:00Z",
-    content_md: "# Hello",
     blocks: [{ id: "b1", type: "paragraph", props: {} }],
     ...overrides,
   };
 }
 
 function summaryRow(overrides: Partial<NoteRow> = {}): NoteSummaryRow {
-  const { content_md, blocks, ...summary } = noteRow(overrides);
-  expect(content_md).toBeDefined();
+  const { blocks, ...summary } = noteRow(overrides);
   expect(blocks).toBeDefined();
   return summary;
 }
 
 describe("public note queries", () => {
-  it("listPublishedNotes selects summary columns without content_md ordered by published_at desc", async () => {
+  it("listPublishedNotes selects summary columns without blocks ordered by published_at desc", async () => {
     const { client, requests } = createStubClient([{ body: [summaryRow()] }]);
 
     const notes = await listPublishedNotes(client);
 
     expect(requests[0].pathname).toBe("/rest/v1/notes");
-    expect(requests[0].searchParams.get("select")).not.toContain("content_md");
+    expect(requests[0].searchParams.get("select")).not.toContain("blocks");
     expect(requests[0].searchParams.get("status")).toBe("eq.published");
     expect(requests[0].searchParams.get("order")).toBe("published_at.desc");
-    expect(notes[0]).not.toHaveProperty("contentMd");
+    expect(notes[0]).not.toHaveProperty("blocks");
     expect(notes[0].folderId).toBe("f1");
   });
 
@@ -62,7 +60,7 @@ describe("public note queries", () => {
     );
   });
 
-  it("getPublishedNoteBySlug maps content_md, folder_id and position and returns null when missing", async () => {
+  it("getPublishedNoteBySlug maps blocks, folder_id and position and returns null when missing", async () => {
     const { client, requests } = createStubClient([
       { body: [noteRow()] },
       { body: [] },
@@ -72,9 +70,10 @@ describe("public note queries", () => {
     const missing = await getPublishedNoteBySlug(client, "nope");
 
     expect(requests[0].searchParams.get("slug")).toBe("eq.first-note");
-    expect(requests[0].searchParams.get("select")).toContain("content_md");
+    expect(requests[0].searchParams.get("select")).not.toContain("content_md");
+    expect(note).not.toHaveProperty("contentMd");
     expect(note).toMatchObject({
-      contentMd: "# Hello",
+      blocks: [{ id: "b1", type: "paragraph", props: {} }],
       folderId: "f1",
       position: 2,
       publishedAt: "2026-12-03T00:00:00Z",

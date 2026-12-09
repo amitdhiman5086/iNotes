@@ -51,11 +51,7 @@
     "allNotes": "All notes",
     "diagramStyleAria": "Diagram style",
     "sketchMode": "Sketch",
-    "technicalMode": "Technical",
-    "exampleAria": "Concrete recall example",
-    "exampleHeading": "Concrete Example",
-    "factcheckAria": "Fact-check note",
-    "factcheckHeading": "Fact-Check Note"
+    "technicalMode": "Technical"
   },
   "Diagram": {
     "defaultCaption": "Visual Flow",

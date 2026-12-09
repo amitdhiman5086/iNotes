@@ -141,7 +141,7 @@ describe("NoteReader breadcrumbs slot", () => {
           topic: "T",
           tags: [],
           updatedAt: "2026-12-05T10:00:00Z",
-          contentMd: "Body",
+          blocks: [],
         },
         breadcrumbs: createElement(FolderBreadcrumbs, {
           trail: [SERIES, CH_A],
