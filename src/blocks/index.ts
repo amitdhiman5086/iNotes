@@ -4,6 +4,11 @@ export {
   blocksSchema,
   parseStoredBlocks,
 } from "@/blocks/schema";
+export { validateBlocksForWrite } from "@/blocks/validation";
+export type {
+  BlockWriteResult,
+  BlockWriteError,
+} from "@/blocks/validation";
 export { blockRegistry, createBlockRegistry } from "@/blocks/registry";
 export type { BlockRegistry } from "@/blocks/registry";
 export { defineBlock } from "@/blocks/types";

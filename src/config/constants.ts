@@ -71,6 +71,18 @@ export const BLOCK_LIMITS = {
   diagramSubMax: 80,
 } as const;
 
+export const NOTE_LIMITS = {
+  titleMax: 200,
+  topicMax: 80,
+  tagsMax: 12,
+  tagMax: 40,
+  blocksMax: 200,
+  rawNotesMax: 20000,
+  conceptMax: 4000,
+} as const;
+
+export const NOTE_DEFAULT_TOPIC = "General" as const;
+
 export const NOTE_IMAGES_BUCKET = "note-images" as const;
 export const STORAGE_PUBLIC_OBJECT_PREFIX =
   "/storage/v1/object/public" as const;
