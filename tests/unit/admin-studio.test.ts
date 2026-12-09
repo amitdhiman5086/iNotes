@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockRegistry, validateBlocksForWrite } from "@/blocks";
+import {
+  createBlockId,
+  createDefaultBlock,
+} from "@/features/admin/studio/block-factory";
+import { studioReducer } from "@/features/admin/studio/reducer";
+import type { BlockInstance } from "@/blocks";
 import { NOTE_DEFAULT_TOPIC, NOTE_LIMITS } from "@/config/constants";
 import { parseNoteMeta } from "@/features/notes/validation";
 import { getOwnerNoteById } from "@/features/notes/queries";
@@ -262,5 +268,58 @@ describe("note Server Actions", () => {
     expect(await deleteNote(NOTE_ID)).toEqual({ ok: true, data: undefined });
     expect(calls[0].method).toBe("DELETE");
     expect(calls[0].url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
+  });
+});
+
+describe("block reorder/delete reducer", () => {
+  const a = heading("a") as BlockInstance;
+  const b = heading("b") as BlockInstance;
+  const c = heading("c") as BlockInstance;
+  const ids = (blocks: BlockInstance[]) => blocks.map((block) => block.id);
+
+  it("moves blocks up and down and is a no-op at the edges", () => {
+    const list = [a, b, c];
+    expect(ids(studioReducer(list, { type: "move", id: "b", direction: -1 }))).toEqual(["b", "a", "c"]);
+    expect(ids(studioReducer(list, { type: "move", id: "b", direction: 1 }))).toEqual(["a", "c", "b"]);
+    expect(studioReducer(list, { type: "move", id: "a", direction: -1 })).toBe(list);
+    expect(studioReducer(list, { type: "move", id: "c", direction: 1 })).toBe(list);
+  });
+
+  it("removes and updates by id", () => {
+    expect(ids(studioReducer([a, b], { type: "remove", id: "a" }))).toEqual(["b"]);
+    const edited = { ...b, props: { level: 1, text: "New" } };
+    expect(studioReducer([a, b], { type: "update", block: edited })[1]).toBe(edited);
+  });
+
+  it("seeds valid props for every registered block type", () => {
+    for (const definition of blockRegistry.list()) {
+      const block = createDefaultBlock(blockRegistry, definition.type);
+      expect(block?.id.startsWith("blk_")).toBe(true);
+      expect(definition.validateProps(block?.props)).toBe(true);
+      expect(
+        validateBlocksForWrite(blockRegistry, [block], new Set(), "owner").ok
+      ).toBe(true);
+    }
+    expect(createDefaultBlock(blockRegistry, "nope")).toBeNull();
+    expect(createBlockId()).not.toBe(createBlockId());
+  });
+
+  it("insertMany re-ids collisions and keeps authorship", () => {
+    const aiBlock = heading("a", "ai") as BlockInstance;
+    const next = studioReducer([a], { type: "insertMany", blocks: [aiBlock] });
+    expect(next).toHaveLength(2);
+    expect(next[1].id).not.toBe("a");
+    expect(next[1].meta?.author).toBe("ai");
+  });
+
+  it("honours the block cap", () => {
+    const full = Array.from({ length: NOTE_LIMITS.blocksMax }, (_, i) =>
+      heading(`k${i}`)
+    ) as BlockInstance[];
+    expect(studioReducer(full, { type: "add", block: a })).toBe(full);
+    const almost = full.slice(1);
+    expect(
+      studioReducer(almost, { type: "insertMany", blocks: [a, b] })
+    ).toHaveLength(NOTE_LIMITS.blocksMax);
   });
 });

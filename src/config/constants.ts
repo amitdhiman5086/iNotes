@@ -84,6 +84,8 @@ export const NOTE_LIMITS = {
   conceptMax: 4000,
 } as const;
 
+export const BLOCK_ID_PREFIX = "blk_" as const;
+
 export const NOTE_DEFAULT_TOPIC = "General" as const;
 
 export const NOTE_IMAGES_BUCKET = "note-images" as const;
