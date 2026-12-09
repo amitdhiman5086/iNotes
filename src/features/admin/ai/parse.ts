@@ -5,8 +5,7 @@ import {
 } from "@/blocks";
 
 export type ParsedModelBlocks =
-  | { ok: true; blocks: BlockInstance[] }
-  | { ok: false };
+  { ok: true; blocks: BlockInstance[] } | { ok: false };
 
 const FENCE_PATTERN = /^```(?:json)?\s*\n?([\s\S]*?)\n?\s*```$/;
 
@@ -18,19 +17,19 @@ function unwrap(content: string): unknown {
 
 function usesOnlyTypes(
   blocks: readonly BlockInstance[],
-  allowed: ReadonlySet<string>
+  allowed: ReadonlySet<string>,
 ): boolean {
   return blocks.every(
     (block) =>
       allowed.has(block.type) &&
-      (!block.children || usesOnlyTypes(block.children, allowed))
+      (!block.children || usesOnlyTypes(block.children, allowed)),
   );
 }
 
 export function parseModelBlocks(
   content: unknown,
   registry: BlockRegistry,
-  allowedTypes?: readonly string[]
+  allowedTypes?: readonly string[],
 ): ParsedModelBlocks {
   if (typeof content !== "string") return { ok: false };
 

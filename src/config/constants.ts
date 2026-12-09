@@ -92,3 +92,24 @@ export const STORAGE_PUBLIC_OBJECT_PREFIX =
 
 export const MCP_TEMPLATE_INPUT_MAX = 200 as const;
 export const MCP_INTERNAL_ERROR_MESSAGE = "Internal error" as const;
+
+export const OPENROUTER_CHAT_COMPLETIONS_URL =
+  "https://openrouter.ai/api/v1/chat/completions" as const;
+
+export const AI_FORMAT_LIMITS = {
+  bodyMaxBytes: 100_000,
+  blockTypesMax: 20,
+  timeoutMs: 30_000,
+} as const;
+
+export const AI_FORMAT_ERRORS = {
+  unauthorized: 401,
+  invalidRequest: 400,
+  payloadTooLarge: 413,
+  aiUnavailable: 503,
+  invalidModelOutput: 422,
+  upstreamFailed: 502,
+  upstreamTimeout: 504,
+} as const;
+
+export type AiFormatErrorCode = keyof typeof AI_FORMAT_ERRORS;

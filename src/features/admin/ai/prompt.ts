@@ -14,7 +14,7 @@ const RAW_NOTES_CLOSE_TAG = "</raw_notes>";
 
 export function buildAiFormatMessages(
   args: { rawNotes: string; title?: string; blockTypes?: readonly string[] },
-  catalog: readonly AiBlockCatalogEntry[]
+  catalog: readonly AiBlockCatalogEntry[],
 ): [AiChatMessage, AiChatMessage] {
   const { blockTypes } = args;
   const scoped = blockTypes
