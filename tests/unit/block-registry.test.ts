@@ -1,7 +1,12 @@
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import { describe, expect, it, vi } from "vitest";
+import enMessages from "../../messages/en.json";
+import { DEFAULT_LOCALE } from "@/config/constants";
 import {
+  blockInstanceSchema,
+  blockRegistry,
   createBlockRegistry,
   defineBlock,
   type BlockInstance,
@@ -143,5 +148,66 @@ describe("BlockRegistry", () => {
     ];
 
     expect(registry.extractPlainText(blocks)).toBe("Series Intro\nChapter One");
+  });
+});
+
+describe("v1 block catalog", () => {
+  const V1_TYPES = ["heading", "paragraph", "list", "callout", "code", "image"];
+
+  it("blockRegistry registers exactly the six v1 types", () => {
+    expect(blockRegistry.list().map((def) => def.type)).toEqual(V1_TYPES);
+  });
+
+  it("getAiBlockCatalog lists six entries with object propSchema and no version key", () => {
+    const catalog = blockRegistry.getAiBlockCatalog();
+    expect(catalog.map((entry) => entry.type)).toEqual(V1_TYPES);
+    for (const entry of catalog) {
+      expect(entry.propSchema.type).toBe("object");
+      expect("version" in entry).toBe(false);
+      expect(entry.examples.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("every AI example passes blockInstanceSchema and its own validateProps", () => {
+    for (const entry of blockRegistry.getAiBlockCatalog()) {
+      for (const example of entry.examples) {
+        expect(blockInstanceSchema.safeParse(example.block).success).toBe(true);
+        expect(blockRegistry.get(entry.type)!.validateProps(example.block.props)).toBe(true);
+      }
+    }
+  });
+
+  it("rendered markup of every example contains no raw hex", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://proj.supabase.co");
+    for (const entry of blockRegistry.getAiBlockCatalog()) {
+      for (const example of entry.examples) {
+        const html = renderToStaticMarkup(
+          createElement(
+            NextIntlClientProvider,
+            {
+              locale: DEFAULT_LOCALE,
+              messages: enMessages,
+              children: blockRegistry
+                .get(entry.type)!
+                .render({ block: example.block }),
+            } satisfies ComponentProps<typeof NextIntlClientProvider>
+          )
+        );
+        expect(html.length).toBeGreaterThan(0);
+        expect(html).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      }
+    }
+    vi.unstubAllEnvs();
+  });
+
+  it("extractPlainText over a mixed six-block note", () => {
+    const blocks: BlockInstance[] = blockRegistry
+      .getAiBlockCatalog()
+      .map((entry) => entry.examples[0].block);
+    const text = blockRegistry.extractPlainText(blocks);
+    expect(text).toContain("How DNS resolution works");
+    expect(text).toContain("A resolver asks the root server first.");
+    expect(text).toContain("dig example.com +short");
+    expect(text).toContain("DNS lookup path");
   });
 });
