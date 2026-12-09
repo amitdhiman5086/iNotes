@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ROUTES } from "@/config/constants";
 import messages from "../../messages/en.json";
+import { getE2EEnv } from "./support/env";
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -78,5 +79,51 @@ test.describe("smoke", () => {
 
     await page.goto(ROUTES.admin);
     await expect(page).toHaveURL(new RegExp(`${ROUTES.login}(\\?.*)?$`));
+  });
+
+  test.describe("hidden admin trigger", () => {
+    const { adminTrigger } = getE2EEnv();
+
+    async function submitSearch(page: Page, value: string) {
+      await page.goto(ROUTES.home);
+      const search = page.getByRole("searchbox", {
+        name: messages.Library.searchAria,
+      });
+      await search.fill(value);
+      const actionResponse = page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.request().headers()["next-action"] !== undefined,
+      );
+      await search.press("Enter");
+      await actionResponse;
+      return search;
+    }
+
+    test("stays hidden for a wrong secret", async ({ page }) => {
+      await submitSearch(page, `e2e-wrong-${Date.now()}`);
+      await expect(
+        page.getByRole("region", { name: messages.Library.adminUnlockedAria }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("link", { name: messages.Common.adminDashboard }),
+      ).toHaveCount(0);
+    });
+
+    test("reveals the admin link for the correct secret", async ({ page }) => {
+      test.skip(
+        !adminTrigger,
+        "Set E2E_ADMIN_TRIGGER to the target's ADMIN_ENTRY_SECRET to verify the reveal",
+      );
+      const search = await submitSearch(page, adminTrigger ?? "");
+      const region = page.getByRole("region", {
+        name: messages.Library.adminUnlockedAria,
+      });
+      await expect(region).toBeVisible();
+      await expect(
+        region.getByRole("link", { name: messages.Common.adminDashboard }),
+      ).toHaveAttribute("href", ROUTES.admin);
+      await expect(search).toHaveValue("");
+    });
   });
 });
