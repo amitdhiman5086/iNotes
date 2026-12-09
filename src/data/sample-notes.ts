@@ -1,4 +1,4 @@
-import type { NoteStatus } from "@/lib/markdown/parse-note";
+import type { NoteStatus } from "@/features/notes/types";
 
 export interface SampleNoteRecord {
   id: string;

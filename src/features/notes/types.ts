@@ -1,6 +1,4 @@
-import type { NoteStatus } from "@/lib/markdown/parse-note";
-
-export type { NoteStatus };
+export type NoteStatus = "draft" | "published";
 
 export interface NoteSummary {
   id: string;
