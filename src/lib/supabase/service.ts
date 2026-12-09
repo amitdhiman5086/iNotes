@@ -1,10 +1,6 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import { isUuid } from "@/features/folders/validation";
-
-export interface McpOwnerContext {
-  client: SupabaseClient;
-  ownerId: string;
-}
+import type { McpOwnerContext } from "@/mcp/types";
 
 export async function getMcpOwnerContext(): Promise<McpOwnerContext | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

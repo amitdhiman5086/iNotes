@@ -15,11 +15,12 @@ import {
   MCP_TEMPLATE_INPUT_MAX,
 } from "@/config/constants";
 import { resolveAppOrigin } from "@/lib/site-url";
-import { createMcpResources, type McpResourceDeps } from "@/mcp/resources";
-import { MCP_TOOL_CATALOG } from "@/mcp/tools";
+import { createMcpResources } from "@/mcp/resources";
+import { MCP_TOOL_CATALOG, createMcpTools } from "@/mcp/tools";
 import {
   MCP_SERVER_INFO,
   MCP_SERVER_VERSION,
+  type McpDeps,
   type McpServerRegistrar,
 } from "@/mcp/types";
 
@@ -48,10 +49,7 @@ export function registerInotesMcpCapabilities(
   }
 }
 
-export function registerInotesMcpResources(
-  server: McpServer,
-  deps: McpResourceDeps
-): void {
+function registerResources(server: McpServer, deps: McpDeps): void {
   for (const resource of createMcpResources(deps)) {
     const config = {
       description: resource.description,
@@ -104,11 +102,21 @@ export function registerInotesMcpResources(
   }
 }
 
+export function registerInotesMcpServer(
+  server: McpServer,
+  deps: McpDeps
+): void {
+  registerResources(server, deps);
+  for (const tool of createMcpTools(deps)) {
+    tool.register(server);
+  }
+}
+
 export function createInotesMcpHandler(
-  deps: McpResourceDeps
+  deps: McpDeps
 ): (request: Request) => Promise<Response> {
   const handler = createMcpHandler(
-    (server) => registerInotesMcpResources(server, deps),
+    (server) => registerInotesMcpServer(server, deps),
     {
       serverInfo: {
         name: MCP_SERVER_INFO.name,

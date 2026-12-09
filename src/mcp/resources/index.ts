@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { blockRegistry, type BlockRegistry } from "@/blocks";
+import { blockRegistry } from "@/blocks";
 import {
   getFolderTrail,
   indexReachableFolders,
@@ -7,12 +7,13 @@ import {
 import { listPublishedFolders } from "@/features/folders/queries";
 import { buildFolderTree } from "@/features/folders/tree";
 import { getPublishedNoteBySlug } from "@/features/notes/queries";
-import { MCP_RESOURCE_URIS, type McpResourceDescriptor } from "@/mcp/types";
+import {
+  MCP_RESOURCE_URIS,
+  type McpDeps,
+  type McpResourceDescriptor,
+} from "@/mcp/types";
 
-export interface McpResourceDeps {
-  registry?: BlockRegistry;
-  getSupabaseClient: () => Promise<SupabaseClient | null>;
-}
+export type McpResourceDeps = Pick<McpDeps, "registry" | "getSupabaseClient">;
 
 const JSON_MIME_TYPE = "application/json";
 
