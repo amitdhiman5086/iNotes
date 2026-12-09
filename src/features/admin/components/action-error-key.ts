@@ -11,5 +11,6 @@ export const ADMIN_ACTION_ERROR_KEYS: Record<AdminActionError, AdminMessageKey> 
     slugTaken: "errorSlugTaken",
     cycle: "errorCycle",
     hasChildren: "errorHasChildren",
+    conflict: "errorConflict",
     failed: "errorFailed",
   };

@@ -142,6 +142,7 @@
     "errorSlugTaken": "That slug is already in use.",
     "errorCycle": "A folder cannot be moved inside itself.",
     "errorHasChildren": "Delete or move the subfolders first.",
+    "errorConflict": "This note changed elsewhere. Reload to get the latest version.",
     "errorFailed": "Something went wrong. Try again."
   },
   "Blocks": {
