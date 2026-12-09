@@ -109,6 +109,19 @@ export const SAMPLE_NOTES: SampleNoteRecord[] = [
           ],
         },
       },
+      {
+        id: "blk_rag_7",
+        type: "flashcard",
+        props: {
+          front: [{ text: "What are the two phases of a RAG pipeline?" }],
+          back: [
+            { text: "Index time", emphasis: "bold" },
+            { text: " (chunk, embed, store) and " },
+            { text: "query time", emphasis: "bold" },
+            { text: " (embed the question, fetch Top-K chunks, answer with the LLM)." },
+          ],
+        },
+      },
     ],
   },
   {
