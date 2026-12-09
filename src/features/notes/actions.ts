@@ -54,18 +54,9 @@ export async function createNote(
     folderId: meta.folderId,
     position: 0,
     blocks: [],
+    published: meta.published,
   });
   if (!created.ok) return created;
-
-  if (meta.published) {
-    const published = await setOwnerNoteStatus(
-      supabase,
-      user.id,
-      created.data.id,
-      true
-    );
-    if (!published.ok) return published;
-  }
 
   revalidatePublicContent();
   return created;

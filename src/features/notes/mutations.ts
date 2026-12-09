@@ -41,6 +41,7 @@ export interface NewOwnerNote {
   folderId: string | null;
   position: number;
   blocks: BlockInstance[];
+  published?: boolean;
 }
 
 export async function insertOwnerNote(
@@ -59,7 +60,9 @@ export async function insertOwnerNote(
       folder_id: note.folderId,
       position: note.position,
       blocks: note.blocks,
-      status: "draft",
+      ...(note.published
+        ? { status: "published", published_at: new Date().toISOString() }
+        : { status: "draft" }),
     })
     .select("id");
 
