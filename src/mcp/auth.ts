@@ -1,4 +1,6 @@
+import type { AuthInfo } from "@modelcontextprotocol/server";
 import { verifyTimingSafeSecret } from "@/lib/timing-safe";
+import { MCP_OWNER_CLIENT_ID } from "@/mcp/types";
 
 export function extractBearerToken(
   authorizationHeader: string | null | undefined
@@ -13,4 +15,15 @@ export function verifyMcpBearerToken(
   expectedToken: string | undefined
 ): boolean {
   return verifyTimingSafeSecret(bearerToken, expectedToken);
+}
+
+export function verifyMcpRequest(
+  _request: Request,
+  bearerToken?: string
+): AuthInfo | undefined {
+  if (!bearerToken) return undefined;
+  if (!verifyMcpBearerToken(bearerToken, process.env.MCP_API_TOKEN)) {
+    return undefined;
+  }
+  return { token: bearerToken, clientId: MCP_OWNER_CLIENT_ID, scopes: [] };
 }

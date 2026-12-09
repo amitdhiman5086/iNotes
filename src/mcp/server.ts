@@ -1,9 +1,16 @@
+import { ResourceNotFoundError, ResourceTemplate, type McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { blockRegistry, type BlockRegistry } from "@/blocks";
 import { MCP_PROMPT_CATALOG } from "@/mcp/prompts";
-import { createMcpResources } from "@/mcp/resources";
+import { verifyMcpRequest } from "@/mcp/auth";
+import { createMcpResources, type McpResourceDeps } from "@/mcp/resources";
 import { MCP_TOOL_CATALOG } from "@/mcp/tools";
-import type { McpServerRegistrar } from "@/mcp/types";
+import {
+  MCP_SERVER_INFO,
+  MCP_SERVER_VERSION,
+  type McpServerRegistrar,
+} from "@/mcp/types";
 
 export interface RegisterMcpOptions {
   registry?: BlockRegistry;
@@ -28,4 +35,60 @@ export function registerInotesMcpCapabilities(
   for (const prompt of MCP_PROMPT_CATALOG) {
     registrar.registerPrompt(prompt);
   }
+}
+
+export function registerInotesMcpResources(
+  server: McpServer,
+  deps: McpResourceDeps
+): void {
+  for (const resource of createMcpResources(deps)) {
+    const config = {
+      description: resource.description,
+      mimeType: resource.mimeType,
+    };
+    const respond = async (uri: URL, variables: Record<string, string>) => {
+      const text = await resource.read(variables);
+      if (text === null) throw new ResourceNotFoundError(uri.href);
+      return {
+        contents: [{ uri: uri.href, mimeType: resource.mimeType, text }],
+      };
+    };
+
+    if (resource.uri.includes("{")) {
+      server.registerResource(
+        resource.name,
+        new ResourceTemplate(resource.uri, { list: undefined }),
+        config,
+        (uri, variables) =>
+          respond(
+            uri,
+            Object.fromEntries(
+              Object.entries(variables).map(([key, value]) => [
+                key,
+                Array.isArray(value) ? (value[0] ?? "") : value,
+              ])
+            )
+          )
+      );
+    } else {
+      server.registerResource(resource.name, resource.uri, config, (uri) =>
+        respond(uri, {})
+      );
+    }
+  }
+}
+
+export function createInotesMcpHandler(
+  deps: McpResourceDeps
+): (request: Request) => Promise<Response> {
+  const handler = createMcpHandler(
+    (server) => registerInotesMcpResources(server, deps),
+    {
+      serverInfo: {
+        name: MCP_SERVER_INFO.name,
+        version: MCP_SERVER_VERSION,
+      },
+    }
+  );
+  return withMcpAuth(handler, verifyMcpRequest, { required: true });
 }

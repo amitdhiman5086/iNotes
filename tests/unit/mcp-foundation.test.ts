@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createStubClient } from "./supabase-fetch-stub";
 import { createBlockRegistry, defineBlock } from "@/blocks";
 import { ROUTES } from "@/config/constants";
@@ -7,6 +7,7 @@ import {
   MCP_RESOURCE_URIS,
   MCP_SERVER_INFO,
   MCP_TOOL_NAMES,
+  createInotesMcpHandler,
   createMcpResources,
   extractBearerToken,
   registerInotesMcpCapabilities,
@@ -217,5 +218,99 @@ describe("MCP live resource readers", () => {
     const folders = resources.find((r) => r.uri === MCP_RESOURCE_URIS.foldersTree);
 
     await expect(folders?.read({})).rejects.toThrow("not configured");
+  });
+});
+
+const TOKEN = "test-mcp-token";
+const MCP_URL = "http://localhost/api/mcp";
+
+function rpc(method: string, params: unknown, id = 1) {
+  return JSON.stringify({ jsonrpc: "2.0", id, method, params });
+}
+
+function post(body: string, authorization?: string) {
+  return new Request(MCP_URL, {
+    method: "POST",
+    headers: {
+      accept: "application/json, text/event-stream",
+      "content-type": "application/json",
+      ...(authorization ? { authorization } : {}),
+    },
+    body,
+  });
+}
+
+const INITIALIZE = rpc("initialize", {
+  protocolVersion: "2025-06-18",
+  capabilities: {},
+  clientInfo: { name: "test", version: "0" },
+});
+
+async function readRpc(response: Response) {
+  const raw = await response.text();
+  const payload = raw.startsWith("{")
+    ? raw
+    : (raw.split("\n").find((line) => line.startsWith("data:")) ?? "").slice(5);
+  return JSON.parse(payload);
+}
+
+describe("MCP endpoint handler", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function handlerWith(responses: Parameters<typeof createStubClient>[0] = []) {
+    const { client } = createStubClient(responses);
+    return createInotesMcpHandler({
+      registry: createBlockRegistry([paragraphBlock()]),
+      getSupabaseClient: async () => client,
+    });
+  }
+
+  it("rejects requests without a bearer token", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const response = await handlerWith()(post(INITIALIZE));
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get("www-authenticate")).toBeTruthy();
+  });
+
+  it("rejects a wrong bearer token", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const response = await handlerWith()(post(INITIALIZE, "Bearer wrong"));
+
+    expect(response.status).toBe(401);
+  });
+
+  it("fails closed when MCP_API_TOKEN is unset", async () => {
+    vi.stubEnv("MCP_API_TOKEN", "");
+    const response = await handlerWith()(post(INITIALIZE, `Bearer ${TOKEN}`));
+
+    expect(response.status).toBe(401);
+  });
+
+  it("accepts the correct token and serves initialize", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const response = await handlerWith()(post(INITIALIZE, `Bearer ${TOKEN}`));
+
+    expect(response.status).toBe(200);
+    const body = await readRpc(response);
+    expect(body.result.serverInfo.name).toBe(MCP_SERVER_INFO.name);
+  });
+
+  it("reads resources over JSON-RPC and errors on unknown notes", async () => {
+    vi.stubEnv("MCP_API_TOKEN", TOKEN);
+    const auth = `Bearer ${TOKEN}`;
+    const handler = handlerWith([{ body: [] }]);
+
+    const registry = await readRpc(
+      await handler(
+        post(rpc("resources/read", { uri: MCP_RESOURCE_URIS.blocksRegistry }), auth)
+      )
+    );
+    expect(JSON.parse(registry.result.contents[0].text)[0].type).toBe("paragraph");
+
+    const missing = await readRpc(
+      await handler(post(rpc("resources/read", { uri: "inotes://notes/nope" }), auth))
+    );
+    expect(missing.error).toBeDefined();
   });
 });

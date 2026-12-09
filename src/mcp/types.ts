@@ -6,6 +6,10 @@ export const MCP_SERVER_INFO = {
   endpoint: ROUTES.apiMcp,
 } as const;
 
+export const MCP_SERVER_VERSION = "0.1.0";
+
+export const MCP_OWNER_CLIENT_ID = "inotes-owner";
+
 export const MCP_RESOURCE_URIS = {
   blocksRegistry: "inotes://blocks/registry",
   blockByType: "inotes://blocks/{type}",
