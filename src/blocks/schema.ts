@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BLOCK_LIMITS } from "@/config/constants";
+import { BLOCK_LIMITS, BLOCK_NESTING } from "@/config/constants";
 import type { BlockInstance } from "@/blocks/types";
 
 export const blockMetaSchema = z.looseObject({
@@ -39,16 +39,23 @@ export function parseStoredBlocks(value: unknown): BlockInstance[] {
   });
 }
 
-export const blockWriteInstanceSchema: z.ZodType<BlockInstance> = z.strictObject(
-  {
+function createWriteInstanceSchema(depth: number): z.ZodType<BlockInstance> {
+  const shape = {
     id: z.string().min(1).max(BLOCK_LIMITS.idMax),
     type: z.string().min(1),
     props: z.record(z.string(), z.unknown()),
-    get children() {
-      return z.array(blockWriteInstanceSchema).optional();
-    },
     meta: blockWriteMetaSchema.optional(),
-  }
-);
+  };
+  if (depth >= BLOCK_NESTING.maxDepth) return z.strictObject(shape);
+  return z.strictObject({
+    ...shape,
+    children: z
+      .array(createWriteInstanceSchema(depth + 1))
+      .max(BLOCK_NESTING.childrenMax)
+      .optional(),
+  });
+}
+
+export const blockWriteInstanceSchema = createWriteInstanceSchema(1);
 
 export const blocksWriteSchema = z.array(blockWriteInstanceSchema);

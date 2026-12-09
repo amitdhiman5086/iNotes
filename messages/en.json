@@ -163,7 +163,13 @@
     "typeCallout": "Callout",
     "typeImage": "Image",
     "typeArrowFlow": "Arrow flow",
-    "typeSketch": "Sketch"
+    "typeSketch": "Sketch",
+    "typeToggle": "Toggle",
+    "typeColumns": "Columns",
+    "typeFlashcard": "Flashcard",
+    "flashcardFrontLabel": "Question",
+    "flashcardBackLabel": "Answer",
+    "flashcardReveal": "Reveal answer"
   },
   "BlockEditor": {
     "invalidHint": "Not valid yet. The preview keeps the last valid version.",
@@ -213,7 +219,12 @@
     "addDiagramNode": "Add node",
     "newNodeLabel": "New node",
     "diagramNodeLabelField": "Node {n} label",
-    "diagramNodeSubField": "Node {n} subtitle (optional)"
+    "diagramNodeSubField": "Node {n} subtitle (optional)",
+    "toggleSummary": "Summary",
+    "flashcardFront": "Front (question)",
+    "flashcardBack": "Back (answer)",
+    "columnsCount": "Columns per row",
+    "columnsCountOption": "{count} columns"
   },
   "Studio": {
     "newTitle": "New note",
@@ -247,6 +258,10 @@
     "blocksEmpty": "No blocks yet. Add one below.",
     "addBlock": "Add block",
     "addBlockAria": "Add a block",
+    "childBlocksLegend": "Blocks inside",
+    "childBlocksEmpty": "Nothing inside yet. Add a block below.",
+    "addChildBlock": "Add block inside",
+    "addChildBlockAria": "Add a block inside this one",
     "moveBlockUpAria": "Move {label} block up",
     "moveBlockDownAria": "Move {label} block down",
     "removeBlockAria": "Remove {label} block",

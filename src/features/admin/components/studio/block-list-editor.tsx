@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BLOCK_NESTING } from "@/config/constants";
 import { INOTES_THEME } from "@/config/theme";
 import { createDefaultBlock } from "@/features/admin/studio/block-factory";
 import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
@@ -98,7 +99,7 @@ function BlockCard({
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         {Editor ? (
           <Editor
             block={block}
@@ -109,8 +110,112 @@ function BlockCard({
             {t("unknownBlockEditor")}
           </p>
         )}
+        {definition?.supportsChildren ? (
+          <ChildBlocks block={block} dispatch={dispatch} />
+        ) : null}
       </CardContent>
     </Card>
+  );
+}
+
+function BlockList({
+  blocks,
+  dispatch,
+}: {
+  blocks: readonly BlockInstance[];
+  dispatch: Dispatch<StudioAction>;
+}) {
+  return (
+    <AnimatePresence initial={false}>
+      {blocks.map((block, index) => (
+        <motion.div key={block.id} {...BLOCK_MOTION}>
+          <BlockCard
+            block={block}
+            index={index}
+            total={blocks.length}
+            dispatch={dispatch}
+          />
+        </motion.div>
+      ))}
+    </AnimatePresence>
+  );
+}
+
+function AddBlockSelect({
+  leafOnly,
+  disabled,
+  placeholder,
+  ariaLabel,
+  onAdd,
+}: {
+  leafOnly: boolean;
+  disabled?: boolean;
+  placeholder: string;
+  ariaLabel: string;
+  onAdd: (block: BlockInstance) => void;
+}) {
+  const tBlocks = useTranslations("Blocks");
+  const options = blockRegistry
+    .list()
+    .filter((definition) => !leafOnly || !definition.supportsChildren)
+    .map((definition) => ({
+      value: definition.type,
+      label: blockTypeLabel(tBlocks, definition.type),
+    }));
+
+  return (
+    <Select<string>
+      items={options}
+      value={null}
+      disabled={disabled}
+      onValueChange={(value) => {
+        const block = value ? createDefaultBlock(blockRegistry, value) : null;
+        if (block) onAdd(block);
+      }}
+    >
+      <SelectTrigger className="w-full" aria-label={ariaLabel}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function ChildBlocks({
+  block,
+  dispatch,
+}: {
+  block: BlockInstance;
+  dispatch: Dispatch<StudioAction>;
+}) {
+  const t = useTranslations("Studio");
+  const children = block.children ?? [];
+
+  return (
+    <fieldset className="space-y-3 rounded-lg border border-dashed border-border p-3">
+      <legend className="px-1 text-sm font-medium text-muted-foreground">
+        {t("childBlocksLegend")}
+      </legend>
+      {children.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("childBlocksEmpty")}</p>
+      ) : null}
+      <BlockList blocks={children} dispatch={dispatch} />
+      <AddBlockSelect
+        leafOnly
+        disabled={children.length >= BLOCK_NESTING.childrenMax}
+        placeholder={t("addChildBlock")}
+        ariaLabel={t("addChildBlockAria")}
+        onAdd={(child) =>
+          dispatch({ type: "add", block: child, parentId: block.id })
+        }
+      />
+    </fieldset>
   );
 }
 
@@ -122,16 +227,6 @@ export function BlockListEditor({
   dispatch: Dispatch<StudioAction>;
 }) {
   const t = useTranslations("Studio");
-  const tBlocks = useTranslations("Blocks");
-  const options = blockRegistry.list().map((definition) => ({
-    value: definition.type,
-    label: blockTypeLabel(tBlocks, definition.type),
-  }));
-
-  function addBlock(type: string) {
-    const block = createDefaultBlock(blockRegistry, type);
-    if (block) dispatch({ type: "add", block });
-  }
 
   return (
     <div className="space-y-3">
@@ -140,36 +235,13 @@ export function BlockListEditor({
           {t("blocksEmpty")}
         </p>
       ) : null}
-      <AnimatePresence initial={false}>
-        {blocks.map((block, index) => (
-          <motion.div key={block.id} {...BLOCK_MOTION}>
-            <BlockCard
-              block={block}
-              index={index}
-              total={blocks.length}
-              dispatch={dispatch}
-            />
-          </motion.div>
-        ))}
-      </AnimatePresence>
-      <Select<string>
-        items={options}
-        value={null}
-        onValueChange={(value) => {
-          if (value) addBlock(value);
-        }}
-      >
-        <SelectTrigger className="w-full" aria-label={t("addBlockAria")}>
-          <SelectValue placeholder={t("addBlock")} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <BlockList blocks={blocks} dispatch={dispatch} />
+      <AddBlockSelect
+        leafOnly={false}
+        placeholder={t("addBlock")}
+        ariaLabel={t("addBlockAria")}
+        onAdd={(block) => dispatch({ type: "add", block })}
+      />
     </div>
   );
 }

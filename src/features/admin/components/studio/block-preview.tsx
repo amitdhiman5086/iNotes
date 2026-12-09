@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { blockRegistry } from "@/blocks";
+import { collectDiagramBlocks } from "@/blocks";
 import type { BlockInstance } from "@/blocks";
 import { BlockRenderer } from "@/blocks/renderer";
 import { Badge } from "@/components/ui/badge";
@@ -23,9 +23,7 @@ export function BlockPreview({
   blocks: readonly BlockInstance[];
 }) {
   const t = useTranslations("Studio");
-  const hasDiagrams = blocks.some(
-    (block) => blockRegistry.get(block.type)?.category === "visual"
-  );
+  const hasDiagrams = collectDiagramBlocks(blocks).length > 0;
 
   return (
     <DiagramModeProvider>

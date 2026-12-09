@@ -161,6 +161,9 @@ describe("v1 block catalog", () => {
     "image",
     "arrow_flow",
     "sketch",
+    "toggle",
+    "columns",
+    "flashcard",
   ];
 
   it("blockRegistry registers exactly the v1 types", () => {
@@ -207,6 +210,55 @@ describe("v1 block catalog", () => {
       }
     }
     vi.unstubAllEnvs();
+  });
+
+  it("flashcard validateProps requires front and back spans", () => {
+    const flashcard = blockRegistry.get("flashcard")!;
+    const spans = [{ text: "x" }];
+    expect(flashcard.validateProps({ front: spans, back: spans })).toBe(true);
+    expect(flashcard.validateProps({ front: spans })).toBe(false);
+    expect(flashcard.validateProps({ front: spans, back: [] })).toBe(false);
+  });
+
+  it("flashcard toPlainText joins front and back", () => {
+    expect(
+      blockRegistry.extractPlainText([
+        {
+          id: "f",
+          type: "flashcard",
+          props: { front: [{ text: "Q?" }], back: [{ text: "A." }] },
+        },
+      ])
+    ).toBe("Q?\nA.");
+  });
+
+  it("columns validateProps accepts 2|3 only", () => {
+    const columns = blockRegistry.get("columns")!;
+    expect(columns.validateProps({ count: 2 })).toBe(true);
+    expect(columns.validateProps({ count: 3 })).toBe(true);
+    expect(columns.validateProps({ count: 4 })).toBe(false);
+    expect(columns.validateProps({ count: "2" })).toBe(false);
+  });
+
+  it("toggle validateProps rejects empty summary", () => {
+    const toggle = blockRegistry.get("toggle")!;
+    expect(toggle.validateProps({ summary: "More" })).toBe(true);
+    expect(toggle.validateProps({ summary: "" })).toBe(false);
+    expect(toggle.validateProps({})).toBe(false);
+  });
+
+  it("extractPlainText includes toggle summary and nested children", () => {
+    const text = blockRegistry.extractPlainText([
+      {
+        id: "t",
+        type: "toggle",
+        props: { summary: "More detail" },
+        children: [
+          { id: "p", type: "paragraph", props: { text: [{ text: "Inside" }] } },
+        ],
+      },
+    ]);
+    expect(text).toBe("More detail\nInside");
   });
 
   it("extractPlainText over a mixed six-block note", () => {

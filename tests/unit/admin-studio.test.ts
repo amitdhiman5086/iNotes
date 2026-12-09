@@ -9,6 +9,7 @@ import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
 import { planInsert, studioReducer } from "@/features/admin/studio/reducer";
 import type { BlockInstance } from "@/blocks";
 import {
+  BLOCK_NESTING,
   NOTE_DEFAULT_TOPIC,
   NOTE_LIMITS,
   getAdminNotePath,
@@ -35,6 +36,7 @@ import { AI_FORMAT_ERRORS } from "@/config/constants";
 import enMessages from "../../messages/en.json";
 import { createTryChange, withOptional } from "@/blocks/editors/fields";
 import { headingPropsSchema } from "@/blocks/definitions/heading";
+import { BlockListEditor } from "@/features/admin/components/studio/block-list-editor";
 import { renderWithIntl } from "./admin-login-helper";
 import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
 
@@ -368,6 +370,88 @@ describe("block reorder/delete reducer", () => {
     expect(
       studioReducer(almost, { type: "insertMany", blocks: [a, b] })
     ).toHaveLength(NOTE_LIMITS.blocksMax);
+  });
+});
+
+describe("nested container ops", () => {
+  const leaf = (id: string) => heading(id) as BlockInstance;
+  const parent = (id: string, children: BlockInstance[]): BlockInstance => ({
+    id,
+    type: "columns",
+    props: { count: 2 },
+    children,
+  });
+  const childIds = (blocks: BlockInstance[], id: string) =>
+    blocks.find((block) => block.id === id)?.children?.map((c) => c.id);
+
+  it("updates, removes and moves nested children", () => {
+    const list = [parent("p", [leaf("x"), leaf("y")])];
+    const edited = { ...leaf("y"), props: { level: 1, text: "New" } };
+    const updated = studioReducer(list, { type: "update", block: edited });
+    expect(updated[0].children?.[1]).toBe(edited);
+    expect(
+      childIds(studioReducer(list, { type: "move", id: "y", direction: -1 }), "p")
+    ).toEqual(["y", "x"]);
+    expect(studioReducer(list, { type: "move", id: "x", direction: -1 })).toBe(list);
+    expect(
+      childIds(studioReducer(list, { type: "remove", id: "x" }), "p")
+    ).toEqual(["y"]);
+  });
+
+  it("adds a child into a parent and honours childrenMax", () => {
+    const list = [parent("p", [])];
+    const added = studioReducer(list, {
+      type: "add",
+      block: leaf("x"),
+      parentId: "p",
+    });
+    expect(childIds(added, "p")).toEqual(["x"]);
+    const full = [
+      parent(
+        "p",
+        Array.from({ length: BLOCK_NESTING.childrenMax }, (_, i) => leaf(`c${i}`))
+      ),
+    ];
+    expect(
+      studioReducer(full, { type: "add", block: leaf("z"), parentId: "p" })
+    ).toBe(full);
+    expect(
+      studioReducer(list, { type: "add", block: leaf("z"), parentId: "nope" })
+    ).toBe(list);
+  });
+});
+
+describe("container block card", () => {
+  it("lists child editors and a leaf-only add select", () => {
+    const markup = renderWithIntl(
+      createElement(BlockListEditor, {
+        blocks: [
+          {
+            id: "p",
+            type: "columns",
+            props: { count: 2 },
+            children: [heading("kid") as BlockInstance],
+          },
+          heading("top") as BlockInstance,
+        ],
+        dispatch: () => undefined,
+      })
+    );
+    expect(markup).toContain(enMessages.Studio.childBlocksLegend);
+    expect(markup).toContain(enMessages.Studio.addChildBlockAria);
+    expect(markup).not.toContain(enMessages.Studio.childBlocksEmpty);
+    expect(markup.match(/Heading text/g)).toHaveLength(2);
+    expect(markup.match(enMessages.Studio.addChildBlockAria)).toHaveLength(1);
+  });
+
+  it("shows the empty state for a container without children", () => {
+    const markup = renderWithIntl(
+      createElement(BlockListEditor, {
+        blocks: [{ id: "p", type: "toggle", props: { summary: "More" } }],
+        dispatch: () => undefined,
+      })
+    );
+    expect(markup).toContain(enMessages.Studio.childBlocksEmpty);
   });
 });
 

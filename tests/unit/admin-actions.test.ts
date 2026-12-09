@@ -3,7 +3,7 @@ import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
 import { seedStarterContent } from "@/features/admin/actions/seed-starter";
 import { loadAdminDashboard } from "@/features/admin/dashboard-data";
-import { blockRegistry, blocksSchema } from "@/blocks";
+import { blockRegistry, blocksSchema, validateBlocksForWrite } from "@/blocks";
 import { SAMPLE_NOTES } from "@/data/sample-notes";
 import { buildStarterSeed } from "@/features/admin/starter-seed";
 import {
@@ -373,6 +373,19 @@ describe("starter seed", () => {
         );
       }
     }
+  });
+
+  it("every seeded note passes owner write validation and includes the RAG flashcard", () => {
+    for (const note of buildStarterSeed(OWNER, "now").notes) {
+      expect(
+        validateBlocksForWrite(blockRegistry, note.blocks, new Set(), "owner").ok
+      ).toBe(true);
+    }
+    expect(
+      SAMPLE_NOTES.some((note) =>
+        note.blocks.some((block) => block.id === "blk_rag_7" && block.type === "flashcard")
+      )
+    ).toBe(true);
   });
 
   it("every SAMPLE_NOTES block id is unique within its note", () => {
