@@ -1,10 +1,8 @@
 "use server";
 
-import {
-  toActionError,
-  type ActionResult,
-} from "@/features/admin/action-result";
+import type { ActionResult } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
+import { setOwnerNoteStatus } from "@/features/notes/mutations";
 import { isUuid } from "@/features/folders/validation";
 import { getOwnerSession } from "@/lib/supabase/server";
 
@@ -19,20 +17,7 @@ export async function setNotePublished(
   }
 
   const { supabase, user } = session;
-  const patch = published
-    ? { status: "published", published_at: new Date().toISOString() }
-    : { status: "draft" };
-
-  const { data, error } = await supabase
-    .from("notes")
-    .update(patch)
-    .eq("id", noteId)
-    .eq("owner_id", user.id)
-    .select("id");
-
-  if (error) return { ok: false, error: toActionError(error) };
-  if (data.length === 0) return { ok: false, error: "notFound" };
-
-  revalidatePublicContent();
-  return { ok: true, data: undefined };
+  const result = await setOwnerNoteStatus(supabase, user.id, noteId, published);
+  if (result.ok) revalidatePublicContent();
+  return result;
 }

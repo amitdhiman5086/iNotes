@@ -1,3 +1,6 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { BlockRegistry } from "@/blocks";
 import { ROUTES } from "@/config/constants";
 
 export const MCP_SERVER_INFO = {
@@ -29,6 +32,8 @@ export const MCP_TOOL_NAMES = {
   publishNote: "publish_note",
 } as const;
 
+export type McpToolName = (typeof MCP_TOOL_NAMES)[keyof typeof MCP_TOOL_NAMES];
+
 export const MCP_PROMPT_NAMES = {
   formatRawNotes: "format_raw_notes",
   explainWithDiagram: "explain_with_diagram",
@@ -54,6 +59,22 @@ export interface McpToolDescriptor {
   description: string;
   requiresAuth: boolean;
   annotations: McpToolAnnotations;
+}
+
+export interface McpToolDefinition extends McpToolDescriptor {
+  register: (server: McpServer) => void;
+}
+
+export interface McpOwnerContext {
+  client: SupabaseClient;
+  ownerId: string;
+}
+
+export interface McpDeps {
+  registry?: BlockRegistry;
+  getSupabaseClient: () => Promise<SupabaseClient | null>;
+  getOwnerContext?: () => Promise<McpOwnerContext | null>;
+  revalidate?: () => void;
 }
 
 export interface McpPromptDescriptor {
