@@ -66,6 +66,9 @@ export const BLOCK_LIMITS = {
   codeMax: 20000,
   languageMax: 24,
   filenameMax: 120,
+  diagramNodesMax: 12,
+  diagramLabelMax: 60,
+  diagramSubMax: 80,
 } as const;
 
 export const NOTE_IMAGES_BUCKET = "note-images" as const;

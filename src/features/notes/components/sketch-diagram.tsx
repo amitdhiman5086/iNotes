@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { MotionFigure } from "@/features/notes/components/motion-figure";
 import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
-import type { DiagramNode } from "@/lib/markdown/parse-note";
+import type { DiagramNode } from "@/blocks/definitions/arrow-flow";
 
 interface SketchDiagramProps {
   nodes: DiagramNode[];

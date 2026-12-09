@@ -1,4 +1,5 @@
 import type { RegisteredBlockDefinition } from "@/blocks/types";
+import { arrowFlowBlock } from "@/blocks/definitions/arrow-flow";
 import { calloutBlock } from "@/blocks/definitions/callout";
 import { codeBlock } from "@/blocks/definitions/code";
 import { headingBlock } from "@/blocks/definitions/heading";
@@ -13,4 +14,5 @@ export const INITIAL_BLOCK_DEFINITIONS: readonly RegisteredBlockDefinition[] = [
   calloutBlock,
   codeBlock,
   imageBlock,
+  arrowFlowBlock,
 ];

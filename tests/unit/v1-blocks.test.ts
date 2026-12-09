@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../messages/en.json";
 import {
+  blockInstanceSchema,
   blockRegistry,
   createBlockRegistry,
   defineBlock,
@@ -374,5 +375,69 @@ describe("image block", () => {
         props: { url: "https://a.co/x.png", alt: "Alt", caption: "Cap" },
       }),
     ).toBe("Alt\nCap");
+  });
+});
+
+function renderIntl(block: BlockInstance): string {
+  const def = blockRegistry.get(block.type);
+  if (!def) throw new Error(`missing ${block.type}`);
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: DEFAULT_LOCALE,
+      messages: enMessages,
+      children: def.render({ block }),
+    } satisfies ComponentProps<typeof NextIntlClientProvider>),
+  );
+}
+
+describe("arrow_flow block", () => {
+  const nodes = [{ label: "Your Query" }, { label: "Vector DB", sub: "search" }];
+
+  it("renders sketch <path> without <rect> by default and passes spec envelope", () => {
+    const envelope = {
+      id: "blk_01",
+      type: "arrow_flow",
+      props: {
+        caption: "RAG Pipeline",
+        styleMode: "sketch",
+        nodes: [
+          { label: "Your Query" },
+          { label: "Embed Text" },
+          { label: "Vector DB" },
+          { label: "Grounded Answer" },
+        ],
+      },
+      children: [],
+      meta: { author: "human" },
+    };
+    expect(blockInstanceSchema.safeParse(envelope).success).toBe(true);
+    expect(blockRegistry.get("arrow_flow")!.validateProps(envelope.props)).toBe(
+      true,
+    );
+    const html = renderIntl(envelope as BlockInstance);
+    expect(html).toContain("<path");
+    expect(html).not.toContain("<rect");
+    expect(html).toContain("RAG Pipeline");
+    expect(html).toContain("marker-end");
+  });
+
+  it("rejects 1-node and unknown-key props", () => {
+    const def = blockRegistry.get("arrow_flow")!;
+    expect(def.validateProps({ nodes: [{ label: "a" }] })).toBe(false);
+    expect(def.validateProps({ nodes, extra: 1 })).toBe(false);
+    expect(def.validateProps({ nodes: [{ label: "a" }, { label: "" }] })).toBe(
+      false,
+    );
+    expect(def.validateProps({ nodes, styleMode: "neon" })).toBe(false);
+  });
+
+  it("toPlainText joins caption and labels", () => {
+    expect(
+      blockRegistry.get("arrow_flow")!.toPlainText({
+        id: "a",
+        type: "arrow_flow",
+        props: { caption: "Flow", nodes },
+      }),
+    ).toBe("Flow\nYour Query -> Vector DB (search)");
   });
 });
