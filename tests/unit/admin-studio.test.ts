@@ -25,6 +25,13 @@ import {
   parseTags,
   toMetaInput,
 } from "@/features/admin/studio/meta";
+import {
+  AI_FORMAT_ERROR_KEYS,
+  mapAiFormatError,
+  parseAiFormatResponse,
+} from "@/features/admin/studio/ai-format";
+import { AI_FORMAT_ERRORS } from "@/config/constants";
+import enMessages from "../../messages/en.json";
 import { createTryChange, withOptional } from "@/blocks/editors/fields";
 import { headingPropsSchema } from "@/blocks/definitions/heading";
 import { renderWithIntl } from "./admin-login-helper";
@@ -431,5 +438,33 @@ describe("note meta draft", () => {
 describe("admin note path", () => {
   it("builds the studio route for a note id", () => {
     expect(getAdminNotePath(NOTE_ID)).toBe(`/admin/notes/${NOTE_ID}`);
+  });
+});
+
+describe("AI Assist response handling", () => {
+  it("maps every endpoint error code to an existing Studio message", () => {
+    for (const code of Object.keys(AI_FORMAT_ERRORS)) {
+      const key = AI_FORMAT_ERROR_KEYS[code as keyof typeof AI_FORMAT_ERRORS];
+      expect(enMessages.Studio, code).toHaveProperty(key);
+    }
+    expect(mapAiFormatError("nope")).toBe("aiErrorUnknown");
+    expect(mapAiFormatError("aiUnavailable")).toBe("aiErrorAiUnavailable");
+  });
+
+  it("parses a blocks payload and rejects malformed ones", () => {
+    const ok = parseAiFormatResponse({ blocks: [heading("a", "ai")] });
+    expect(ok.ok && ok.blocks).toHaveLength(1);
+    expect(parseAiFormatResponse({ error: "aiUnavailable" })).toEqual({
+      ok: false,
+      error: "aiErrorAiUnavailable",
+    });
+    expect(parseAiFormatResponse({ blocks: "x" })).toEqual({
+      ok: false,
+      error: "aiErrorUnknown",
+    });
+    expect(parseAiFormatResponse(null)).toEqual({
+      ok: false,
+      error: "aiErrorUnknown",
+    });
   });
 });

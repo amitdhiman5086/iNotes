@@ -10,6 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ROUTES } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
+import { AiAssistDialog } from "@/features/admin/components/studio/ai-assist-dialog";
+import { DeleteNoteButton } from "@/features/admin/components/studio/delete-note-button";
 import { BlockListEditor } from "@/features/admin/components/studio/block-list-editor";
 import { BlockPreview } from "@/features/admin/components/studio/block-preview";
 import { NoteMetaFields } from "@/features/admin/components/studio/note-meta-fields";
@@ -84,6 +86,13 @@ export function BlockStudio({
             <ArrowLeft className="size-4" strokeWidth={1.75} />
             {t("backToAdmin")}
           </Link>
+          <AiAssistDialog
+            title={draft.title}
+            onInsert={(inserted) =>
+              dispatch({ type: "insertMany", blocks: inserted })
+            }
+          />
+          <DeleteNoteButton noteId={note.id} title={draft.title} />
           <Button
             type="button"
             size="sm"
