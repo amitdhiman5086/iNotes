@@ -143,7 +143,7 @@ create table public.notes (
 - **RLS on `public.folders` and `public.notes`:**
   - `anon` + `authenticated` (`SELECT`): allowed only when `status = 'published'`.
   - `authenticated` owner (`auth.uid() = owner_id`): full `SELECT`, `INSERT`, `UPDATE`, `DELETE`.
-- **Image Storage (Phase 4):** Store uploaded `image` block assets in a Supabase Storage bucket with public read for published media and owner-only write policies.
+- **Image Storage (Phase 4):** Uploaded `image` block assets live in the `note-images` Supabase Storage bucket (5 MiB limit; png/jpeg/webp/gif/avif, no SVG). The bucket is public, so images are read through their public object URL; there is no public `SELECT` policy, so objects cannot be listed. Owner-only `SELECT`/`INSERT`/`UPDATE`/`DELETE` policies require the path `<auth.uid()>/<note-id>/<file>`.
 - Next.js `src/proxy.ts` refreshes Supabase sessions and redirects unauthenticated `/admin/*` requests to `/login`.
 
 ---
@@ -164,7 +164,7 @@ create table public.notes (
 
 ### Block Registry (`src/blocks/`)
 - Pure `shadcn/ui` block definitions registered in `src/blocks/registry.ts`.
-- Simple JSON block envelope stored in `public.notes.blocks`: `{ id, type, props, children?, meta? }` (no `version` key).
+- Simple JSON block envelope stored in `public.notes.blocks`: `{ id, type, props, children?, meta? }` (no `version` key), validated by `src/blocks/schema.ts` (`zod`; unknown `type` strings parse and degrade at render).
 - `blockRegistry.getAiBlockCatalog()` produces the live machine-readable schema, usage rules, and examples consumed by both internal AI Assist and MCP clients.
 
 ### MCP 2.0 Server (`src/mcp/` + `src/app/api/mcp/route.ts`)
