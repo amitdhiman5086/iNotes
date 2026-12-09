@@ -20,6 +20,10 @@ export function BlockRenderer({
       def.supportsChildren && block.children?.length ? (
         <BlockRenderer blocks={block.children} registry={registry} />
       ) : undefined;
-    return <div key={block.id}>{def.render({ block, children })}</div>;
+    return (
+      <div key={block.id} data-block-type={block.type}>
+        {def.render({ block, children })}
+      </div>
+    );
   });
 }
