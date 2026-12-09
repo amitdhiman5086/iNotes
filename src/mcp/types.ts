@@ -41,7 +41,7 @@ export interface McpResourceDescriptor {
   uri: string;
   description: string;
   mimeType: string;
-  read?: () => Promise<string> | string;
+  read: (variables: Record<string, string>) => Promise<string | null>;
 }
 
 export interface McpToolDescriptor {

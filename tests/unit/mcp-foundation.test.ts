@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createStubClient } from "./supabase-fetch-stub";
 import { createBlockRegistry, defineBlock } from "@/blocks";
 import { ROUTES } from "@/config/constants";
 import {
@@ -6,6 +7,7 @@ import {
   MCP_RESOURCE_URIS,
   MCP_SERVER_INFO,
   MCP_TOOL_NAMES,
+  createMcpResources,
   extractBearerToken,
   registerInotesMcpCapabilities,
   verifyMcpBearerToken,
@@ -97,9 +99,123 @@ describe("MCP 2.0 capability registration", () => {
     const blocksResource = resources.find(
       (r) => r.uri === MCP_RESOURCE_URIS.blocksRegistry
     );
-    const catalogJson = await blocksResource?.read?.();
+    const catalogJson = await blocksResource?.read({});
     const parsedCatalog = JSON.parse(catalogJson ?? "[]");
     expect(parsedCatalog).toHaveLength(1);
     expect(parsedCatalog[0].type).toBe("paragraph");
+  });
+});
+
+function stubbedResources(
+  responses: Parameters<typeof createStubClient>[0],
+  registry = createBlockRegistry([paragraphBlock()])
+) {
+  const stub = createStubClient(responses);
+  const resources = createMcpResources({
+    registry,
+    getSupabaseClient: async () => stub.client,
+  });
+  const byUri = (uri: string) => {
+    const resource = resources.find((r) => r.uri === uri);
+    if (!resource) throw new Error(`missing resource ${uri}`);
+    return resource;
+  };
+  return { ...stub, byUri };
+}
+
+function paragraphBlock() {
+  return defineBlock<{ text: string }>({
+    type: "paragraph",
+    label: "Paragraph",
+    category: "text",
+    validateProps: (v): v is { text: string } =>
+      typeof v === "object" &&
+      v !== null &&
+      typeof (v as { text: string }).text === "string",
+    render: () => null,
+    ai: {
+      description: "Body paragraph",
+      whenToUse: "Write author notes",
+      propSchema: { type: "object", required: ["text"] },
+      examples: [],
+      allowedInAi: true,
+    },
+    toPlainText: (b) => b.props.text,
+  });
+}
+
+describe("MCP live resource readers", () => {
+  it("reads one AI block definition by type and returns null for unknown types", async () => {
+    const { byUri } = stubbedResources([]);
+    const resource = byUri(MCP_RESOURCE_URIS.blockByType);
+
+    const found = await resource.read({ type: "paragraph" });
+    expect(JSON.parse(found ?? "null").type).toBe("paragraph");
+    await expect(resource.read({ type: "nope" })).resolves.toBeNull();
+  });
+
+  it("reads the published folder tree", async () => {
+    const folder = {
+      id: "series",
+      owner_id: "o1",
+      parent_id: null,
+      slug: "series",
+      title: "Series",
+      description: null,
+      position: 0,
+      status: "published",
+      created_at: "2026-12-01T00:00:00Z",
+      updated_at: "2026-12-01T00:00:00Z",
+      published_at: "2026-12-01T00:00:00Z",
+    };
+    const { byUri, requests } = stubbedResources([
+      { body: [folder, { ...folder, id: "ch", slug: "ch", parent_id: "series" }] },
+    ]);
+
+    const text = await byUri(MCP_RESOURCE_URIS.foldersTree).read({});
+    const tree = JSON.parse(text ?? "[]");
+
+    expect(tree).toHaveLength(1);
+    expect(tree[0].slug).toBe("series");
+    expect(tree[0].children[0].slug).toBe("ch");
+    expect(requests[0].searchParams.get("status")).toBe("eq.published");
+  });
+
+  it("reads a published note with blocks by slug and returns null when missing", async () => {
+    const row = {
+      id: "n1",
+      owner_id: "o1",
+      folder_id: null,
+      slug: "first-note",
+      title: "First Note",
+      topic: "General",
+      tags: [],
+      status: "published",
+      position: 0,
+      created_at: "2026-12-01T00:00:00Z",
+      updated_at: "2026-12-01T00:00:00Z",
+      published_at: "2026-12-01T00:00:00Z",
+      blocks: [{ id: "b1", type: "paragraph", props: { text: "hi" } }],
+    };
+    const { byUri, requests } = stubbedResources([
+      { body: [row] },
+      { body: [] },
+    ]);
+    const resource = byUri(MCP_RESOURCE_URIS.noteBySlug);
+
+    const note = JSON.parse((await resource.read({ slug: "first-note" })) ?? "null");
+    expect(note.title).toBe("First Note");
+    expect(note.blocks).toHaveLength(1);
+    expect(requests[0].searchParams.get("slug")).toBe("eq.first-note");
+    expect(requests[0].searchParams.get("status")).toBe("eq.published");
+
+    await expect(resource.read({ slug: "missing" })).resolves.toBeNull();
+  });
+
+  it("rejects when Supabase is not configured", async () => {
+    const resources = createMcpResources({ getSupabaseClient: async () => null });
+    const folders = resources.find((r) => r.uri === MCP_RESOURCE_URIS.foldersTree);
+
+    await expect(folders?.read({})).rejects.toThrow("not configured");
   });
 });

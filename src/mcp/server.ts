@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { blockRegistry, type BlockRegistry } from "@/blocks";
 import { MCP_PROMPT_CATALOG } from "@/mcp/prompts";
 import { createMcpResources } from "@/mcp/resources";
@@ -6,6 +7,7 @@ import type { McpServerRegistrar } from "@/mcp/types";
 
 export interface RegisterMcpOptions {
   registry?: BlockRegistry;
+  getSupabaseClient?: () => Promise<SupabaseClient | null>;
 }
 
 export function registerInotesMcpCapabilities(
@@ -13,8 +15,9 @@ export function registerInotesMcpCapabilities(
   options: RegisterMcpOptions = {}
 ): void {
   const registry = options.registry ?? blockRegistry;
+  const getSupabaseClient = options.getSupabaseClient ?? (async () => null);
 
-  for (const resource of createMcpResources(registry)) {
+  for (const resource of createMcpResources({ registry, getSupabaseClient })) {
     registrar.registerResource(resource);
   }
 
