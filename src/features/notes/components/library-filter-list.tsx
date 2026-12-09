@@ -4,21 +4,21 @@ import { useMemo, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, PenLine, Search } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { PenLine, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { ALL_TOPICS_KEY, ROUTES, getNotePath } from "@/config/constants";
+import { ALL_TOPICS_KEY, ROUTES } from "@/config/constants";
 import { INOTES_THEME } from "@/config/theme";
-import type { SampleNoteRecord } from "@/data/sample-notes";
 import { verifyAdminTrigger } from "@/features/admin/actions/verify-admin-trigger";
+import { NoteListItem } from "@/features/notes/components/note-list-item";
+import type { NoteSummary } from "@/features/notes/types";
 
 export function filterLibraryNotes(
-  notes: SampleNoteRecord[],
+  notes: NoteSummary[],
   query: string,
   selectedTopic: string
-): SampleNoteRecord[] {
+): NoteSummary[] {
   const q = query.trim().toLowerCase();
   return notes.filter((note) => {
     const topicMatch =
@@ -28,13 +28,12 @@ export function filterLibraryNotes(
     return (
       note.title.toLowerCase().includes(q) ||
       note.topic.toLowerCase().includes(q) ||
-      note.summary.toLowerCase().includes(q) ||
       note.tags.some((t) => t.toLowerCase().includes(q))
     );
   });
 }
 
-export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
+export function LibraryFilterList({ notes }: { notes: NoteSummary[] }) {
   const t = useTranslations("Library");
   const tCommon = useTranslations("Common");
   const [query, setQuery] = useState("");
@@ -153,10 +152,12 @@ export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="font-hand text-2xl font-bold text-foreground">
-              {t("emptyTitle")}
+              {notes.length === 0 ? t("noNotesTitle") : t("emptyTitle")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {t("emptyDescription")}
+              {notes.length === 0
+                ? t("noNotesDescription")
+                : t("emptyDescription")}
             </p>
           </div>
         ) : (
@@ -164,39 +165,7 @@ export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
             {filtered.map((note, index) => (
               <div key={note.id}>
                 {index > 0 ? <Separator /> : null}
-                <Link
-                  href={getNotePath(note.slug)}
-                  className="group block px-5 py-5 transition-colors duration-150 hover:bg-secondary/55 sm:px-6"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="secondary">{note.topic}</Badge>
-                        {note.tags.map((tag) => (
-                          <Badge key={tag} variant="outline">
-                            #{tag}
-                          </Badge>
-                        ))}
-                      </div>
-                      <h2 className="font-hand text-3xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
-                        {note.title}
-                      </h2>
-                      <p className="max-w-[66ch] text-sm leading-relaxed text-muted-foreground">
-                        {note.summary}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-1 text-xs font-semibold text-primary">
-                      <span className="font-mono text-muted-foreground">
-                        {note.updatedAt}
-                      </span>
-                      <ArrowRight
-                        className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                        strokeWidth={1.75}
-                      />
-                    </div>
-                  </div>
-                </Link>
+                <NoteListItem note={note} />
               </div>
             ))}
           </div>

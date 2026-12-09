@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_APP_URL, ROUTES, getNotePath } from "@/config/constants";
-import { SAMPLE_NOTES, getPublishedSampleNotes } from "@/data/sample-notes";
+import { DEFAULT_APP_URL, ROUTES, getFolderPath, getNotePath } from "@/config/constants";
+import type { FolderRecord } from "@/features/folders/types";
+import type { NoteSummary } from "@/features/notes/types";
+import { buildSitemapEntries } from "@/lib/sitemap-entries";
 import { resolveAppOrigin } from "@/lib/site-url";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
@@ -53,31 +55,83 @@ describe("robots.ts", () => {
   });
 });
 
+vi.mock("@/lib/supabase/public", () => ({
+  getPublicSupabaseClient: vi.fn(async () => null),
+}));
+
+const ORIGIN = "https://notes.dhimxn.in";
+
+function noteSummary(overrides: Partial<NoteSummary>): NoteSummary {
+  return {
+    id: "n1",
+    ownerId: "o",
+    folderId: null,
+    slug: "how-rag-works",
+    title: "RAG",
+    topic: "AI",
+    tags: [],
+    status: "published",
+    position: 0,
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-03T00:00:00Z",
+    publishedAt: "2026-12-02T00:00:00Z",
+    ...overrides,
+  };
+}
+
+function folderRecord(overrides: Partial<FolderRecord>): FolderRecord {
+  return {
+    id: "f1",
+    ownerId: "o",
+    parentId: null,
+    slug: "backend",
+    title: "Backend",
+    description: null,
+    position: 0,
+    status: "published",
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-04T00:00:00Z",
+    ...overrides,
+  };
+}
+
+describe("buildSitemapEntries", () => {
+  it("lists home, published folders, and published notes with the latest lastModified", () => {
+    const entries = buildSitemapEntries(
+      ORIGIN,
+      [noteSummary({})],
+      [folderRecord({})]
+    );
+    const urls = entries.map((entry) => entry.url);
+
+    expect(urls).toEqual([
+      ORIGIN,
+      `${ORIGIN}${getFolderPath("backend")}`,
+      `${ORIGIN}${getNotePath("how-rag-works")}`,
+    ]);
+    expect(entries[0].lastModified).toBe("2026-12-04T00:00:00Z");
+    expect(urls.some((url) => url.includes(ROUTES.admin))).toBe(false);
+    expect(urls.some((url) => url.includes(ROUTES.login))).toBe(false);
+    expect(urls.some((url) => url.includes(ROUTES.apiMcp))).toBe(false);
+  });
+
+  it("returns only the home entry when nothing is published", () => {
+    expect(buildSitemapEntries(ORIGIN, [], [])).toEqual([
+      { url: ORIGIN, changeFrequency: "weekly", priority: 1 },
+    ]);
+  });
+});
+
 describe("sitemap.ts", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("outputs home and published note URLs only while excluding drafts and private routes", () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://notes.dhimxn.in");
+  it("falls back to the home entry when Supabase is not configured", async () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", ORIGIN);
 
-    const entries = sitemap();
-    const urls = entries.map((entry) => entry.url);
-    const published = getPublishedSampleNotes();
-    const drafts = SAMPLE_NOTES.filter((note) => note.status !== "published");
-
-    expect(urls).toContain("https://notes.dhimxn.in");
-    for (const note of published) {
-      expect(urls).toContain(`https://notes.dhimxn.in${getNotePath(note.slug)}`);
-    }
-    for (const draft of drafts) {
-      expect(urls).not.toContain(
-        `https://notes.dhimxn.in${getNotePath(draft.slug)}`
-      );
-    }
-    expect(urls.some((url) => url.includes(ROUTES.admin))).toBe(false);
-    expect(urls.some((url) => url.includes(ROUTES.login))).toBe(false);
-    expect(urls.some((url) => url.includes(ROUTES.apiMcp))).toBe(false);
+    const entries = await sitemap();
+    expect(entries.map((entry) => entry.url)).toEqual([ORIGIN]);
   });
 });
 
