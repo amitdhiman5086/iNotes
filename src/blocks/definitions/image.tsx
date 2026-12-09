@@ -14,7 +14,9 @@ export const imagePropsSchema = z
     alt: z.string().min(1).max(BLOCK_LIMITS.altMax),
     caption: z.string().min(1).max(BLOCK_LIMITS.captionMax).optional(),
   })
-  .refine((props) => (props.storagePath === undefined) !== (props.url === undefined));
+  .refine(
+    (props) => (props.storagePath === undefined) !== (props.url === undefined),
+  );
 
 type ImageProps = z.infer<typeof imagePropsSchema>;
 

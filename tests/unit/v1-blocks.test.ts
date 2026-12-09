@@ -17,7 +17,9 @@ import { getNoteImagePublicUrl } from "@/lib/supabase/storage";
 function render(block: BlockInstance): string {
   const def = blockRegistry.get(block.type);
   if (!def) throw new Error(`missing ${block.type}`);
-  return renderToStaticMarkup(createElement("div", null, def.render({ block })));
+  return renderToStaticMarkup(
+    createElement("div", null, def.render({ block })),
+  );
 }
 
 describe("heading and paragraph blocks", () => {
@@ -62,7 +64,9 @@ describe("heading and paragraph blocks", () => {
     const heading = blockRegistry.get("heading")!;
     const paragraph = blockRegistry.get("paragraph")!;
     expect(heading.validateProps({ text: "x", level: 4 })).toBe(false);
-    expect(heading.validateProps({ text: "x", level: 1, extra: 1 })).toBe(false);
+    expect(heading.validateProps({ text: "x", level: 1, extra: 1 })).toBe(
+      false,
+    );
     expect(paragraph.validateProps({ text: [] })).toBe(false);
     expect(paragraph.validateProps({ text: [{ text: "" }] })).toBe(false);
   });
@@ -74,29 +78,40 @@ describe("heading and paragraph blocks", () => {
         id: "p",
         type: "paragraph",
         props: { text: [{ text: "a " }, { text: "b", emphasis: "bold" }] },
-      })
+      }),
     ).toBe("a b");
   });
 });
 
 describe("list block", () => {
-  const items = [[{ text: "one" }], [{ text: "two", emphasis: "bold" as const }]];
+  const items = [
+    [{ text: "one" }],
+    [{ text: "two", emphasis: "bold" as const }],
+  ];
 
   it("ordered list renders ol with li per item", () => {
-    const html = render({ id: "l", type: "list", props: { ordered: true, items } });
+    const html = render({
+      id: "l",
+      type: "list",
+      props: { ordered: true, items },
+    });
     expect(html).toContain("<ol");
     expect(html.match(/<li>/g)).toHaveLength(2);
     expect(html).toContain("list-decimal");
   });
 
   it("unordered list renders ul", () => {
-    const html = render({ id: "l", type: "list", props: { ordered: false, items } });
+    const html = render({
+      id: "l",
+      type: "list",
+      props: { ordered: false, items },
+    });
     expect(html).toContain("<ul");
   });
 
   it("rejects empty items", () => {
     expect(
-      blockRegistry.get("list")!.validateProps({ ordered: true, items: [] })
+      blockRegistry.get("list")!.validateProps({ ordered: true, items: [] }),
     ).toBe(false);
   });
 
@@ -106,7 +121,7 @@ describe("list block", () => {
         id: "l",
         type: "list",
         props: { ordered: false, items },
-      })
+      }),
     ).toBe("one\ntwo");
   });
 });
@@ -119,7 +134,7 @@ describe("BlockRenderer", () => {
       children: createElement(BlockRenderer, { blocks, registry }),
     };
     return renderToStaticMarkup(
-      createElement(NextIntlClientProvider, providerProps)
+      createElement(NextIntlClientProvider, providerProps),
     );
   }
 
@@ -182,7 +197,7 @@ describe("BlockRenderer", () => {
     ]);
     const html = renderAll(
       [{ id: "c", type: "box", props: { label: "l" }, children: [para] }],
-      registry
+      registry,
     );
     expect(html).toContain("<section><div><p");
   });
@@ -193,16 +208,13 @@ describe("callout block", () => {
   function renderCallout(props: Record<string, unknown>) {
     const def = blockRegistry.get("callout")!;
     return renderToStaticMarkup(
-      createElement(
-        NextIntlClientProvider,
-        {
-          locale: DEFAULT_LOCALE,
-          messages: enMessages,
-          children: def.render({
-            block: { id: "c", type: "callout", props },
-          }),
-        } satisfies ComponentProps<typeof NextIntlClientProvider>
-      )
+      createElement(NextIntlClientProvider, {
+        locale: DEFAULT_LOCALE,
+        messages: enMessages,
+        children: def.render({
+          block: { id: "c", type: "callout", props },
+        }),
+      } satisfies ComponentProps<typeof NextIntlClientProvider>),
     );
   }
 
@@ -229,7 +241,7 @@ describe("callout block", () => {
 
   it("rejects unknown variant", () => {
     expect(
-      blockRegistry.get("callout")!.validateProps({ variant: "danger", text })
+      blockRegistry.get("callout")!.validateProps({ variant: "danger", text }),
     ).toBe(false);
   });
 
@@ -239,7 +251,7 @@ describe("callout block", () => {
         id: "c",
         type: "callout",
         props: { variant: "tip", title: "T", text },
-      })
+      }),
     ).toBe("T\nbody");
   });
 });
@@ -248,14 +260,11 @@ describe("code block", () => {
   function renderCode(props: Record<string, unknown>) {
     const def = blockRegistry.get("code")!;
     return renderToStaticMarkup(
-      createElement(
-        NextIntlClientProvider,
-        {
-          locale: DEFAULT_LOCALE,
-          messages: enMessages,
-          children: def.render({ block: { id: "k", type: "code", props } }),
-        } satisfies ComponentProps<typeof NextIntlClientProvider>
-      )
+      createElement(NextIntlClientProvider, {
+        locale: DEFAULT_LOCALE,
+        messages: enMessages,
+        children: def.render({ block: { id: "k", type: "code", props } }),
+      } satisfies ComponentProps<typeof NextIntlClientProvider>),
     );
   }
 
@@ -275,7 +284,9 @@ describe("code block", () => {
 
   it("rejects language with spaces", () => {
     expect(
-      blockRegistry.get("code")!.validateProps({ code: "x", language: "my lang" })
+      blockRegistry
+        .get("code")!
+        .validateProps({ code: "x", language: "my lang" }),
     ).toBe(false);
   });
 
@@ -285,7 +296,7 @@ describe("code block", () => {
         id: "k",
         type: "code",
         props: { code: "a\nb" },
-      })
+      }),
     ).toBe("a\nb");
   });
 });
@@ -296,7 +307,7 @@ describe("image block", () => {
 
   it("getNoteImagePublicUrl encodes each path segment", () => {
     expect(getNoteImagePublicUrl("u/n/a b.png", `${BASE}/`)).toBe(
-      `${BASE}/storage/v1/object/public/note-images/u/n/a%20b.png`
+      `${BASE}/storage/v1/object/public/note-images/u/n/a%20b.png`,
     );
   });
 
@@ -308,7 +319,7 @@ describe("image block", () => {
       props: { storagePath: "u/n/pic.png", alt: "A pic", caption: "Cap" },
     });
     expect(html).toContain(
-      `src="${BASE}/storage/v1/object/public/note-images/u/n/pic.png"`
+      `src="${BASE}/storage/v1/object/public/note-images/u/n/pic.png"`,
     );
     expect(html).toContain('loading="lazy"');
     expect(html).toContain("Cap");
@@ -336,13 +347,23 @@ describe("image block", () => {
   it("rejects both/neither source, http url, '..' path, empty alt", () => {
     const def = blockRegistry.get("image")!;
     expect(
-      def.validateProps({ storagePath: "u/n/a.png", url: "https://a.co/x.png", alt: "a" })
+      def.validateProps({
+        storagePath: "u/n/a.png",
+        url: "https://a.co/x.png",
+        alt: "a",
+      }),
     ).toBe(false);
     expect(def.validateProps({ alt: "a" })).toBe(false);
-    expect(def.validateProps({ url: "http://a.co/x.png", alt: "a" })).toBe(false);
+    expect(def.validateProps({ url: "http://a.co/x.png", alt: "a" })).toBe(
+      false,
+    );
     expect(def.validateProps({ storagePath: "u/n/..", alt: "a" })).toBe(false);
-    expect(def.validateProps({ storagePath: "../n/a.png", alt: "a" })).toBe(false);
-    expect(def.validateProps({ url: "https://a.co/x.png", alt: "" })).toBe(false);
+    expect(def.validateProps({ storagePath: "../n/a.png", alt: "a" })).toBe(
+      false,
+    );
+    expect(def.validateProps({ url: "https://a.co/x.png", alt: "" })).toBe(
+      false,
+    );
   });
 
   it("toPlainText returns alt + caption", () => {
@@ -351,7 +372,7 @@ describe("image block", () => {
         id: "i",
         type: "image",
         props: { url: "https://a.co/x.png", alt: "Alt", caption: "Cap" },
-      })
+      }),
     ).toBe("Alt\nCap");
   });
 });

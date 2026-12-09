@@ -47,5 +47,5 @@ export const paragraphBlock = defineBlock<z.infer<typeof paragraphPropsSchema>>(
       allowedInAi: true,
     },
     toPlainText: (block) => richTextToPlainText(block.props.text),
-  }
+  },
 );
