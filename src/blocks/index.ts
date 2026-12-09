@@ -1,4 +1,10 @@
 export {
+  ANTI_SLOP_BANNED_WORDS,
+  ANTI_SLOP_RULES,
+  describeAiCatalog,
+  fenceUntrusted,
+} from "@/blocks/ai-prompt";
+export {
   blockInstanceSchema,
   blockMetaSchema,
   blockWriteInstanceSchema,
