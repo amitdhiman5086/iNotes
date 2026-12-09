@@ -1,3 +1,5 @@
+import type { BlockInstance } from "@/blocks/types";
+
 export type NoteStatus = "draft" | "published";
 
 export interface NoteSummary {
@@ -17,6 +19,7 @@ export interface NoteSummary {
 
 export interface NoteRecord extends NoteSummary {
   contentMd: string;
+  blocks: BlockInstance[];
 }
 
 export type ReaderNote = Pick<

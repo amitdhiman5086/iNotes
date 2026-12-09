@@ -18,3 +18,13 @@ export const blockInstanceSchema: z.ZodType<BlockInstance> = z.strictObject({
 });
 
 export const blocksSchema = z.array(blockInstanceSchema);
+
+export function parseStoredBlocks(value: unknown): BlockInstance[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((element) => {
+    const parsed = blockInstanceSchema.safeParse(element);
+    return parsed.success ? [parsed.data] : [];
+  });
+}

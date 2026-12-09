@@ -39,6 +39,7 @@ function noteRow(overrides: Partial<NoteRow> = {}): NoteRow {
     updated_at: "2026-12-02T00:00:00Z",
     published_at: "2026-12-03T00:00:00Z",
     content_md: "Body",
+    blocks: [],
     ...overrides,
   };
 }

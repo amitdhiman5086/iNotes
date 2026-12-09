@@ -24,13 +24,15 @@ function noteRow(overrides: Partial<NoteRow> = {}): NoteRow {
     updated_at: "2026-12-02T00:00:00Z",
     published_at: "2026-12-03T00:00:00Z",
     content_md: "# Hello",
+    blocks: [{ id: "b1", type: "paragraph", props: {} }],
     ...overrides,
   };
 }
 
 function summaryRow(overrides: Partial<NoteRow> = {}): NoteSummaryRow {
-  const { content_md, ...summary } = noteRow(overrides);
+  const { content_md, blocks, ...summary } = noteRow(overrides);
   expect(content_md).toBeDefined();
+  expect(blocks).toBeDefined();
   return summary;
 }
 
@@ -78,6 +80,20 @@ describe("public note queries", () => {
       publishedAt: "2026-12-03T00:00:00Z",
     });
     expect(missing).toBeNull();
+  });
+
+  it("getPublishedNoteBySlug selects blocks and falls back to [] when blocks is malformed", async () => {
+    const { client, requests } = createStubClient([
+      { body: [noteRow()] },
+      { body: [noteRow({ blocks: "oops" })] },
+    ]);
+
+    const ok = await getPublishedNoteBySlug(client, "first-note");
+    const bad = await getPublishedNoteBySlug(client, "first-note");
+
+    expect(requests[0].searchParams.get("select")).toContain("blocks");
+    expect(ok?.blocks).toEqual([{ id: "b1", type: "paragraph", props: {} }]);
+    expect(bad?.blocks).toEqual([]);
   });
 
   it("throws on Supabase error", async () => {

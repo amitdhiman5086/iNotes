@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { blockInstanceSchema, blocksSchema } from "@/blocks/schema";
+import {
+  blockInstanceSchema,
+  blocksSchema,
+  parseStoredBlocks,
+} from "@/blocks/schema";
 
 const minimal = { id: "b1", type: "paragraph", props: {} };
 
@@ -98,5 +102,20 @@ describe("blocksSchema", () => {
       "props",
       "type",
     ]);
+  });
+});
+
+describe("parseStoredBlocks", () => {
+  it("returns [] for null/object/string", () => {
+    expect(parseStoredBlocks(null)).toEqual([]);
+    expect(parseStoredBlocks({ id: "b1" })).toEqual([]);
+    expect(parseStoredBlocks("[]")).toEqual([]);
+  });
+
+  it("drops malformed elements, keeps unknown types", () => {
+    const unknown = { id: "b2", type: "future_block", props: { a: 1 } };
+    expect(
+      parseStoredBlocks([minimal, { id: "", type: "x", props: {} }, 7, unknown]),
+    ).toEqual([minimal, unknown]);
   });
 });

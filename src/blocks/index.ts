@@ -2,6 +2,7 @@ export {
   blockInstanceSchema,
   blockMetaSchema,
   blocksSchema,
+  parseStoredBlocks,
 } from "@/blocks/schema";
 export { blockRegistry, createBlockRegistry } from "@/blocks/registry";
 export type { BlockRegistry } from "@/blocks/registry";
