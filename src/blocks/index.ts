@@ -28,7 +28,11 @@ export type {
   BlockWriteError,
   BlockWriteMode,
 } from "@/blocks/validation";
-export { blockRegistry, createBlockRegistry } from "@/blocks/registry";
+export {
+  blockRegistry,
+  collectDiagramBlocks,
+  createBlockRegistry,
+} from "@/blocks/registry";
 export type { BlockRegistry } from "@/blocks/registry";
 export { defineBlock } from "@/blocks/types";
 export type {

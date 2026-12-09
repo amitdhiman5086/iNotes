@@ -164,7 +164,8 @@
     "typeImage": "Image",
     "typeArrowFlow": "Arrow flow",
     "typeSketch": "Sketch",
-    "typeToggle": "Toggle"
+    "typeToggle": "Toggle",
+    "typeColumns": "Columns"
   },
   "BlockEditor": {
     "invalidHint": "Not valid yet. The preview keeps the last valid version.",
@@ -215,7 +216,9 @@
     "newNodeLabel": "New node",
     "diagramNodeLabelField": "Node {n} label",
     "diagramNodeSubField": "Node {n} subtitle (optional)",
-    "toggleSummary": "Summary"
+    "toggleSummary": "Summary",
+    "columnsCount": "Columns per row",
+    "columnsCountOption": "{count} columns"
   },
   "Studio": {
     "newTitle": "New note",

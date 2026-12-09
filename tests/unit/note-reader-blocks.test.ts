@@ -138,6 +138,33 @@ describe("toggle block", () => {
   });
 });
 
+describe("columns block", () => {
+  const cell = (id: string, text: string): BlockInstance => ({
+    id,
+    type: "paragraph",
+    props: { text: [{ text }] },
+  });
+  const columns = (children: BlockInstance[]): BlockInstance => ({
+    id: "c",
+    type: "columns",
+    props: { count: 3 },
+    children,
+  });
+
+  it("renders each child as a grid cell", () => {
+    const html = renderNote([columns([cell("a", "Left"), cell("b", "Right")])]);
+    expect(html).toContain("lg:grid-cols-3");
+    expect(html.match(/data-block-type="paragraph"/g)).toHaveLength(2);
+    expect(html.indexOf("Left")).toBeLessThan(html.indexOf("Right"));
+  });
+
+  it("shows no diagram toggle for a columns-only note, but does for a nested diagram", () => {
+    const toggleLabel = enMessages.NoteReader.diagramStyleAria;
+    expect(renderNote([columns([cell("a", "Left")])])).not.toContain(toggleLabel);
+    expect(renderNote([columns([arrowFlow()])])).toContain(toggleLabel);
+  });
+});
+
 describe("BlockRenderer nesting", () => {
   const box = defineBlock<Record<string, unknown>>({
     type: "box",

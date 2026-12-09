@@ -7,6 +7,7 @@ import { imageBlock } from "@/blocks/definitions/image";
 import { listBlock } from "@/blocks/definitions/list";
 import { paragraphBlock } from "@/blocks/definitions/paragraph";
 import { sketchBlock } from "@/blocks/definitions/sketch";
+import { columnsBlock } from "@/blocks/definitions/columns";
 import { toggleBlock } from "@/blocks/definitions/toggle";
 
 export const INITIAL_BLOCK_DEFINITIONS: readonly RegisteredBlockDefinition[] = [
@@ -19,4 +20,5 @@ export const INITIAL_BLOCK_DEFINITIONS: readonly RegisteredBlockDefinition[] = [
   arrowFlowBlock,
   sketchBlock,
   toggleBlock,
+  columnsBlock,
 ];

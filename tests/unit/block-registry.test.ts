@@ -162,6 +162,7 @@ describe("v1 block catalog", () => {
     "arrow_flow",
     "sketch",
     "toggle",
+    "columns",
   ];
 
   it("blockRegistry registers exactly the v1 types", () => {
@@ -208,6 +209,14 @@ describe("v1 block catalog", () => {
       }
     }
     vi.unstubAllEnvs();
+  });
+
+  it("columns validateProps accepts 2|3 only", () => {
+    const columns = blockRegistry.get("columns")!;
+    expect(columns.validateProps({ count: 2 })).toBe(true);
+    expect(columns.validateProps({ count: 3 })).toBe(true);
+    expect(columns.validateProps({ count: 4 })).toBe(false);
+    expect(columns.validateProps({ count: "2" })).toBe(false);
   });
 
   it("toggle validateProps rejects empty summary", () => {
