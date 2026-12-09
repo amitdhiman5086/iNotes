@@ -47,6 +47,7 @@ iNotes/
     │   │       ├── new/page.tsx    # (Phase 6) Create note
     │   │       └── notes/[id]/page.tsx     # (Phase 6) Block Studio editor + AI Assist
     │   └── api/
+    │       ├── ai/format/route.ts  # POST /api/ai/format (owner-only AI Assist preview; thin wrapper over features/admin/ai/format.ts)
     │       ├── health/route.ts     # GET /api/health -> { status: "ok", version }
     │       └── mcp/route.ts        # (Phase 5) Stateless Streamable HTTP MCP 2.0 endpoint
     ├── blocks/                     # Pure shadcn/ui Block Registry (zero Markdown parser)
@@ -66,7 +67,7 @@ iNotes/
     ├── features/                   # Domain modules (RSC-first, thin client leaves)
     │   ├── notes/                  # components/ (LibraryView, NoteReader, SketchDiagram) + queries/actions
     │   ├── folders/                # types.ts, tree.ts (Series -> Chapters -> Notes) + UI/queries
-    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed); publish toggle in notes/actions.ts, folder CRUD in folders/actions.ts
+    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed) + ai/ (prompt builder, model output parser, OpenRouter client, format handler); publish toggle in notes/actions.ts, folder CRUD in folders/actions.ts
     │   └── auth/                   # components/ (LoginForm)
     ├── components/
     │   ├── ui/                     # Strictly shadcn/ui CLI-installed primitives
@@ -180,6 +181,11 @@ create table public.notes (
     - Every successful write revalidates the public paths.
   - `prompts/`: `format_raw_notes`, `explain_with_diagram` (anti-slop rules plus the live block catalog, in `prompts/templates.ts`).
   - `auth.ts`: `withMcpAuth` (`required: true`) bearer token check against `MCP_API_TOKEN` using `crypto.timingSafeEqual`; every `/api/mcp` request needs the token and an unset token rejects all requests.
+
+### Internal AI Assist (`src/features/admin/ai/` + `src/app/api/ai/format/route.ts`)
+
+- `POST /api/ai/format` requires an owner session (`getOwnerSession()`, `getUser()`), sends raw notes, `getAiBlockCatalog()`, and the anti-slop rules to OpenRouter, and returns `{ blocks }` validated by `validateBlocksForWrite`. It is preview only: it never saves.
+- Request: JSON `{ rawNotes, title?, blockTypes? }` (strict). Errors are `{ error }` codes only: `unauthorized` 401, `invalidRequest` 400, `payloadTooLarge` 413, `aiUnavailable` 503, `invalidModelOutput` 422, `upstreamFailed` 502, `upstreamTimeout` 504. Upstream text and the API key never reach the response.
 
 ---
 
