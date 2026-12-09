@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ParagraphEditor } from "@/blocks/editors/paragraph-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import {
@@ -15,6 +16,7 @@ export const paragraphBlock = defineBlock<z.infer<typeof paragraphPropsSchema>>(
     label: "Paragraph",
     category: "text",
     validateProps: zodGuard(paragraphPropsSchema),
+    editor: (args) => <ParagraphEditor {...args} schema={paragraphPropsSchema} />,
     render: ({ block }) => (
       <p className="max-w-[68ch] text-base leading-relaxed text-foreground">
         <RichText spans={block.props.text} />

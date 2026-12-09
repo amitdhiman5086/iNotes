@@ -44,9 +44,10 @@ iNotes/
     │   │   └── admin/
     │   │       ├── layout.tsx      # Server auth guard (redirects unauthenticated -> /login)
     │   │       ├── page.tsx        # Admin Dashboard (all notes, Draft/Published switch, folders)
-    │   │       ├── new/page.tsx    # (Phase 6) Create note
-    │   │       └── notes/[id]/page.tsx     # (Phase 6) Block Studio editor + AI Assist
+    │   │       ├── new/page.tsx    # Create note (metadata + folder); blocks are edited on the next screen
+    │   │       └── notes/[id]/page.tsx     # Block Studio: metadata, per-block editors, reorder, live preview, AI Assist insert, delete
     │   └── api/
+    │       ├── ai/format/route.ts  # POST /api/ai/format (owner-only AI Assist preview; thin wrapper over features/admin/ai/format.ts)
     │       ├── health/route.ts     # GET /api/health -> { status: "ok", version }
     │       └── mcp/route.ts        # (Phase 5) Stateless Streamable HTTP MCP 2.0 endpoint
     ├── blocks/                     # Pure shadcn/ui Block Registry (zero Markdown parser)
@@ -66,7 +67,7 @@ iNotes/
     ├── features/                   # Domain modules (RSC-first, thin client leaves)
     │   ├── notes/                  # components/ (LibraryView, NoteReader, SketchDiagram) + queries/actions
     │   ├── folders/                # types.ts, tree.ts (Series -> Chapters -> Notes) + UI/queries
-    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed); publish toggle in notes/actions.ts, folder CRUD in folders/actions.ts
+    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed) + ai/ (prompt builder, model output parser, OpenRouter client, format handler); components/studio/ (BlockStudio, BlockListEditor, BlockPreview, NoteMetaFields, AiAssistDialog) + studio/ (pure reducer, block factory, meta draft helpers); note create/save/delete/publish in notes/actions.ts (saves are optimistic-concurrency on `updated_at`, owner writes keep each block's `meta.author` and default to `human`), folder CRUD in folders/actions.ts; per-block editors live in `src/blocks/editors/`
     │   └── auth/                   # components/ (LoginForm)
     ├── components/
     │   ├── ui/                     # Strictly shadcn/ui CLI-installed primitives
@@ -172,10 +173,19 @@ create table public.notes (
 - Built for the **MCP 2.0 (2026-07-28) Stateless Streamable HTTP** specification using `mcp-handler@^2`, `@modelcontextprotocol/server@^2`, and `zod@^4`.
 - Single route endpoint at `/api/mcp` (`GET`, `POST`, `DELETE`) — no legacy split SSE connections.
 - Clean separation inside `src/mcp/`:
-  - `resources/`: `inotes://blocks/registry`, `inotes://blocks/{type}`, `inotes://folders/tree`, `inotes://notes/{slug}`.
+  - `resources/`: `inotes://blocks/registry`, `inotes://blocks/{type}`, `inotes://folders/tree`, `inotes://notes/{slug}` (published content only, read via the anon Supabase client).
   - `tools/`: `list_blocks`, `get_block_definition`, `list_folders`, `create_folder`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note` (with MCP read-only/destructive annotations).
-  - `prompts/`: `format_raw_notes`, `explain_with_diagram`.
-  - `auth.ts`: `withMcpAuth` bearer token check against `MCP_API_TOKEN` using `crypto.timingSafeEqual`.
+    - Block writes pass `validateBlocksForWrite` (`src/blocks/validation.ts`) against `blockRegistry` before any Supabase call.
+    - Writes and owner reads use a service-role client (`src/lib/supabase/service.ts`) that must only be imported from server code (enforced by a unit test) and are scoped by `owner_id = MCP_OWNER_ID`; they fail closed (`unavailable`) when `SUPABASE_SERVICE_ROLE_KEY` or `MCP_OWNER_ID` is missing.
+    - Shared owner-scoped persistence lives in `features/*/mutations.ts`; block edits use an `updated_at` guard and report `conflict` on concurrent changes.
+    - Every successful write revalidates the public paths.
+  - `prompts/`: `format_raw_notes`, `explain_with_diagram` (anti-slop rules plus the live block catalog, in `prompts/templates.ts`).
+  - `auth.ts`: `withMcpAuth` (`required: true`) bearer token check against `MCP_API_TOKEN` using `crypto.timingSafeEqual`; every `/api/mcp` request needs the token and an unset token rejects all requests.
+
+### Internal AI Assist (`src/features/admin/ai/` + `src/app/api/ai/format/route.ts`)
+
+- `POST /api/ai/format` requires an owner session (`getOwnerSession()`, `getUser()`), sends raw notes, `getAiBlockCatalog()`, and the anti-slop rules to OpenRouter, and returns `{ blocks }` validated by `validateBlocksForWrite`. It is preview only: it never saves.
+- Request: JSON `{ rawNotes, title?, blockTypes? }` (strict). Errors are `{ error }` codes only: `unauthorized` 401, `invalidRequest` 400, `payloadTooLarge` 413, `aiUnavailable` 503, `invalidModelOutput` 422, `upstreamFailed` 502, `upstreamTimeout` 504. Upstream text and the API key never reach the response.
 
 ---
 
@@ -186,10 +196,14 @@ Never commit real values. Document only variable names in `.env.example`:
 - `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase publishable anon key
 - `ADMIN_ENTRY_SECRET` — Server-only secret string for the hidden search trigger
-- `MCP_API_TOKEN` — Server-only bearer token for authenticated MCP write tools
+- `MCP_API_TOKEN` — Server-only bearer token required on every `/api/mcp` request
+- `SUPABASE_SERVICE_ROLE_KEY` — Server-only service-role key used by MCP write tools (bypasses RLS; every write is scoped by `owner_id`)
+- `MCP_OWNER_ID` — Auth user id (uuid) that owns all content written through MCP tools
 - `OPENROUTER_API_KEY` — Server-only OpenRouter API key
 - `OPENROUTER_MODEL` — Configurable OpenRouter model ID
-- `NEXT_PUBLIC_APP_URL` — Canonical app origin (used for share links, sitemap, and E2E base URL)
+- `NEXT_PUBLIC_APP_URL` — Canonical app origin (used for share links and sitemap)
+
+Optional, test-side only (read by `tests/e2e/support/env.ts`, never by the app): `PLAYWRIGHT_BASE_URL`, `VERCEL_AUTOMATION_BYPASS_SECRET`, `E2E_NOTE_SLUG`, `E2E_ADMIN_TRIGGER`.
 
 ---
 
@@ -197,4 +211,7 @@ Never commit real values. Document only variable names in `.env.example`:
 
 - **Health Endpoint:** `GET /api/health` returns `200 OK` with `{ status: "ok", version }`.
 - **Unit Tests (`npm test`):** Cover block registry, folder tree, MCP foundation/auth, Supabase auth guards, theme tokens, i18n constants, and UI views.
-- **Playwright E2E Smoke Suite (`npm run test:e2e`, `tests/e2e/smoke.spec.ts`):** Verify `/api/health`, public library, hidden admin trigger, `sitemap.xml`/`robots.txt`, published note rendering, and `/admin` auth redirect.
+- **Playwright E2E Smoke Suite (`npm run test:e2e`, `tests/e2e/smoke.spec.ts`):** Verify `/api/health`, public library, hidden admin trigger, `sitemap.xml`/`robots.txt`, published note rendering, and `/admin` auth redirect on desktop and mobile Chromium projects.
+  - **Setup:** `npx playwright install chromium` once. With `PLAYWRIGHT_BASE_URL` unset, the suite targets `http://localhost:3001` and starts (or reuses) `next dev -p 3001`.
+  - **Remote targets:** `PLAYWRIGHT_BASE_URL=<staging-url> VERCEL_AUTOMATION_BYPASS_SECRET=<secret> npm run test:e2e`. The bypass header is sent only when the secret is set; a protected target without it fails the health check.
+  - **Skips (never false passes):** the note test skips when no published note exists (set `E2E_NOTE_SLUG` to pin one; a bad slug fails). The admin reveal test skips unless `E2E_ADMIN_TRIGGER` equals the target's `ADMIN_ENTRY_SECRET`. The wrong-secret test always runs.

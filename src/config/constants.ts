@@ -49,6 +49,10 @@ export function getNotePath(slug: string): string {
   return `${ROUTES.notes}/${slug}`;
 }
 
+export function getAdminNotePath(id: string): string {
+  return `${ROUTES.adminNotes}/${id}`;
+}
+
 export function getFolderPath(slug: string): string {
   return `${ROUTES.folders}/${slug}`;
 }
@@ -56,6 +60,9 @@ export function getFolderPath(slug: string): string {
 export const FOLDER_PARENT_NONE_VALUE = "none" as const;
 
 export const BLOCK_LIMITS = {
+  idMax: 100,
+  metaTagsMax: 12,
+  metaTagMax: 40,
   headingMax: 200,
   spanTextMax: 2000,
   spansMax: 100,
@@ -71,6 +78,52 @@ export const BLOCK_LIMITS = {
   diagramSubMax: 80,
 } as const;
 
+export const NOTE_LIMITS = {
+  titleMax: 200,
+  topicMax: 80,
+  tagsMax: 12,
+  tagMax: 40,
+  blocksMax: 200,
+  rawNotesMax: 20000,
+  conceptMax: 4000,
+} as const;
+
+export const BLOCK_NESTING = {
+  maxDepth: 2,
+  childrenMax: 12,
+} as const;
+
+export const EDITOR_UNSET_VALUE = "default" as const;
+
+export const BLOCK_ID_PREFIX = "blk_" as const;
+
+export const NOTE_DEFAULT_TOPIC = "General" as const;
+
 export const NOTE_IMAGES_BUCKET = "note-images" as const;
 export const STORAGE_PUBLIC_OBJECT_PREFIX =
   "/storage/v1/object/public" as const;
+
+export const MCP_TEMPLATE_INPUT_MAX = 200 as const;
+export const MCP_INTERNAL_ERROR_MESSAGE = "Internal error" as const;
+
+export const OPENROUTER_CHAT_COMPLETIONS_URL =
+  "https://openrouter.ai/api/v1/chat/completions" as const;
+
+export const AI_FORMAT_LIMITS = {
+  bodyMaxBytes: 100_000,
+  modelContentMaxChars: 200_000,
+  blockTypesMax: 20,
+  timeoutMs: 30_000,
+} as const;
+
+export const AI_FORMAT_ERRORS = {
+  unauthorized: 401,
+  invalidRequest: 400,
+  payloadTooLarge: 413,
+  aiUnavailable: 503,
+  invalidModelOutput: 422,
+  upstreamFailed: 502,
+  upstreamTimeout: 504,
+} as const;
+
+export type AiFormatErrorCode = keyof typeof AI_FORMAT_ERRORS;

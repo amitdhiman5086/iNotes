@@ -1,3 +1,6 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { BlockRegistry } from "@/blocks";
 import { ROUTES } from "@/config/constants";
 
 export const MCP_SERVER_INFO = {
@@ -5,6 +8,10 @@ export const MCP_SERVER_INFO = {
   transport: "streamable-http",
   endpoint: ROUTES.apiMcp,
 } as const;
+
+export const MCP_SERVER_VERSION = "0.1.0";
+
+export const MCP_OWNER_CLIENT_ID = "inotes-owner";
 
 export const MCP_RESOURCE_URIS = {
   blocksRegistry: "inotes://blocks/registry",
@@ -25,6 +32,8 @@ export const MCP_TOOL_NAMES = {
   publishNote: "publish_note",
 } as const;
 
+export type McpToolName = (typeof MCP_TOOL_NAMES)[keyof typeof MCP_TOOL_NAMES];
+
 export const MCP_PROMPT_NAMES = {
   formatRawNotes: "format_raw_notes",
   explainWithDiagram: "explain_with_diagram",
@@ -41,7 +50,7 @@ export interface McpResourceDescriptor {
   uri: string;
   description: string;
   mimeType: string;
-  read?: () => Promise<string> | string;
+  read: (variables: Record<string, string>) => Promise<string | null>;
 }
 
 export interface McpToolDescriptor {
@@ -50,6 +59,22 @@ export interface McpToolDescriptor {
   description: string;
   requiresAuth: boolean;
   annotations: McpToolAnnotations;
+}
+
+export interface McpToolDefinition extends McpToolDescriptor {
+  register: (server: McpServer) => void;
+}
+
+export interface McpOwnerContext {
+  client: SupabaseClient;
+  ownerId: string;
+}
+
+export interface McpDeps {
+  registry?: BlockRegistry;
+  getSupabaseClient: () => Promise<SupabaseClient | null>;
+  getOwnerContext?: () => Promise<McpOwnerContext | null>;
+  revalidate?: () => void;
 }
 
 export interface McpPromptDescriptor {

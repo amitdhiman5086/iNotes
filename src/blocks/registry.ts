@@ -1,4 +1,5 @@
 import { INITIAL_BLOCK_DEFINITIONS } from "@/blocks/definitions";
+import { collectBlocks } from "@/blocks/tree";
 import type {
   AiBlockCatalogEntry,
   BlockCategory,
@@ -79,3 +80,13 @@ export function createBlockRegistry(
 }
 
 export const blockRegistry = createBlockRegistry(INITIAL_BLOCK_DEFINITIONS);
+
+export function collectDiagramBlocks(
+  blocks: readonly BlockInstance[],
+  registry: BlockRegistry = blockRegistry
+): BlockInstance[] {
+  return collectBlocks(blocks, (block) => {
+    const definition = registry.get(block.type);
+    return definition?.category === "visual" && !definition.supportsChildren;
+  });
+}

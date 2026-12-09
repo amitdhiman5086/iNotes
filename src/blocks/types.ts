@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 
 export type BlockCategory = "text" | "visual" | "callout" | "media" | "study";
 
@@ -94,6 +94,7 @@ export interface AiBlockCatalogEntry {
 export function defineBlock<TProps extends Record<string, unknown>>(
   definition: BlockDefinition<TProps>
 ): RegisteredBlockDefinition {
+  const { editor: Editor } = definition;
   return {
     type: definition.type,
     label: definition.label,
@@ -109,14 +110,14 @@ export function defineBlock<TProps extends Record<string, unknown>>(
         children,
       });
     },
-    editor: definition.editor
+    editor: Editor
       ? ({ block, onChange }) => {
           if (!definition.validateProps(block.props)) {
             return null;
           }
-          return definition.editor?.({
+          return createElement(Editor, {
             block: { ...block, props: block.props },
-            onChange: (next) => onChange(next),
+            onChange,
           });
         }
       : undefined,

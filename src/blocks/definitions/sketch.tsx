@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DiagramEditor } from "@/blocks/editors/diagram-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import {
@@ -22,6 +23,9 @@ export const sketchBlock = defineBlock<SketchProps>({
   label: "Sketch",
   category: "visual",
   validateProps: zodGuard(sketchPropsSchema),
+  editor: (args) => (
+    <DiagramEditor {...args} schema={sketchPropsSchema} minNodes={1} />
+  ),
   render: ({ block }) => {
     const { nodes, caption } = block.props;
     return (

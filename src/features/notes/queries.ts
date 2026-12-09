@@ -120,3 +120,20 @@ export async function listOwnerNotes(
   if (error) throw loadError(error.message, error);
   return data.map(mapNoteSummaryRow);
 }
+
+export async function getOwnerNoteById(
+  client: SupabaseClient,
+  ownerId: string,
+  noteId: string
+): Promise<NoteRecord | null> {
+  const { data, error } = await client
+    .from(NOTES_TABLE)
+    .select(NOTE_COLUMNS)
+    .eq("id", noteId)
+    .eq("owner_id", ownerId)
+    .maybeSingle()
+    .overrideTypes<NoteRow, { merge: false }>();
+
+  if (error) throw loadError(error.message, error);
+  return data ? mapNoteRow(data) : null;
+}

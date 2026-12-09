@@ -119,3 +119,16 @@ describe("parseStoredBlocks", () => {
     ).toEqual([minimal, unknown]);
   });
 });
+
+describe("public read schema stays permissive", () => {
+  it("accepts long ids and extra meta keys when reading", async () => {
+    const { blockInstanceSchema } = await import("@/blocks");
+    const parsed = blockInstanceSchema.safeParse({
+      id: "x".repeat(300),
+      type: "paragraph",
+      props: {},
+      meta: { extra: 1, tags: Array.from({ length: 30 }, () => "t") },
+    });
+    expect(parsed.success).toBe(true);
+  });
+});

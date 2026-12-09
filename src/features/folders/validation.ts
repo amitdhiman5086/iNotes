@@ -10,6 +10,10 @@ export function isUuid(value: unknown): value is string {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+export function isSlug(value: string): boolean {
+  return value.length <= FOLDER_LIMITS.slugMax && SLUG_PATTERN.test(value);
+}
+
 export interface FolderInput {
   title: string;
   slug: string;
@@ -50,9 +54,7 @@ export function parseFolderInput(raw: unknown): FolderInput | null {
     typeof slugInput === "string" && slugInput.trim() !== ""
       ? slugInput.trim()
       : slugify(title);
-  if (rawSlug.length > FOLDER_LIMITS.slugMax || !SLUG_PATTERN.test(rawSlug)) {
-    return null;
-  }
+  if (!isSlug(rawSlug)) return null;
 
   const parentId = readField(raw, "parentId") ?? null;
   if (parentId !== null && !isUuid(parentId)) return null;

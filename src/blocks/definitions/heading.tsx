@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HeadingEditor } from "@/blocks/editors/heading-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import { BLOCK_LIMITS } from "@/config/constants";
@@ -29,6 +30,7 @@ export const headingBlock = defineBlock<z.infer<typeof headingPropsSchema>>({
   label: "Heading",
   category: "text",
   validateProps: zodGuard(headingPropsSchema),
+  editor: (args) => <HeadingEditor {...args} schema={headingPropsSchema} />,
   render: ({ block }) => {
     const { Tag, className } = HEADING_STYLES[block.props.level];
     return <Tag className={className}>{block.props.text}</Tag>;

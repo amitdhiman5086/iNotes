@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { CopyCodeButton } from "@/blocks/components/copy-code-button";
+import { CodeEditor } from "@/blocks/editors/code-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import { BLOCK_LIMITS } from "@/config/constants";
@@ -20,6 +21,7 @@ export const codeBlock = defineBlock<z.infer<typeof codePropsSchema>>({
   label: "Code",
   category: "text",
   validateProps: zodGuard(codePropsSchema),
+  editor: (args) => <CodeEditor {...args} schema={codePropsSchema} />,
   render: ({ block }) => {
     const { code, language, filename } = block.props;
     const badge = filename ?? language;

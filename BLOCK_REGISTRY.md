@@ -44,7 +44,7 @@ Each note stores an ordered JSON array (`jsonb`) of simple, human-readable block
 - `id` (`string`, required): unique block identifier for reorder, block-level AI updates, and deep links.
 - `type` (`string`, required): registered block key in `src/blocks/registry.ts`.
 - `props` (`object`, required): validated payload for the block type.
-- `children` (`BlockInstance[]`, optional): nested blocks for future container layouts (columns, tabs, toggles).
+- `children` (`BlockInstance[]`, optional): nested blocks for container layouts (`columns`, `toggle`); see Nesting Rules.
 - `meta` (`object`, optional): extensible metadata such as `author` (`"human" | "ai"`), `collapsed`, or `tags`.
 
 ---
@@ -59,7 +59,7 @@ Every block definition in `src/blocks/definitions/` provides:
 - `supportsChildren`: optional boolean for container blocks.
 - `validateProps`: runtime type guard (backed by Zod in Phase 4).
 - `render`: React component for the public Note Reader.
-- `editor`: optional React component for the Admin Block Studio.
+- `editor`: React component for the Admin Block Studio, rendered as `<editor block onChange />` (hooks allowed). It is controlled and calls `onChange` only with props the block's Zod schema accepts, so studio state is always valid. Owner saves keep an existing `meta.author` (AI-inserted blocks stay `"ai"`) and default a missing author to `"human"`; MCP and AI writes always stamp `"ai"`.
 - `ai`: machine-readable definition (`description`, `whenToUse`, `whenNotToUse`, `propSchema`, `examples`, `allowedInAi`).
 - `toPlainText`: plain-text extractor for search, SEO descriptions, and future RAG search.
 
@@ -78,9 +78,19 @@ Every block definition in `src/blocks/definitions/` provides:
 | `callout` | `callout` | Visual callout variants (`example`, `factcheck`, `tip`, `warning`) |
 | `code` | `text` | Monospace code snippet with language label and copy button |
 
-### Reserved v2 Blocks
-- `flashcard` (`study`): Q/A active recall card stored in the same `blocks` array with zero schema migration.
-- `columns` / `toggle` (`visual` / `text`): nested container blocks using the optional `children` field.
+### Study and Container Blocks
+
+| Type | Category | Purpose |
+|---|---|---|
+| `flashcard` | `study` | Q/A active recall card (`front`, `back` spans); flips with a keyboard-reachable `aria-pressed` button, swaps faces instantly under `prefers-reduced-motion` |
+| `toggle` | `text` | Collapsible section (`summary`), closed by default; children stay in the HTML |
+| `columns` | `visual` | Responsive grid (`count: 2 \| 3`); each child is one cell and cells stack on mobile |
+
+### Nesting Rules
+- `toggle` and `columns` set `supportsChildren`; children hold **leaf blocks only**, never another container.
+- Depth is limited by `BLOCK_NESTING.maxDepth` (2: top level plus one child level) and a parent holds at most `BLOCK_NESTING.childrenMax` children (both in `src/config/constants.ts`). Writes that exceed either fail as `envelope`.
+- A container inside a container fails validation with `nestedContainer`; `children` on a leaf type fails with `childrenNotSupported`.
+- Children count toward `NOTE_LIMITS.blocksMax`. `BlockRenderer` ignores stored children past `maxDepth`.
 
 ---
 
@@ -94,4 +104,5 @@ Both internal AI Assist and external MCP clients read the live catalog from `blo
 4. **Expose via MCP 2.0 (`src/mcp/`)**:
    - Resource `inotes://blocks/registry` returns the full AI block catalog JSON.
    - Resource `inotes://blocks/{type}` returns one block definition with schema and examples.
-   - Tools (`list_blocks`, `get_block_definition`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note`) validate every block through the registry before writing to Supabase.
+   - Tools (`list_blocks`, `get_block_definition`, `list_folders`, `create_folder`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note`) validate every block through the registry (`validateBlocksForWrite`) before writing to Supabase, and scope every write to the configured owner.
+5. **Internal AI Assist** (`POST /api/ai/format`): validates model output through `validateBlocksForWrite` and returns preview blocks only; it never saves.

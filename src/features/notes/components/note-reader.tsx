@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
-import { blockRegistry } from "@/blocks";
+import { collectDiagramBlocks } from "@/blocks";
 import { getDiagramStyleMode } from "@/blocks/definitions/arrow-flow";
 import { BlockRenderer } from "@/blocks/renderer";
 import {
@@ -25,9 +25,7 @@ export function NoteReader({
   breadcrumbs?: ReactNode;
 }) {
   const tNoteReader = useTranslations("NoteReader");
-  const diagramBlocks = note.blocks.filter(
-    (block) => blockRegistry.get(block.type)?.category === "visual",
-  );
+  const diagramBlocks = collectDiagramBlocks(note.blocks);
   const hasDiagrams = diagramBlocks.length > 0;
 
   const content = (

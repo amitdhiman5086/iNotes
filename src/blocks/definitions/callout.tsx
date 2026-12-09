@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Info, Lightbulb, ShieldCheck, TriangleAlert } from "lucide-react";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { CalloutEditor } from "@/blocks/editors/callout-editor";
 import { defineBlock } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import {
@@ -71,6 +72,7 @@ export const calloutBlock = defineBlock<CalloutProps>({
   label: "Callout",
   category: "callout",
   validateProps: zodGuard(calloutPropsSchema),
+  editor: (args) => <CalloutEditor {...args} schema={calloutPropsSchema} />,
   render: ({ block }) => <CalloutView props={block.props} />,
   ai: {
     description:
