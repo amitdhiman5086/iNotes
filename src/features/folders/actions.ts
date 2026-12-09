@@ -5,6 +5,7 @@ import {
   type ActionResult,
 } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
+import { insertOwnerFolder } from "@/features/folders/mutations";
 import {
   isUuid,
   parseFolderInput,
@@ -22,24 +23,9 @@ export async function createFolder(
   if (!parsed) return { ok: false, error: "invalid" };
 
   const { supabase, user } = session;
-  const { data, error } = await supabase
-    .from("folders")
-    .insert({
-      owner_id: user.id,
-      title: parsed.title,
-      slug: parsed.slug,
-      parent_id: parsed.parentId,
-      position: parsed.position,
-      status: toFolderStatus(parsed.published),
-    })
-    .select("id");
-
-  if (error) return { ok: false, error: toActionError(error) };
-  const [created] = data;
-  if (!created) return { ok: false, error: "failed" };
-
-  revalidatePublicContent();
-  return { ok: true, data: { id: String(created.id) } };
+  const result = await insertOwnerFolder(supabase, user.id, parsed);
+  if (result.ok) revalidatePublicContent();
+  return result;
 }
 
 export async function updateFolder(
