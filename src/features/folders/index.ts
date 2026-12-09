@@ -14,3 +14,10 @@ export type {
   FolderStatus,
   FolderTreeNode,
 } from "@/features/folders/types";
+export {
+  filterReachableNotes,
+  getFolderTrail,
+  indexReachableFolders,
+  resolveFolderBySlug,
+} from "@/features/folders/browse";
+export type { ResolvedFolder } from "@/features/folders/browse";
