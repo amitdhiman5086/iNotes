@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockRegistry, validateBlocksForWrite } from "@/blocks";
 import {
@@ -14,6 +15,9 @@ import {
   deleteNote,
   saveNote,
 } from "@/features/notes/actions";
+import { createTryChange, withOptional } from "@/blocks/editors/fields";
+import { headingPropsSchema } from "@/blocks/definitions/heading";
+import { renderWithIntl } from "./admin-login-helper";
 import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
 
 const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
@@ -321,5 +325,43 @@ describe("block reorder/delete reducer", () => {
     expect(
       studioReducer(almost, { type: "insertMany", blocks: [a, b] })
     ).toHaveLength(NOTE_LIMITS.blocksMax);
+  });
+});
+
+describe("block editors", () => {
+  it("every registered block exposes an editor that renders fields", () => {
+    for (const definition of blockRegistry.list()) {
+      const { editor } = definition;
+      expect(editor, definition.type).toBeDefined();
+      const block = createDefaultBlock(blockRegistry, definition.type);
+      if (!editor || !block) continue;
+      const markup = renderWithIntl(
+        createElement(editor, { block, onChange: () => undefined })
+      );
+      expect(markup, definition.type).toContain("<label");
+    }
+  });
+
+  it("commits only props the block schema accepts", () => {
+    const changes: unknown[] = [];
+    const block = heading("a") as BlockInstance<{ level: 1 | 2 | 3; text: string }>;
+    const tryChange = createTryChange(block, headingPropsSchema, (next) =>
+      changes.push(next)
+    );
+    expect(tryChange({ level: 2, text: "" })).toBe(false);
+    expect(tryChange({ level: 9, text: "x" })).toBe(false);
+    expect(changes).toHaveLength(0);
+    expect(tryChange({ level: 3, text: "Ok" })).toBe(true);
+    expect(changes).toEqual([
+      { ...block, props: { level: 3, text: "Ok" } },
+    ]);
+  });
+
+  it("withOptional drops an emptied optional key", () => {
+    expect(withOptional({ a: "1", b: "2" }, "b", "")).toEqual({ a: "1" });
+    expect(withOptional({ a: "1", b: "2" }, "b", "z")).toEqual({
+      a: "1",
+      b: "z",
+    });
   });
 });

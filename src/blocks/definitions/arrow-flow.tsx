@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DiagramEditor } from "@/blocks/editors/diagram-editor";
 import { defineBlock, type BlockInstance } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import { BLOCK_LIMITS } from "@/config/constants";
@@ -41,6 +42,9 @@ export const arrowFlowBlock = defineBlock<ArrowFlowProps>({
   label: "Arrow flow",
   category: "visual",
   validateProps: zodGuard(arrowFlowPropsSchema),
+  editor: (args) => (
+    <DiagramEditor {...args} schema={arrowFlowPropsSchema} minNodes={2} />
+  ),
   render: ({ block }) => {
     const { nodes, caption } = block.props;
     return (

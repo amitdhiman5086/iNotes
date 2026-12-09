@@ -34,14 +34,21 @@ export function createTryChange<TProps extends Record<string, unknown>>(
   };
 }
 
+export function omitKey<TProps extends Record<string, unknown>>(
+  props: TProps,
+  key: keyof TProps & string
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(props).filter(([name]) => name !== key)
+  );
+}
+
 export function withOptional<TProps extends Record<string, unknown>>(
   props: TProps,
   key: keyof TProps & string,
   value: string
 ): Record<string, unknown> {
-  const rest = Object.fromEntries(
-    Object.entries(props).filter(([name]) => name !== key)
-  );
+  const rest = omitKey(props, key);
   return value === "" ? rest : { ...rest, [key]: value };
 }
 
