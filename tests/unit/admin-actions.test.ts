@@ -3,6 +3,8 @@ import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
 import { seedStarterContent } from "@/features/admin/actions/seed-starter";
 import { loadAdminDashboard } from "@/features/admin/dashboard-data";
+import { blockRegistry, blocksSchema } from "@/blocks";
+import { SAMPLE_NOTES } from "@/data/sample-notes";
 import { buildStarterSeed } from "@/features/admin/starter-seed";
 import {
   createFolder,
@@ -355,6 +357,28 @@ describe("starter seed", () => {
       expect(note.published_at).toBe(
         note.status === "published" ? now : null
       );
+    }
+  });
+
+  it("starter seed notes carry blocks that pass blocksSchema and registry validateProps, with no content_md key", () => {
+    const { notes } = buildStarterSeed(OWNER, "now");
+    expect(notes.length).toBe(SAMPLE_NOTES.length);
+    for (const note of notes) {
+      expect(note).not.toHaveProperty("content_md");
+      expect(note.blocks.length).toBeGreaterThan(0);
+      expect(blocksSchema.safeParse(note.blocks).success).toBe(true);
+      for (const block of note.blocks) {
+        expect(blockRegistry.get(block.type)?.validateProps(block.props)).toBe(
+          true
+        );
+      }
+    }
+  });
+
+  it("every SAMPLE_NOTES block id is unique within its note", () => {
+    for (const note of SAMPLE_NOTES) {
+      const ids = note.blocks.map((block) => block.id);
+      expect(new Set(ids).size).toBe(ids.length);
     }
   });
 

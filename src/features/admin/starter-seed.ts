@@ -1,3 +1,4 @@
+import type { BlockInstance } from "@/blocks/types";
 import { SAMPLE_NOTES } from "@/data/sample-notes";
 import { slugify } from "@/features/folders/validation";
 
@@ -15,7 +16,7 @@ export interface StarterNoteRow {
   title: string;
   topic: string;
   tags: string[];
-  content_md: string;
+  blocks: BlockInstance[];
   status: "draft" | "published";
   published_at: string | null;
   position: number;
@@ -45,7 +46,7 @@ export function buildStarterSeed(
       title: note.title,
       topic: note.topic,
       tags: note.tags,
-      content_md: note.contentMd,
+      blocks: note.blocks,
       status: note.status,
       published_at: note.status === "published" ? nowIso : null,
       position,
