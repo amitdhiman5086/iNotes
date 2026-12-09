@@ -171,3 +171,22 @@ export async function deleteOwnerNote(
   if (data.length === 0) return { ok: false, error: "notFound" };
   return { ok: true, data: undefined };
 }
+
+export async function getOwnerNoteStatus(
+  client: SupabaseClient,
+  ownerId: string,
+  noteId: string
+): Promise<ActionResult<{ status: NoteStatus }>> {
+  const { data, error } = await client
+    .from("notes")
+    .select("id, status")
+    .eq("id", noteId)
+    .eq("owner_id", ownerId)
+    .limit(1)
+    .overrideTypes<{ id: string; status: NoteStatus }[], { merge: false }>();
+
+  if (error) return { ok: false, error: "failed" };
+  const [row] = data;
+  if (!row) return { ok: false, error: "notFound" };
+  return { ok: true, data: { status: row.status } };
+}

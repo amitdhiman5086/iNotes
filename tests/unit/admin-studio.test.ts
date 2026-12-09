@@ -1,9 +1,28 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockRegistry, validateBlocksForWrite } from "@/blocks";
 import { NOTE_DEFAULT_TOPIC, NOTE_LIMITS } from "@/config/constants";
 import { parseNoteMeta } from "@/features/notes/validation";
 import { getOwnerNoteById } from "@/features/notes/queries";
-import { createStubClient } from "./supabase-fetch-stub";
+import {
+  createNote,
+  deleteNote,
+  saveNote,
+} from "@/features/notes/actions";
+import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
+
+const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath }));
+const { getOwnerSession } = vi.hoisted(() => ({ getOwnerSession: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ getOwnerSession }));
+
+function signIn(responses: StubResponse[]) {
+  const stub = createStubClient(responses);
+  getOwnerSession.mockResolvedValue({
+    supabase: stub.client,
+    user: { id: OWNER },
+  });
+  return stub;
+}
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const NOTE_ID = "22222222-2222-4222-8222-222222222222";
@@ -116,5 +135,132 @@ describe("getOwnerNoteById", () => {
   it("returns null when no row matches", async () => {
     const { client } = createStubClient([{ body: [] }]);
     expect(await getOwnerNoteById(client, OWNER, NOTE_ID)).toBeNull();
+  });
+});
+
+const FOLDER_ID = "33333333-3333-4333-8333-333333333333";
+const PREV = "2026-01-01T00:00:00Z";
+const NEXT = "2026-01-02T00:00:00Z";
+const SAVE_INPUT = {
+  meta: { ...META, published: false },
+  blocks: [heading("a")],
+};
+
+describe("note Server Actions", () => {
+  beforeEach(() => {
+    getOwnerSession.mockReset();
+    revalidatePath.mockClear();
+  });
+
+  it("rejects unauthenticated callers without fetching", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    const unauthorized = { ok: false, error: "unauthorized" };
+    expect(await createNote(META)).toEqual(unauthorized);
+    expect(await saveNote(NOTE_ID, SAVE_INPUT, PREV)).toEqual(unauthorized);
+    expect(await deleteNote(NOTE_ID)).toEqual(unauthorized);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid id, meta or blocks without any request", async () => {
+    const { calls } = signIn([]);
+    const invalid = { ok: false, error: "invalid" };
+    expect(await createNote({ title: "" })).toEqual(invalid);
+    expect(await saveNote("nope", SAVE_INPUT, PREV)).toEqual(invalid);
+    expect(
+      await saveNote(NOTE_ID, { ...SAVE_INPUT, meta: { title: "" } }, PREV)
+    ).toEqual(invalid);
+    expect(
+      await saveNote(
+        NOTE_ID,
+        { ...SAVE_INPUT, blocks: [{ id: "x", type: "nope", props: {} }] },
+        PREV
+      )
+    ).toEqual(invalid);
+    expect(await deleteNote("nope")).toEqual(invalid);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("rejects a folder the owner does not have", async () => {
+    signIn([{ body: [] }]);
+    expect(await createNote({ ...META, folderId: FOLDER_ID })).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+  });
+
+  it("createNote inserts an empty draft, publishes when asked and revalidates", async () => {
+    const { calls } = signIn([
+      { body: [{ id: NOTE_ID }] },
+      { body: [{ id: NOTE_ID }] },
+    ]);
+    expect(await createNote({ ...META, published: true })).toEqual({
+      ok: true,
+      data: { id: NOTE_ID },
+    });
+    expect(calls[0].method).toBe("POST");
+    expect(calls[0].body).toMatchObject({ blocks: [], status: "draft" });
+    expect(calls[1].body).toMatchObject({ status: "published" });
+    expect(revalidatePath).toHaveBeenCalled();
+  });
+
+  it("saveNote reports conflict when no row matches the token", async () => {
+    signIn([{ body: [{ id: NOTE_ID, status: "draft" }] }, { body: [] }]);
+    expect(await saveNote(NOTE_ID, SAVE_INPUT, PREV)).toEqual({
+      ok: false,
+      error: "conflict",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("saveNote returns the new updatedAt and keeps owner authorship", async () => {
+    const { calls } = signIn([
+      { body: [{ id: NOTE_ID, status: "draft" }] },
+      { body: [{ id: NOTE_ID, updated_at: NEXT }] },
+    ]);
+    const input = {
+      ...SAVE_INPUT,
+      blocks: [heading("a"), heading("b", "ai")],
+    };
+    expect(await saveNote(NOTE_ID, input, PREV)).toEqual({
+      ok: true,
+      data: { updatedAt: NEXT },
+    });
+    const patch = calls[1];
+    expect(patch.url.searchParams.get("updated_at")).toBe(`eq.${PREV}`);
+    expect(patch.url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
+    const body = patch.body as { blocks: { meta: { author: string } }[] };
+    expect(body.blocks.map((b) => b.meta.author)).toEqual(["human", "ai"]);
+    expect(revalidatePath).toHaveBeenCalled();
+  });
+
+  it("sets published_at only on a draft to published transition", async () => {
+    const publish = { ...SAVE_INPUT, meta: { ...META, published: true } };
+    const first = signIn([
+      { body: [{ id: NOTE_ID, status: "draft" }] },
+      { body: [{ id: NOTE_ID, updated_at: NEXT }] },
+    ]);
+    await saveNote(NOTE_ID, publish, PREV);
+    expect(first.calls[1].body).toMatchObject({ status: "published" });
+    expect(Object.keys(first.calls[1].body as object)).toContain(
+      "published_at"
+    );
+
+    const again = signIn([
+      { body: [{ id: NOTE_ID, status: "published" }] },
+      { body: [{ id: NOTE_ID, updated_at: NEXT }] },
+    ]);
+    await saveNote(NOTE_ID, publish, PREV);
+    expect(Object.keys(again.calls[1].body as object)).not.toContain(
+      "published_at"
+    );
+  });
+
+  it("deleteNote returns notFound or succeeds", async () => {
+    signIn([{ body: [] }]);
+    expect(await deleteNote(NOTE_ID)).toEqual({ ok: false, error: "notFound" });
+    const { calls } = signIn([{ body: [{ id: NOTE_ID }] }]);
+    expect(await deleteNote(NOTE_ID)).toEqual({ ok: true, data: undefined });
+    expect(calls[0].method).toBe("DELETE");
+    expect(calls[0].url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
   });
 });
