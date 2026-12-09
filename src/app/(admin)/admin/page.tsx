@@ -1,12 +1,17 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { AdminShell } from "@/features/admin/components/admin-shell";
-import { SAMPLE_NOTES } from "@/data/sample-notes";
-import { requireOwnerUser } from "@/lib/supabase/server";
+import { loadAdminDashboard } from "@/features/admin/dashboard-data";
+import {
+  createSupabaseServerClient,
+  requireOwnerUser,
+} from "@/lib/supabase/server";
 
 async function AdminPageContent() {
-  await requireOwnerUser();
-  return <AdminShell initialNotes={SAMPLE_NOTES} />;
+  const user = await requireOwnerUser();
+  const supabase = await createSupabaseServerClient();
+  const { notes, folders } = await loadAdminDashboard(supabase, user.id);
+  return <AdminShell notes={notes} folders={folders} />;
 }
 
 export default async function AdminPage() {

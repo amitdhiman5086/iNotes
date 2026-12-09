@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
 import { seedStarterContent } from "@/features/admin/actions/seed-starter";
+import { loadAdminDashboard } from "@/features/admin/dashboard-data";
 import { buildStarterSeed } from "@/features/admin/starter-seed";
 import {
   createFolder,
@@ -381,5 +382,30 @@ describe("starter seed", () => {
       ok: false,
       error: "unauthorized",
     });
+  });
+});
+
+describe("loadAdminDashboard", () => {
+  it("returns null sections on query errors", async () => {
+    const { client } = createStubClient([
+      { status: 400, body: { message: "column folder_id does not exist" } },
+      { status: 404, body: { message: "relation folders does not exist" } },
+    ]);
+    expect(await loadAdminDashboard(client, OWNER)).toEqual({
+      notes: null,
+      folders: null,
+    });
+  });
+
+  it("returns mapped rows when both reads succeed", async () => {
+    const { client, requests } = createStubClient([
+      { body: [] },
+      { body: [] },
+    ]);
+    expect(await loadAdminDashboard(client, OWNER)).toEqual({
+      notes: [],
+      folders: [],
+    });
+    expect(requests.every((u) => u.searchParams.get("owner_id") === `eq.${OWNER}`)).toBe(true);
   });
 });

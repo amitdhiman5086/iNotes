@@ -13,13 +13,9 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ADMIN_TABS, ROUTES } from "@/config/constants";
-import type { SampleNoteRecord } from "@/data/sample-notes";
+import type { AdminDashboardData } from "@/features/admin/dashboard-data";
 
-export async function AdminShell({
-  initialNotes,
-}: {
-  initialNotes: SampleNoteRecord[];
-}) {
+export async function AdminShell({ notes }: AdminDashboardData) {
   const [t, tCommon] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Common"),
@@ -52,7 +48,7 @@ export async function AdminShell({
       <Tabs defaultValue={ADMIN_TABS.notes} className="space-y-4">
         <TabsList>
           <TabsTrigger value={ADMIN_TABS.notes}>
-            {t("tabsNotes", { count: initialNotes.length })}
+            {t("tabsNotes", { count: notes?.length ?? 0 })}
           </TabsTrigger>
           <TabsTrigger value={ADMIN_TABS.setup}>{t("tabsRoadmap")}</TabsTrigger>
         </TabsList>
@@ -62,7 +58,20 @@ export async function AdminShell({
           keepMounted
           className="space-y-4"
         >
-          <AdminInventory initialNotes={initialNotes} />
+          {notes ? (
+            <AdminInventory notes={notes} />
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-hand text-2xl font-bold">
+                  {t("inventoryTitle")}
+                </CardTitle>
+                <CardDescription role="alert">
+                  {t("notesLoadError")}
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          )}
         </TabsContent>
 
         <TabsContent value={ADMIN_TABS.setup} keepMounted>

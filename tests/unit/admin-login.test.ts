@@ -12,7 +12,30 @@ import { AdminInventory } from "@/features/admin/components/admin-inventory";
 import { AdminShell } from "@/features/admin/components/admin-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { DEFAULT_LOCALE, ROUTES, getNotePath } from "@/config/constants";
-import { SAMPLE_NOTES } from "@/data/sample-notes";
+import type { NoteSummary } from "@/features/notes/types";
+
+vi.mock("@/features/notes/actions", () => ({ setNotePublished: vi.fn() }));
+vi.mock("@/features/admin/actions/seed-starter", () => ({
+  seedStarterContent: vi.fn(),
+}));
+
+function makeNote(overrides: Partial<NoteSummary> = {}): NoteSummary {
+  return {
+    id: "note-1",
+    ownerId: "owner-1",
+    folderId: null,
+    slug: "how-rag-works",
+    title: "How RAG Works",
+    topic: "AI Systems",
+    tags: ["rag"],
+    status: "published",
+    position: 0,
+    createdAt: "2026-12-05T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
+    publishedAt: "2026-12-05T00:00:00.000Z",
+    ...overrides,
+  };
+}
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
@@ -74,7 +97,7 @@ describe("Admin route group layout", () => {
 
 describe("AdminShell & /admin routes", () => {
   it("renders localized server header, fixed-width action slots, and client leaves", async () => {
-    const jsx = await AdminShell({ initialNotes: SAMPLE_NOTES });
+    const jsx = await AdminShell({ notes: [makeNote()], folders: [] });
     const html = renderWithIntl(jsx);
 
     expect(html).toContain(enMessages.Admin.title);
@@ -106,16 +129,15 @@ describe("AdminShell & /admin routes", () => {
   });
 
   it("renders disabled View button for draft notes and link for published notes", () => {
-    const publishedNote = { ...SAMPLE_NOTES[0], status: "published" as const };
-    const draftNote = {
-      ...SAMPLE_NOTES[0],
+    const publishedNote = makeNote();
+    const draftNote = makeNote({
       id: "draft-note",
       slug: "draft-slug",
-      status: "draft" as const,
-    };
+      status: "draft",
+    });
     const html = renderWithIntl(
       createElement(AdminInventory, {
-        initialNotes: [publishedNote, draftNote],
+        notes: [publishedNote, draftNote],
       })
     );
 
@@ -123,5 +145,22 @@ describe("AdminShell & /admin routes", () => {
     expect(html).toContain(`title="${enMessages.Admin.publishToViewTitle}"`);
     expect(html).toContain(enMessages.Admin.statusPublished);
     expect(html).toContain(enMessages.Admin.statusDraft);
+  });
+
+  it("renders notesLoadError when notes failed to load", async () => {
+    const html = renderWithIntl(
+      await AdminShell({ notes: null, folders: null })
+    );
+
+    expect(html).toContain(enMessages.Admin.notesLoadError);
+    expect(html).not.toContain(enMessages.Admin.notesEmpty);
+  });
+
+  it("renders notesEmpty and the seed button for an empty library", () => {
+    const html = renderWithIntl(createElement(AdminInventory, { notes: [] }));
+
+    expect(html).toContain(enMessages.Admin.notesEmpty);
+    expect(html).toContain(enMessages.Admin.seedStarter);
+    expect(html).toContain("min-w-[150px]");
   });
 });
