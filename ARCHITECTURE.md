@@ -201,7 +201,9 @@ Never commit real values. Document only variable names in `.env.example`:
 - `MCP_OWNER_ID` — Auth user id (uuid) that owns all content written through MCP tools
 - `OPENROUTER_API_KEY` — Server-only OpenRouter API key
 - `OPENROUTER_MODEL` — Configurable OpenRouter model ID
-- `NEXT_PUBLIC_APP_URL` — Canonical app origin (used for share links, sitemap, and E2E base URL)
+- `NEXT_PUBLIC_APP_URL` — Canonical app origin (used for share links and sitemap)
+
+Optional, test-side only (read by `tests/e2e/support/env.ts`, never by the app): `PLAYWRIGHT_BASE_URL`, `VERCEL_AUTOMATION_BYPASS_SECRET`, `E2E_NOTE_SLUG`, `E2E_ADMIN_TRIGGER`.
 
 ---
 
@@ -209,4 +211,7 @@ Never commit real values. Document only variable names in `.env.example`:
 
 - **Health Endpoint:** `GET /api/health` returns `200 OK` with `{ status: "ok", version }`.
 - **Unit Tests (`npm test`):** Cover block registry, folder tree, MCP foundation/auth, Supabase auth guards, theme tokens, i18n constants, and UI views.
-- **Playwright E2E Smoke Suite (`npm run test:e2e`, `tests/e2e/smoke.spec.ts`):** Verify `/api/health`, public library, hidden admin trigger, `sitemap.xml`/`robots.txt`, published note rendering, and `/admin` auth redirect.
+- **Playwright E2E Smoke Suite (`npm run test:e2e`, `tests/e2e/smoke.spec.ts`):** Verify `/api/health`, public library, hidden admin trigger, `sitemap.xml`/`robots.txt`, published note rendering, and `/admin` auth redirect on desktop and mobile Chromium projects.
+  - **Setup:** `npx playwright install chromium` once. With `PLAYWRIGHT_BASE_URL` unset, the suite targets `http://localhost:3001` and starts (or reuses) `next dev -p 3001`.
+  - **Remote targets:** `PLAYWRIGHT_BASE_URL=<staging-url> VERCEL_AUTOMATION_BYPASS_SECRET=<secret> npm run test:e2e`. The bypass header is sent only when the secret is set; a protected target without it fails the health check.
+  - **Skips (never false passes):** the note test skips when no published note exists (set `E2E_NOTE_SLUG` to pin one; a bad slug fails). The admin reveal test skips unless `E2E_ADMIN_TRIGGER` equals the target's `ADMIN_ENTRY_SECRET`. The wrong-secret test always runs.
