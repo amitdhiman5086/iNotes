@@ -1,3 +1,4 @@
+import { AI_FORMAT_LIMITS } from "@/config/constants";
 import {
   validateBlocksForWrite,
   type BlockInstance,
@@ -7,12 +8,16 @@ import {
 export type ParsedModelBlocks =
   { ok: true; blocks: BlockInstance[] } | { ok: false };
 
-const FENCE_PATTERN = /^```(?:json)?\s*\n?([\s\S]*?)\n?\s*```$/;
+const FENCE = "```";
 
 function unwrap(content: string): unknown {
   const trimmed = content.trim();
-  const fenced = FENCE_PATTERN.exec(trimmed);
-  return JSON.parse(fenced ? fenced[1] : trimmed);
+  if (!trimmed.startsWith(FENCE) || !trimmed.endsWith(FENCE)) {
+    return JSON.parse(trimmed);
+  }
+  let inner = trimmed.slice(FENCE.length, trimmed.length - FENCE.length);
+  if (inner.slice(0, 4).toLowerCase() === "json") inner = inner.slice(4);
+  return JSON.parse(inner.trim());
 }
 
 function usesOnlyTypes(
@@ -31,7 +36,12 @@ export function parseModelBlocks(
   registry: BlockRegistry,
   allowedTypes?: readonly string[],
 ): ParsedModelBlocks {
-  if (typeof content !== "string") return { ok: false };
+  if (
+    typeof content !== "string" ||
+    content.length > AI_FORMAT_LIMITS.modelContentMaxChars
+  ) {
+    return { ok: false };
+  }
 
   let json: unknown;
   try {

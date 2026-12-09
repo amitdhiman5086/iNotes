@@ -98,6 +98,7 @@ export const OPENROUTER_CHAT_COMPLETIONS_URL =
 
 export const AI_FORMAT_LIMITS = {
   bodyMaxBytes: 100_000,
+  modelContentMaxChars: 200_000,
   blockTypesMax: 20,
   timeoutMs: 30_000,
 } as const;

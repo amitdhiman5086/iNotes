@@ -49,7 +49,7 @@ describe("create_note tool", () => {
       tags: [],
       folder_id: null,
       position: 0,
-      blocks: [paragraph],
+      blocks: [{ ...paragraph, meta: { author: "ai" } }],
       status: "draft",
     });
     expect(harness.revalidate).toHaveBeenCalledTimes(1);

@@ -19,7 +19,7 @@ export type BlockWriteResult =
 function stampAiAuthor(blocks: readonly BlockInstance[]): BlockInstance[] {
   return blocks.map((block) => ({
     ...block,
-    ...(block.meta ? { meta: { ...block.meta, author: "ai" as const } } : {}),
+    meta: { ...block.meta, author: "ai" as const },
     ...(block.children ? { children: stampAiAuthor(block.children) } : {}),
   }));
 }

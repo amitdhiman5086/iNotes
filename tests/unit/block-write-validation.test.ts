@@ -53,7 +53,10 @@ function containerRegistry() {
 describe("validateBlocksForWrite", () => {
   it("accepts a valid real-registry paragraph", () => {
     const result = validateBlocksForWrite(blockRegistry, [paragraph("a")]);
-    expect(result).toEqual({ ok: true, blocks: [paragraph("a")] });
+    expect(result).toEqual({
+      ok: true,
+      blocks: [{ ...paragraph("a"), meta: { author: "ai" } }],
+    });
   });
 
   it("rejects an invalid envelope", () => {

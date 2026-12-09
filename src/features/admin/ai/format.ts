@@ -30,6 +30,28 @@ function fail(error: AiFormatErrorCode) {
   return NextResponse.json({ error }, { status: AI_FORMAT_ERRORS[error] });
 }
 
+async function readBoundedText(
+  request: Request,
+  maxBytes: number,
+): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let received = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 export async function handleAiFormat(
   request: Request,
   registry: BlockRegistry = blockRegistry,
@@ -40,17 +62,17 @@ export async function handleAiFormat(
   const config = getOpenRouterConfig();
   if (!config) return fail("aiUnavailable");
 
-  if (!request.headers.get("content-type")?.includes("application/json")) {
-    return fail("invalidRequest");
-  }
+  const mediaType = (request.headers.get("content-type") ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (mediaType !== "application/json") return fail("invalidRequest");
   const declaredLength = Number(request.headers.get("content-length"));
   if (declaredLength > AI_FORMAT_LIMITS.bodyMaxBytes) {
     return fail("payloadTooLarge");
   }
-  const text = await request.text();
-  if (new TextEncoder().encode(text).length > AI_FORMAT_LIMITS.bodyMaxBytes) {
-    return fail("payloadTooLarge");
-  }
+  const text = await readBoundedText(request, AI_FORMAT_LIMITS.bodyMaxBytes);
+  if (text === null) return fail("payloadTooLarge");
 
   let json: unknown;
   try {

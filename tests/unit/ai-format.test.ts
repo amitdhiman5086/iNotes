@@ -94,6 +94,15 @@ describe("parseModelBlocks", () => {
     );
   });
 
+  it("rejects oversized content and handles a long unclosed fence quickly", () => {
+    const huge = "x".repeat(AI_FORMAT_LIMITS.modelContentMaxChars + 1);
+    expect(parseModelBlocks(huge, blockRegistry).ok).toBe(false);
+    const unclosed = "```json\n" + "\n ".repeat(80_000);
+    const started = performance.now();
+    expect(parseModelBlocks(unclosed, blockRegistry).ok).toBe(false);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it("rejects non-JSON, unknown type, invalid props, duplicate ids, disallowed type", () => {
     const first = exampleBlocks[0];
     const bad = (value: unknown) =>
@@ -114,6 +123,17 @@ describe("parseModelBlocks", () => {
         first.type,
       ]).ok,
     ).toBe(true);
+  });
+
+  it("stamps meta.author ai on blocks without meta", () => {
+    const bare = { ...exampleBlocks[0] };
+    delete bare.meta;
+    const result = parseModelBlocks(
+      JSON.stringify({ blocks: [bare] }),
+      blockRegistry,
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.blocks[0].meta?.author).toBe("ai");
   });
 
   it("forces meta.author to ai", () => {
@@ -267,6 +287,8 @@ describe("POST /api/ai/format", () => {
     const cases = [
       post("not json"),
       post({ rawNotes: "x" }, { contentType: "text/plain" }),
+      post({ rawNotes: "x" }, { contentType: "text/plain; x=application/json" }),
+      post({ rawNotes: "x" }, { contentType: "application/json-patch+json" }),
       post({ rawNotes: "x", blockTypes: ["nope"] }),
       post({ rawNotes: "x", extra: true }),
       post({ rawNotes: "" }),
@@ -289,12 +311,46 @@ describe("POST /api/ai/format", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("accepts application/json with charset and mixed case", async () => {
+    stubModel(JSON.stringify({ blocks: exampleBlocks }));
+    const response = await post(
+      { rawNotes: "x" },
+      { contentType: "Application/JSON; charset=utf-8" },
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("413 chunked body over the cap without content-length", async () => {
+    const fetchMock = stubModel("{}");
+    const chunk = new TextEncoder().encode("x".repeat(40_000));
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent >= 10) return controller.close();
+        sent += 1;
+        controller.enqueue(chunk);
+      },
+    });
+    const response = await POST(
+      new Request("http://localhost/api/ai/format", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        duplex: "half",
+      } as RequestInit),
+    );
+    expect(response.status).toBe(413);
+    expect(sent).toBeLessThan(10);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("200 returns validated preview blocks from mocked OpenRouter", async () => {
     const fetchMock = stubModel(JSON.stringify({ blocks: exampleBlocks }));
     const response = await post({ rawNotes: "dns notes", title: "DNS" });
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.blocks).toHaveLength(exampleBlocks.length);
+    for (const block of body.blocks) expect(block.meta.author).toBe("ai");
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 

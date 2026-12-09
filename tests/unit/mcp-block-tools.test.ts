@@ -47,7 +47,10 @@ describe("append_blocks tool", () => {
     expect(harness.calls[0].url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
     expectGuardedPatch(harness.calls[1]);
     expect(harness.calls[1].body).toEqual({
-      blocks: [para("a", "one"), para("b", "two")],
+      blocks: [
+        para("a", "one"),
+        { ...para("b", "two"), meta: { author: "ai" } },
+      ],
     });
     expect(harness.revalidate).toHaveBeenCalledTimes(1);
   });
