@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ROUTES } from "@/config/constants";
 import messages from "../../messages/en.json";
 import { getE2EEnv } from "./support/env";
+import { NO_NOTE_SKIP_REASON, resolveNotePath } from "./support/note-target";
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -125,5 +126,26 @@ test.describe("smoke", () => {
       ).toHaveAttribute("href", ROUTES.admin);
       await expect(search).toHaveValue("");
     });
+  });
+
+  test("published note renders its blocks without errors", async ({
+    page,
+    request,
+  }) => {
+    const notePath = await resolveNotePath(request);
+    test.skip(!notePath, NO_NOTE_SKIP_REASON);
+
+    const errors = collectErrors(page);
+    const response = await page.goto(notePath ?? ROUTES.notes);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("article h1")).toBeVisible();
+    expect(
+      await page.locator("article [data-block-type]").count(),
+    ).toBeGreaterThanOrEqual(1);
+    await expect(
+      page.getByRole("note").filter({ hasText: messages.Blocks.unknownBlock }),
+    ).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+    expect(errors).toEqual([]);
   });
 });

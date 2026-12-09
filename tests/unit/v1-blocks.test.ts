@@ -201,7 +201,7 @@ describe("BlockRenderer", () => {
       [{ id: "c", type: "box", props: { label: "l" }, children: [para] }],
       registry,
     );
-    expect(html).toContain("<section><div><p");
+    expect(html).toContain('<section><div data-block-type="paragraph"><p');
   });
 });
 

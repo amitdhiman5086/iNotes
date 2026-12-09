@@ -65,6 +65,15 @@ describe("NoteReader block rendering", () => {
     expect([...positions].sort((x, y) => x - y)).toEqual(positions);
   });
 
+  it("tags each rendered block wrapper with its block type", () => {
+    const html = renderNote([
+      { id: "a", type: "heading", props: { text: "Phases", level: 1 } },
+      { id: "b", type: "paragraph", props: { text: [{ text: "Lead" }] } },
+    ]);
+    expect(html).toContain('data-block-type="heading"');
+    expect(html).toContain('data-block-type="paragraph"');
+  });
+
   it("renders highlight span as <mark> and escapes HTML", () => {
     const html = renderNote([
       {
