@@ -139,5 +139,6 @@ describe("proxy matcher", () => {
   it("excludes robots.txt and sitemap.xml from auth session proxy", () => {
     expect(proxyConfig.matcher[0]).toContain("robots.txt");
     expect(proxyConfig.matcher[0]).toContain("sitemap.xml");
+    expect(proxyConfig.matcher[0]).toContain("api/mcp");
   });
 });
