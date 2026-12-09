@@ -65,7 +65,7 @@ iNotes/
     ├── features/                   # Domain modules (RSC-first, thin client leaves)
     │   ├── notes/                  # components/ (LibraryView, NoteReader, SketchDiagram) + queries/actions
     │   ├── folders/                # types.ts, tree.ts (Series -> Chapters -> Notes) + UI/queries
-    │   ├── admin/                  # components/ (AdminShell, AdminInventory, SignOutButton) + secret search action
+    │   ├── admin/                  # components/ (AdminShell, AdminInventory, AdminFolders, dialogs) + actions/ (secret search, starter seed); publish toggle in notes/actions.ts, folder CRUD in folders/actions.ts
     │   └── auth/                   # components/ (LoginForm)
     ├── components/
     │   ├── ui/                     # Strictly shadcn/ui CLI-installed primitives
