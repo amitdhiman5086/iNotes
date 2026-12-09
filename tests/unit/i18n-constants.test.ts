@@ -45,6 +45,7 @@ describe("messages/en.json catalog", () => {
         "Metadata",
         "Common",
         "Library",
+        "Folders",
         "NoteReader",
         "Diagram",
         "Login",

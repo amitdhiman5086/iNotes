@@ -33,6 +33,19 @@
     "noNotesDescription": "New notes will appear here once they are published.",
     "adminUnlockedAria": "Owner dashboard access"
   },
+  "Folders": {
+    "loading": "Loading folder...",
+    "breadcrumbAria": "Breadcrumb",
+    "library": "Library",
+    "seriesLabel": "Series",
+    "chapterLabel": "Chapter",
+    "chaptersHeading": "Chapters",
+    "chaptersListAria": "Chapters in this folder",
+    "notesHeading": "Notes",
+    "notesListAria": "Notes in this folder",
+    "emptyTitle": "Nothing published here yet",
+    "emptyDescription": "Chapters and notes in this folder will appear once published."
+  },
   "NoteReader": {
     "loading": "Loading note...",
     "allNotes": "All notes",

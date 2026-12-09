@@ -1,4 +1,11 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
+import enMessages from "../../messages/en.json";
+import { DEFAULT_LOCALE, ROUTES, getFolderPath } from "@/config/constants";
+import { FolderBreadcrumbs } from "@/features/folders/components/folder-breadcrumbs";
+import { FolderBrowseView } from "@/features/folders/components/folder-browse-view";
 import {
   filterReachableNotes,
   getFolderTrail,
@@ -69,5 +76,55 @@ describe("folder browse helpers", () => {
       "1",
       "2",
     ]);
+  });
+});
+
+function renderWithIntl(element: React.ReactElement) {
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: DEFAULT_LOCALE,
+      messages: enMessages,
+      timeZone: "UTC",
+      children: element,
+    })
+  );
+}
+
+describe("FolderBreadcrumbs", () => {
+  it("links ancestors and renders the current folder as plain text", () => {
+    const html = renderWithIntl(
+      createElement(FolderBreadcrumbs, { trail: [SERIES, CH_A] })
+    );
+    expect(html).toContain(`aria-label="${enMessages.Folders.breadcrumbAria}"`);
+    expect(html).toContain(`href="${ROUTES.home}"`);
+    expect(html).toContain(`href="${getFolderPath("backend")}"`);
+    expect(html).not.toContain(`href="${getFolderPath("ch-a")}"`);
+    expect(html).toContain('aria-current="page"');
+  });
+});
+
+describe("FolderBrowseView", () => {
+  it("shows the Series badge and chapter links for a root folder", () => {
+    const html = renderWithIntl(
+      createElement(FolderBrowseView, {
+        trail: [SERIES],
+        chapters: [CH_A],
+        notes: [],
+      })
+    );
+    expect(html).toContain(enMessages.Folders.seriesLabel);
+    expect(html).toContain(`href="${getFolderPath("ch-a")}"`);
+  });
+
+  it("shows the Chapter badge and empty state for an empty chapter", () => {
+    const html = renderWithIntl(
+      createElement(FolderBrowseView, {
+        trail: [SERIES, CH_A],
+        chapters: [],
+        notes: [],
+      })
+    );
+    expect(html).toContain(enMessages.Folders.chapterLabel);
+    expect(html).toContain(enMessages.Folders.emptyTitle);
   });
 });
