@@ -203,5 +203,25 @@
     "newNodeLabel": "New node",
     "diagramNodeLabelField": "Node {n} label",
     "diagramNodeSubField": "Node {n} subtitle (optional)"
+  },
+  "Studio": {
+    "newTitle": "New note",
+    "backToAdmin": "Back to admin",
+    "loading": "Loading studio...",
+    "newCardTitle": "Note details",
+    "newCardDescription": "Set the basics now. You add blocks on the next screen.",
+    "titleLabel": "Title",
+    "slugLabel": "Slug",
+    "slugHint": "Leave empty to generate it from the title.",
+    "topicLabel": "Topic",
+    "tagsLabel": "Tags",
+    "tagsHint": "Comma separated, up to {max}.",
+    "folderLabel": "Folder",
+    "folderNone": "No folder",
+    "folderIndent": "– ",
+    "publishedLabel": "Published",
+    "createAction": "Create note",
+    "creating": "Creating...",
+    "noteCreated": "Note created."
   }
 }

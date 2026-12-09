@@ -49,6 +49,10 @@ export function getNotePath(slug: string): string {
   return `${ROUTES.notes}/${slug}`;
 }
 
+export function getAdminNotePath(id: string): string {
+  return `${ROUTES.adminNotes}/${id}`;
+}
+
 export function getFolderPath(slug: string): string {
   return `${ROUTES.folders}/${slug}`;
 }

@@ -7,7 +7,11 @@ import {
 } from "@/features/admin/studio/block-factory";
 import { studioReducer } from "@/features/admin/studio/reducer";
 import type { BlockInstance } from "@/blocks";
-import { NOTE_DEFAULT_TOPIC, NOTE_LIMITS } from "@/config/constants";
+import {
+  NOTE_DEFAULT_TOPIC,
+  NOTE_LIMITS,
+  getAdminNotePath,
+} from "@/config/constants";
 import { parseNoteMeta } from "@/features/notes/validation";
 import { getOwnerNoteById } from "@/features/notes/queries";
 import {
@@ -15,6 +19,12 @@ import {
   deleteNote,
   saveNote,
 } from "@/features/notes/actions";
+import {
+  metaFromNote,
+  nextSlug,
+  parseTags,
+  toMetaInput,
+} from "@/features/admin/studio/meta";
 import { createTryChange, withOptional } from "@/blocks/editors/fields";
 import { headingPropsSchema } from "@/blocks/definitions/heading";
 import { renderWithIntl } from "./admin-login-helper";
@@ -363,5 +373,63 @@ describe("block editors", () => {
       a: "1",
       b: "z",
     });
+  });
+});
+
+describe("slug follows title until edited", () => {
+  it("rewrites the slug from the title while untouched", () => {
+    expect(nextSlug("Hello World", "", false)).toBe("hello-world");
+    expect(nextSlug("Hello World!", "hello-world", false)).toBe("hello-world");
+  });
+
+  it("keeps a touched slug", () => {
+    expect(nextSlug("Another Title", "custom", true)).toBe("custom");
+  });
+});
+
+describe("note meta draft", () => {
+  it("parses comma separated tags and maps the folder sentinel", () => {
+    expect(parseTags(" a, b ,, c ")).toEqual(["a", "b", "c"]);
+    const input = toMetaInput({
+      title: "T",
+      slug: "t",
+      slugTouched: false,
+      topic: "Topic",
+      tags: "x, y",
+      folderId: "none",
+      published: true,
+    });
+    expect(input).toEqual({
+      title: "T",
+      slug: "t",
+      topic: "Topic",
+      tags: ["x", "y"],
+      folderId: null,
+      published: true,
+    });
+    expect(parseNoteMeta(input)).not.toBeNull();
+  });
+
+  it("round-trips a stored note and treats its slug as edited", () => {
+    const draft = metaFromNote({
+      title: "T",
+      slug: "t",
+      topic: "Topic",
+      tags: ["x", "y"],
+      folderId: FOLDER_ID,
+      status: "published",
+    });
+    expect(draft).toMatchObject({
+      tags: "x, y",
+      folderId: FOLDER_ID,
+      published: true,
+      slugTouched: true,
+    });
+  });
+});
+
+describe("admin note path", () => {
+  it("builds the studio route for a note id", () => {
+    expect(getAdminNotePath(NOTE_ID)).toBe(`/admin/notes/${NOTE_ID}`);
   });
 });
