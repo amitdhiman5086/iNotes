@@ -28,7 +28,21 @@ export const ROUTES = {
 
 export const ADMIN_TABS = {
   notes: "notes",
+  folders: "folders",
   setup: "setup",
+} as const;
+
+export const ROUTE_PATTERNS = {
+  folder: "/(public)/folders/[slug]",
+  note: "/(public)/notes/[slug]",
+} as const;
+
+export const FOLDER_INDENT_REM = 1.25;
+
+export const FOLDER_LIMITS = {
+  titleMax: 120,
+  slugMax: 80,
+  positionMax: 10000,
 } as const;
 
 export function getNotePath(slug: string): string {
@@ -38,3 +52,5 @@ export function getNotePath(slug: string): string {
 export function getFolderPath(slug: string): string {
   return `${ROUTES.folders}/${slug}`;
 }
+
+export const FOLDER_PARENT_NONE_VALUE = "none" as const;

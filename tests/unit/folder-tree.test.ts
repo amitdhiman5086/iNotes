@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildFolderTree, type FolderRecord } from "@/features/folders";
+import { flattenFolderTree, getDescendantIds } from "@/features/folders/tree";
 
 function makeFolder(
   overrides: Partial<FolderRecord> & Pick<FolderRecord, "id" | "slug" | "title">
@@ -87,5 +88,29 @@ describe("buildFolderTree", () => {
     const tree = buildFolderTree(folders);
 
     expect(tree.map((node) => node.id)).toEqual(["orphan", "a", "b"]);
+  });
+});
+
+describe("flattenFolderTree and getDescendantIds", () => {
+  const folders: FolderRecord[] = [
+    makeFolder({ id: "a", slug: "a", title: "A" }),
+    makeFolder({ id: "b", parentId: "a", slug: "b", title: "B" }),
+    makeFolder({ id: "c", parentId: "b", slug: "c", title: "C" }),
+    makeFolder({ id: "d", slug: "d", title: "D", position: 1 }),
+  ];
+
+  it("flattens depth-first with depth", () => {
+    const rows = flattenFolderTree(buildFolderTree(folders));
+    expect(rows.map((r) => [r.folder.id, r.depth])).toEqual([
+      ["a", 0],
+      ["b", 1],
+      ["c", 2],
+      ["d", 0],
+    ]);
+  });
+
+  it("collects every descendant id", () => {
+    const [a] = buildFolderTree(folders);
+    expect([...getDescendantIds(a)].sort()).toEqual(["b", "c"]);
   });
 });

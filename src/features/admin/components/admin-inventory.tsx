@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useTransition } from "react";
 import Link from "next/link";
 import { Copy, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,26 +17,36 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { getNotePath } from "@/config/constants";
-import type { SampleNoteRecord } from "@/data/sample-notes";
-import type { NoteStatus } from "@/lib/markdown/parse-note";
+import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
+import { SeedStarterButton } from "@/features/admin/components/seed-starter-button";
+import { setNotePublished } from "@/features/notes/actions";
+import type { NoteStatus, NoteSummary } from "@/features/notes/types";
 
-export function AdminInventory({
-  initialNotes,
-}: {
-  initialNotes: SampleNoteRecord[];
-}) {
+export function AdminInventory({ notes: savedNotes }: { notes: NoteSummary[] }) {
   const t = useTranslations("Admin");
   const tCommon = useTranslations("Common");
-  const [notes, setNotes] = useState(initialNotes);
+  const [notes, setOptimisticStatus] = useOptimistic(
+    savedNotes,
+    (current, change: { id: string; status: NoteStatus }) =>
+      current.map((n) =>
+        n.id === change.id ? { ...n, status: change.status } : n
+      )
+  );
+  const [, startTransition] = useTransition();
 
   function toggleStatus(id: string, checked: boolean) {
     const nextStatus: NoteStatus = checked ? "published" : "draft";
-    setNotes((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, status: nextStatus } : n))
-    );
-    const statusLabel =
-      nextStatus === "published" ? t("statusPublished") : t("statusDraft");
-    toast.success(t("statusToast", { status: statusLabel }));
+    startTransition(async () => {
+      setOptimisticStatus({ id, status: nextStatus });
+      const result = await setNotePublished(id, checked);
+      if (!result.ok) {
+        toast.error(t(ADMIN_ACTION_ERROR_KEYS[result.error]));
+        return;
+      }
+      const statusLabel =
+        nextStatus === "published" ? t("statusPublished") : t("statusDraft");
+      toast.success(t("statusToast", { status: statusLabel }));
+    });
   }
 
   async function copyShareLink(slug: string) {
@@ -66,6 +76,12 @@ export function AdminInventory({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-0 px-0">
+        {notes.length === 0 ? (
+          <div className="flex flex-col items-start gap-3 px-5 py-4">
+            <p className="text-sm text-muted-foreground">{t("notesEmpty")}</p>
+            <SeedStarterButton />
+          </div>
+        ) : null}
         {notes.map((note, idx) => {
           const notePath = getNotePath(note.slug);
           const isPublished = note.status === "published";
