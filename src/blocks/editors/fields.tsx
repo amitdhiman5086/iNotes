@@ -128,19 +128,22 @@ export function TextAreaField({
   onCommit,
   maxLength,
   mono,
+  hideLabel,
 }: TextFieldProps) {
   const id = useId();
   const { draft, invalid, change } = useDraft(value, onCommit);
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <div className="w-full min-w-0 space-y-1.5">
+      <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        {label}
+      </Label>
       <Textarea
         id={id}
         value={draft}
         maxLength={maxLength}
         aria-invalid={invalid}
         aria-describedby={`${id}-hint`}
-        className={mono ? "font-mono" : undefined}
+        className={mono ? "w-full min-w-0 font-mono" : "w-full min-w-0"}
         onChange={(event) => change(event.target.value)}
       />
       <InvalidHint id={`${id}-hint`} invalid={invalid} />

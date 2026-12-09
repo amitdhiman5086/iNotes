@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import type { imagePropsSchema } from "@/blocks/definitions/image";
@@ -10,6 +11,7 @@ import {
   withOptional,
   type EditorProps,
 } from "@/blocks/editors/fields";
+import { Button } from "@/components/ui/button";
 import { BLOCK_LIMITS } from "@/config/constants";
 
 type ImageProps = z.infer<typeof imagePropsSchema>;
@@ -22,10 +24,25 @@ export function ImageEditor({
   const t = useTranslations("BlockEditor");
   const tryChange = createTryChange(block, schema, onChange);
   const { storagePath, url } = block.props;
+  const [replacedPath, setReplacedPath] = useState<string | null>(null);
 
   function commitUrl(value: string): boolean {
     if (value === "") return tryChange(withOptional(block.props, "url", ""));
-    return tryChange({ ...omitKey(block.props, "storagePath"), url: value });
+    const applied = tryChange({
+      ...omitKey(block.props, "storagePath"),
+      url: value,
+    });
+    if (applied && storagePath) setReplacedPath(storagePath);
+    return applied;
+  }
+
+  function restoreStored() {
+    if (!replacedPath) return;
+    const restored = tryChange({
+      ...omitKey(block.props, "url"),
+      storagePath: replacedPath,
+    });
+    if (restored) setReplacedPath(null);
   }
 
   return (
@@ -34,6 +51,16 @@ export function ImageEditor({
         <p className="break-all font-mono text-xs text-muted-foreground">
           {t("imageStoragePath", { path: storagePath })}
         </p>
+      ) : null}
+      {!storagePath && replacedPath ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={restoreStored}
+        >
+          {t("imageUseStored")}
+        </Button>
       ) : null}
       <TextField
         label={t("imageUrl")}

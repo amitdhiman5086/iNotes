@@ -89,11 +89,11 @@ export function SketchDiagram({
 
   return (
     <MotionFigure className="my-6 rounded-xl border border-border bg-secondary/75 p-4">
-      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="font-hand text-xl font-bold text-foreground">
+      <figcaption className="mb-3 flex items-start justify-between gap-2 text-xs text-muted-foreground">
+        <span className="min-w-0 font-hand text-xl font-bold text-foreground">
           {caption || t("defaultCaption")}
         </span>
-        <span className="min-w-24 text-right font-mono text-[11px]">
+        <span className="shrink-0 whitespace-nowrap pt-1 text-right font-mono text-[11px]">
           {isSketch ? t("sketchBadge") : t("technicalBadge")}
         </span>
       </figcaption>

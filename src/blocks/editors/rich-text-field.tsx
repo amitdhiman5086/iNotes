@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { RichTextSpans } from "@/blocks/definitions/rich-text";
 import { RepeatField } from "@/blocks/editors/repeat-field";
-import { SelectField, TextField } from "@/blocks/editors/fields";
+import { SelectField, TextAreaField } from "@/blocks/editors/fields";
 import { BLOCK_LIMITS, EDITOR_UNSET_VALUE } from "@/config/constants";
 
 const EMPHASES = ["bold", "italic", "highlight", "code"] as const;
@@ -50,9 +50,9 @@ export function RichTextField({
       createItem={() => ({ text: t("newSpanText") })}
       onCommit={onCommit}
       renderItem={(span, index, commit) => (
-        <div className="flex items-start gap-1.5">
-          <div className="min-w-0 flex-1">
-            <TextField
+        <div className="flex w-full min-w-0 flex-col gap-1.5">
+          <div className="w-full min-w-0">
+            <TextAreaField
               label={t("spanLabel", { n: index + 1 })}
               hideLabel
               value={span.text}
@@ -60,7 +60,7 @@ export function RichTextField({
               onCommit={(text) => commit({ ...span, text })}
             />
           </div>
-          <div className="w-32 shrink-0">
+          <div className="w-full sm:w-32">
             <SelectField
               label={t("emphasisLabel")}
               hideLabel
