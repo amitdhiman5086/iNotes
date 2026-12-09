@@ -422,6 +422,18 @@ describe("arrow_flow block", () => {
     expect(html).toContain("marker-end");
   });
 
+  it("renders a single-word label and multi-word sub as separate text", () => {
+    const html = renderIntl({
+      id: "a",
+      type: "arrow_flow",
+      props: {
+        nodes: [{ label: "Answer", sub: "less guessing" }, { label: "Next" }],
+      },
+    });
+    expect(html).toMatch(/>Answer</);
+    expect(html).toMatch(/>less guessing</);
+  });
+
   it("rejects 1-node and unknown-key props", () => {
     const def = blockRegistry.get("arrow_flow")!;
     expect(def.validateProps({ nodes: [{ label: "a" }] })).toBe(false);
