@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
+import { createFolder } from "@/features/folders/actions";
+import { parseFolderInput, slugify } from "@/features/folders/validation";
 import { setNotePublished } from "@/features/notes/actions";
 import {
   createStubClient,
@@ -126,5 +128,95 @@ describe("setNotePublished", () => {
     signIn([{ body: [{ id: NOTE_ID }] }]);
     await setNotePublished(NOTE_ID, true);
     expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+});
+
+describe("folder validation", () => {
+  const valid = {
+    title: "  AI Systems ",
+    slug: "",
+    parentId: null,
+    position: 0,
+    published: false,
+  };
+
+  it("slugify derives a kebab slug", () => {
+    expect(slugify("  AI Systems & Agents! ")).toBe("ai-systems-agents");
+    expect(slugify("Café Notes")).toBe("cafe-notes");
+  });
+
+  it("parseFolderInput trims title and derives slug", () => {
+    expect(parseFolderInput(valid)).toEqual({
+      title: "AI Systems",
+      slug: "ai-systems",
+      parentId: null,
+      position: 0,
+      published: false,
+    });
+  });
+
+  it("parseFolderInput rejects empty title, bad slug, float position, non-uuid parent", () => {
+    expect(parseFolderInput({ ...valid, title: "   " })).toBeNull();
+    expect(parseFolderInput({ ...valid, slug: "Bad Slug" })).toBeNull();
+    expect(parseFolderInput({ ...valid, position: 1.5 })).toBeNull();
+    expect(parseFolderInput({ ...valid, position: -1 })).toBeNull();
+    expect(parseFolderInput({ ...valid, parentId: "root" })).toBeNull();
+    expect(parseFolderInput({ ...valid, published: "yes" })).toBeNull();
+    expect(parseFolderInput(null)).toBeNull();
+  });
+});
+
+describe("createFolder", () => {
+  const input = {
+    title: "AI Systems",
+    slug: "ai-systems",
+    parentId: null,
+    position: 2,
+    published: true,
+  };
+
+  beforeEach(() => {
+    getOwnerSession.mockReset();
+  });
+
+  it("rejects unauthenticated and invalid input without fetching", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    expect(await createFolder(input)).toEqual({
+      ok: false,
+      error: "unauthorized",
+    });
+    const { calls } = signIn([]);
+    expect(await createFolder({ ...input, title: "" })).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("inserts owner_id and status then revalidates", async () => {
+    const { calls } = signIn([{ status: 201, body: [{ id: NOTE_ID }] }]);
+    expect(await createFolder(input)).toEqual({
+      ok: true,
+      data: { id: NOTE_ID },
+    });
+    expect(calls[0].method).toBe("POST");
+    expect(calls[0].body).toEqual({
+      owner_id: OWNER,
+      title: "AI Systems",
+      slug: "ai-systems",
+      parent_id: null,
+      position: 2,
+      status: "published",
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("maps unique violation to slugTaken", async () => {
+    signIn([{ status: 409, body: { code: "23505", message: "dup" } }]);
+    expect(await createFolder(input)).toEqual({
+      ok: false,
+      error: "slugTaken",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
