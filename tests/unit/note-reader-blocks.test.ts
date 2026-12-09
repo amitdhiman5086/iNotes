@@ -120,6 +120,24 @@ describe("NoteReader block rendering", () => {
   });
 });
 
+describe("toggle block", () => {
+  it("renders summary trigger and keeps children in markup", () => {
+    const html = renderNote([
+      {
+        id: "t",
+        type: "toggle",
+        props: { summary: "Show detail" },
+        children: [
+          { id: "p", type: "paragraph", props: { text: [{ text: "Hidden body" }] } },
+        ],
+      },
+    ]);
+    expect(html).toContain("Show detail");
+    expect(html).toContain("Hidden body");
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"/);
+  });
+});
+
 describe("BlockRenderer nesting", () => {
   const box = defineBlock<Record<string, unknown>>({
     type: "box",

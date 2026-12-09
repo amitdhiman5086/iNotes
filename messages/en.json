@@ -163,7 +163,8 @@
     "typeCallout": "Callout",
     "typeImage": "Image",
     "typeArrowFlow": "Arrow flow",
-    "typeSketch": "Sketch"
+    "typeSketch": "Sketch",
+    "typeToggle": "Toggle"
   },
   "BlockEditor": {
     "invalidHint": "Not valid yet. The preview keeps the last valid version.",
@@ -213,7 +214,8 @@
     "addDiagramNode": "Add node",
     "newNodeLabel": "New node",
     "diagramNodeLabelField": "Node {n} label",
-    "diagramNodeSubField": "Node {n} subtitle (optional)"
+    "diagramNodeSubField": "Node {n} subtitle (optional)",
+    "toggleSummary": "Summary"
   },
   "Studio": {
     "newTitle": "New note",

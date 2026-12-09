@@ -161,6 +161,7 @@ describe("v1 block catalog", () => {
     "image",
     "arrow_flow",
     "sketch",
+    "toggle",
   ];
 
   it("blockRegistry registers exactly the v1 types", () => {
@@ -207,6 +208,27 @@ describe("v1 block catalog", () => {
       }
     }
     vi.unstubAllEnvs();
+  });
+
+  it("toggle validateProps rejects empty summary", () => {
+    const toggle = blockRegistry.get("toggle")!;
+    expect(toggle.validateProps({ summary: "More" })).toBe(true);
+    expect(toggle.validateProps({ summary: "" })).toBe(false);
+    expect(toggle.validateProps({})).toBe(false);
+  });
+
+  it("extractPlainText includes toggle summary and nested children", () => {
+    const text = blockRegistry.extractPlainText([
+      {
+        id: "t",
+        type: "toggle",
+        props: { summary: "More detail" },
+        children: [
+          { id: "p", type: "paragraph", props: { text: [{ text: "Inside" }] } },
+        ],
+      },
+    ]);
+    expect(text).toBe("More detail\nInside");
   });
 
   it("extractPlainText over a mixed six-block note", () => {
