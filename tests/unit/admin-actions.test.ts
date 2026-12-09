@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
+import { seedStarterContent } from "@/features/admin/actions/seed-starter";
+import { buildStarterSeed } from "@/features/admin/starter-seed";
 import {
   createFolder,
   deleteFolder,
@@ -305,5 +307,79 @@ describe("deleteFolder", () => {
       error: "notFound",
     });
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("starter seed", () => {
+  beforeEach(() => {
+    getOwnerSession.mockReset();
+  });
+
+  it("buildStarterSeed is deterministic and owner-scoped", () => {
+    const now = "2026-12-09T00:00:00.000Z";
+    const seed = buildStarterSeed(OWNER, now);
+    expect(buildStarterSeed(OWNER, now)).toEqual(seed);
+    expect(seed.folders.length).toBeGreaterThan(0);
+    expect(seed.folders.every((f) => f.owner_id === OWNER)).toBe(true);
+    expect(seed.notes.every((n) => n.owner_id === OWNER)).toBe(true);
+    const folderSlugs = new Set(seed.folders.map((f) => f.slug));
+    expect(seed.notes.every((n) => folderSlugs.has(n.folderSlug))).toBe(true);
+    for (const note of seed.notes) {
+      expect(note.published_at).toBe(
+        note.status === "published" ? now : null
+      );
+    }
+  });
+
+  it("sends ignore-duplicates for folders and notes and reports counts", async () => {
+    const seed = buildStarterSeed(OWNER, "now");
+    const { calls } = signIn([
+      { status: 201, body: seed.folders.map((_, i) => ({ id: `f${i}` })) },
+      {
+        body: seed.folders.map((f, i) => ({ id: `f${i}`, slug: f.slug })),
+      },
+      { status: 201, body: seed.notes.map((_, i) => ({ id: `n${i}` })) },
+    ]);
+    expect(await seedStarterContent()).toEqual({
+      ok: true,
+      data: { folders: seed.folders.length, notes: seed.notes.length },
+    });
+    expect(calls[0].prefer).toContain("resolution=ignore-duplicates");
+    expect(calls[0].url.searchParams.get("on_conflict")).toBe("slug");
+    expect(calls[2].prefer).toContain("resolution=ignore-duplicates");
+    const noteBodies = calls[2].body as { folder_id: string | null }[];
+    expect(noteBodies.every((n) => n.folder_id !== null)).toBe(true);
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("re-run with existing rows returns zero counts and still succeeds", async () => {
+    const seed = buildStarterSeed(OWNER, "now");
+    signIn([
+      { body: [] },
+      { body: seed.folders.map((f, i) => ({ id: `f${i}`, slug: f.slug })) },
+      { body: [] },
+    ]);
+    expect(await seedStarterContent()).toEqual({
+      ok: true,
+      data: { folders: 0, notes: 0 },
+    });
+  });
+
+  it("folders error returns failed and skips notes", async () => {
+    const { calls } = signIn([{ status: 500, body: { message: "boom" } }]);
+    expect(await seedStarterContent()).toEqual({
+      ok: false,
+      error: "failed",
+    });
+    expect(calls).toHaveLength(1);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects unauthenticated", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    expect(await seedStarterContent()).toEqual({
+      ok: false,
+      error: "unauthorized",
+    });
   });
 });
