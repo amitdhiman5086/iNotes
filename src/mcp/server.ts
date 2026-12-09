@@ -8,7 +8,7 @@ import {
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { blockRegistry, type BlockRegistry } from "@/blocks";
-import { MCP_PROMPT_CATALOG } from "@/mcp/prompts";
+import { MCP_PROMPT_CATALOG, registerMcpPrompts } from "@/mcp/prompts";
 import { verifyMcpRequest } from "@/mcp/auth";
 import {
   MCP_INTERNAL_ERROR_MESSAGE,
@@ -110,6 +110,7 @@ export function registerInotesMcpServer(
   for (const tool of createMcpTools(deps)) {
     tool.register(server);
   }
+  registerMcpPrompts(server, deps.registry ?? blockRegistry);
 }
 
 export function createInotesMcpHandler(
