@@ -4,9 +4,11 @@ import {
   ALL_TOPICS_KEY,
   APP_NAME,
   COPY_FEEDBACK_MS,
+  DEFAULT_APP_URL,
   DEFAULT_LOCALE,
   ROUTES,
   SUPPORTED_LOCALES,
+  getFolderPath,
   getNotePath,
 } from "@/config/constants";
 import { getStaticRequestConfig } from "@/i18n/request";
@@ -14,6 +16,7 @@ import { getStaticRequestConfig } from "@/i18n/request";
 describe("central constants", () => {
   it("defines app identity, locale defaults, and feedback timing", () => {
     expect(APP_NAME).toBe("iNotes");
+    expect(DEFAULT_APP_URL).toBe("http://localhost:3000");
     expect(DEFAULT_LOCALE).toBe("en");
     expect(SUPPORTED_LOCALES).toContain("en");
     expect(COPY_FEEDBACK_MS).toBeGreaterThan(0);
@@ -26,7 +29,12 @@ describe("central constants", () => {
     expect(ROUTES.login).toBe("/login");
     expect(ROUTES.admin).toBe("/admin");
     expect(ROUTES.apiHealth).toBe("/api/health");
+    expect(ROUTES.folders).toBe("/folders");
+    expect(ROUTES.apiMcp).toBe("/api/mcp");
+    expect(ROUTES.robots).toBe("/robots.txt");
+    expect(ROUTES.sitemap).toBe("/sitemap.xml");
     expect(getNotePath("how-rag-works")).toBe("/notes/how-rag-works");
+    expect(getFolderPath("backend-series")).toBe("/folders/backend-series");
   });
 });
 

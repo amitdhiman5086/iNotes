@@ -1,9 +1,6 @@
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { BookOpen, PenLine } from "lucide-react";
-import { LibraryFilterList } from "@/components/notes/library-filter-list";
-import { buttonVariants } from "@/components/ui/button";
-import { ROUTES } from "@/config/constants";
+import { BookOpen } from "lucide-react";
+import { LibraryFilterList } from "@/features/notes/components/library-filter-list";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 
 export function LibraryView({ notes }: { notes: SampleNoteRecord[] }) {
@@ -26,14 +23,6 @@ export function LibraryView({ notes }: { notes: SampleNoteRecord[] }) {
             </p>
           </div>
         </div>
-
-        <Link
-          href={ROUTES.admin}
-          className={buttonVariants({ variant: "default", size: "sm" })}
-        >
-          <PenLine className="size-4" strokeWidth={1.75} />
-          {tCommon("adminDashboard")}
-        </Link>
       </header>
 
       <LibraryFilterList notes={notes} />

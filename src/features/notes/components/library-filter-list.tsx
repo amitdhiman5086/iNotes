@@ -1,16 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, PenLine, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { ALL_TOPICS_KEY, getNotePath } from "@/config/constants";
+import { ALL_TOPICS_KEY, ROUTES, getNotePath } from "@/config/constants";
 import { INOTES_THEME } from "@/config/theme";
 import type { SampleNoteRecord } from "@/data/sample-notes";
+import { verifyAdminTrigger } from "@/features/admin/actions/verify-admin-trigger";
 
 export function filterLibraryNotes(
   notes: SampleNoteRecord[],
@@ -34,8 +36,30 @@ export function filterLibraryNotes(
 
 export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
   const t = useTranslations("Library");
+  const tCommon = useTranslations("Common");
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string>(ALL_TOPICS_KEY);
+  const [adminRevealed, setAdminRevealed] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const candidate = query.trim();
+    if (!candidate || adminRevealed || isPending) {
+      return;
+    }
+    startTransition(async () => {
+      try {
+        const matched = await verifyAdminTrigger(candidate);
+        if (matched) {
+          setAdminRevealed(true);
+          setQuery("");
+        }
+      } catch {
+        // Fail closed without exposing trigger hints
+      }
+    });
+  }
 
   const topics = useMemo(() => {
     const unique = Array.from(new Set(notes.map((n) => n.topic)));
@@ -53,7 +77,7 @@ export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
         aria-label={t("filterSectionAria")}
         className="mb-6 space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5"
       >
-        <div className="relative">
+        <form onSubmit={handleSearchSubmit} className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             strokeWidth={1.75}
@@ -66,7 +90,7 @@ export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
             aria-label={t("searchAria")}
             className="h-10 bg-background pl-9"
           />
-        </div>
+        </form>
 
         <div
           className="flex flex-wrap items-center gap-2"
@@ -103,6 +127,23 @@ export function LibraryFilterList({ notes }: { notes: SampleNoteRecord[] }) {
             );
           })}
         </div>
+
+        {adminRevealed ? (
+          <div
+            role="region"
+            aria-label={t("adminUnlockedAria")}
+            className="flex items-center justify-end border-t border-border/60 pt-3"
+          >
+            <Link
+              href={ROUTES.admin}
+              prefetch={false}
+              className={buttonVariants({ variant: "default", size: "sm" })}
+            >
+              <PenLine className="size-4" strokeWidth={1.75} />
+              {tCommon("adminDashboard")}
+            </Link>
+          </div>
+        ) : null}
       </section>
 
       <section

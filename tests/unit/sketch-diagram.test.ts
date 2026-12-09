@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
-import { NoteReader } from "@/components/notes/note-reader";
-import { SketchDiagram } from "@/components/notes/sketch-diagram";
+import { NoteReader } from "@/features/notes/components/note-reader";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { DEFAULT_LOCALE, ROUTES } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 
@@ -148,7 +148,6 @@ Fact body
         Common: {
           ...enMessages.Common,
           copyShareLink: "Localized Copy",
-          admin: "Localized Admin",
         },
         NoteReader: {
           ...enMessages.NoteReader,
@@ -162,9 +161,9 @@ Fact body
     );
 
     expect(html).toContain(`href="${ROUTES.home}"`);
-    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.login}"`);
     expect(html).toContain("Localized Copy");
-    expect(html).toContain("Localized Admin");
     expect(html).toContain("Localized Back");
     expect(html).toContain("Localized Sketch");
     expect(html).toContain("Localized Tech");

@@ -7,8 +7,8 @@ import {
   DiagramModeProvider,
   DiagramModeSlot,
   DiagramModeToggle,
-} from "@/components/notes/note-reader-controls";
-import { SketchDiagram } from "@/components/notes/sketch-diagram";
+} from "@/features/notes/components/note-reader-controls";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -57,7 +57,6 @@ function renderInlineFormatting(text: string): ReactNode[] {
 }
 
 export function NoteReader({ note }: { note: SampleNoteRecord }) {
-  const tCommon = useTranslations("Common");
   const tNoteReader = useTranslations("NoteReader");
   const parsed = parseExtendedMarkdown(note.contentMd);
   const hasDiagrams = parsed.blocks.some((block) => block.type === "diagram");
@@ -76,12 +75,6 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
         <div className="flex flex-wrap items-center gap-2">
           {hasDiagrams ? <DiagramModeToggle /> : null}
           <CopyShareButton slug={note.slug} />
-          <Link
-            href={ROUTES.admin}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            {tCommon("admin")}
-          </Link>
         </div>
       </div>
 

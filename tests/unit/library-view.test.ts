@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
-import { LibraryView } from "@/components/notes/library-view";
-import { filterLibraryNotes } from "@/components/notes/library-filter-list";
+import { LibraryView } from "@/features/notes/components/library-view";
+import { filterLibraryNotes } from "@/features/notes/components/library-filter-list";
 import { ALL_TOPICS_KEY, DEFAULT_LOCALE, ROUTES, getNotePath } from "@/config/constants";
 import type { SampleNoteRecord } from "@/data/sample-notes";
 
@@ -64,12 +64,21 @@ describe("LibraryView", () => {
 
     expect(html).toContain(enMessages.Common.appName);
     expect(html).toContain(enMessages.Library.tagline);
-    expect(html).toContain(enMessages.Common.adminDashboard);
-    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.login}"`);
+    expect(html).not.toContain(enMessages.Common.adminDashboard);
     expect(html).toContain(enMessages.Library.allTopics);
     expect(html).toContain(enMessages.Library.searchPlaceholder);
     expect(html).toContain(`href="${getNotePath("rag-basics")}"`);
     expect(html).toContain("RAG Basics");
+  });
+
+  it("renders search input inside a form and hides admin entry initially", () => {
+    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES }));
+
+    expect(html).toMatch(/<form[^>]*>[\s\S]*<input[^>]*type="search"/);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(enMessages.Library.adminUnlockedAria);
   });
 
   it("renders localized empty state when no notes exist", () => {

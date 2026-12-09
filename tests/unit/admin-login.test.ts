@@ -4,12 +4,13 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "../../messages/en.json";
 import { renderWithIntl } from "./admin-login-helper";
-import AdminLayout from "@/app/admin/layout";
-import AdminPage from "@/app/admin/page";
-import LoginPage from "@/app/login/page";
-import { AdminInventory } from "@/components/admin/admin-inventory";
-import { AdminShell } from "@/components/admin/admin-shell";
-import { LoginForm } from "@/components/auth/login-form";
+import AdminRouteGroupLayout, { metadata as adminGroupMetadata } from "@/app/(admin)/layout";
+import AdminLayout from "@/app/(admin)/admin/layout";
+import AdminPage from "@/app/(admin)/admin/page";
+import LoginPage from "@/app/(admin)/login/page";
+import { AdminInventory } from "@/features/admin/components/admin-inventory";
+import { AdminShell } from "@/features/admin/components/admin-shell";
+import { LoginForm } from "@/features/auth/components/login-form";
 import { DEFAULT_LOCALE, ROUTES, getNotePath } from "@/config/constants";
 import { SAMPLE_NOTES } from "@/data/sample-notes";
 
@@ -51,6 +52,23 @@ describe("LoginPage", () => {
     const html = renderToStaticMarkup(jsx);
 
     expect(html).toContain(enMessages.Login.loading);
+  });
+});
+
+describe("Admin route group layout", () => {
+  it("sets noindex and nofollow robots metadata and passes children through", () => {
+    expect(adminGroupMetadata.robots).toEqual({
+      index: false,
+      follow: false,
+    });
+    const html = renderToStaticMarkup(
+      createElement(
+        AdminRouteGroupLayout,
+        null,
+        createElement("section", null, "Admin child")
+      )
+    );
+    expect(html).toContain("Admin child");
   });
 });
 
