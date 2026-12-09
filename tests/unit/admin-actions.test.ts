@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
-import { createFolder } from "@/features/folders/actions";
+import {
+  createFolder,
+  deleteFolder,
+  updateFolder,
+} from "@/features/folders/actions";
 import { parseFolderInput, slugify } from "@/features/folders/validation";
 import { setNotePublished } from "@/features/notes/actions";
 import {
@@ -216,6 +220,89 @@ describe("createFolder", () => {
     expect(await createFolder(input)).toEqual({
       ok: false,
       error: "slugTaken",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateFolder", () => {
+  const input = {
+    title: "Renamed",
+    slug: "renamed",
+    parentId: null,
+    position: 1,
+    published: false,
+  };
+
+  beforeEach(() => {
+    getOwnerSession.mockReset();
+  });
+
+  it("PATCHes the body filtered by id and owner_id", async () => {
+    const { calls } = signIn([{ body: [{ id: NOTE_ID }] }]);
+    expect(await updateFolder(NOTE_ID, input)).toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(calls[0].method).toBe("PATCH");
+    expect(calls[0].url.searchParams.get("id")).toBe(`eq.${NOTE_ID}`);
+    expect(calls[0].url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
+    expect(calls[0].body).toEqual({
+      title: "Renamed",
+      slug: "renamed",
+      parent_id: null,
+      position: 1,
+      status: "draft",
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("returns cycle for a self-parent without fetching", async () => {
+    const { calls } = signIn([]);
+    expect(await updateFolder(NOTE_ID, { ...input, parentId: NOTE_ID })).toEqual(
+      { ok: false, error: "cycle" }
+    );
+    expect(calls).toHaveLength(0);
+  });
+
+  it("maps database 23514 to cycle", async () => {
+    signIn([{ status: 400, body: { code: "23514", message: "cycle" } }]);
+    expect(await updateFolder(NOTE_ID, input)).toEqual({
+      ok: false,
+      error: "cycle",
+    });
+  });
+});
+
+describe("deleteFolder", () => {
+  beforeEach(() => {
+    getOwnerSession.mockReset();
+  });
+
+  it("refuses when subfolders exist and does not delete", async () => {
+    const { calls } = signIn([{ body: [{ id: OWNER }] }]);
+    expect(await deleteFolder(NOTE_ID)).toEqual({
+      ok: false,
+      error: "hasChildren",
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].method).toBe("GET");
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("deletes a leaf folder and revalidates", async () => {
+    const { calls } = signIn([{ body: [] }, { body: [{ id: NOTE_ID }] }]);
+    expect(await deleteFolder(NOTE_ID)).toEqual({ ok: true, data: undefined });
+    expect(calls[1].method).toBe("DELETE");
+    expect(calls[1].url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("returns notFound when the delete matched no row", async () => {
+    signIn([{ body: [] }, { body: [] }]);
+    expect(await deleteFolder(NOTE_ID)).toEqual({
+      ok: false,
+      error: "notFound",
     });
     expect(revalidatePath).not.toHaveBeenCalled();
   });
