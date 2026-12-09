@@ -186,3 +186,59 @@ describe("BlockRenderer", () => {
     expect(html).toContain("<section><div><p");
   });
 });
+
+describe("callout block", () => {
+  const text = [{ text: "body" }];
+  function renderCallout(props: Record<string, unknown>) {
+    const def = blockRegistry.get("callout")!;
+    return renderToStaticMarkup(
+      createElement(
+        NextIntlClientProvider,
+        {
+          locale: DEFAULT_LOCALE,
+          messages: enMessages,
+          children: def.render({
+            block: { id: "c", type: "callout", props },
+          }),
+        } satisfies ComponentProps<typeof NextIntlClientProvider>
+      )
+    );
+  }
+
+  it("each callout variant renders its token classes and default heading", () => {
+    const expected = {
+      example: ["bg-inotes-example-bg", "Example"],
+      factcheck: ["bg-inotes-fact-bg", "Fact check"],
+      tip: ["bg-muted", "Tip"],
+      warning: ["border-destructive/40", "Warning"],
+    } as const;
+    for (const [variant, [cls, heading]] of Object.entries(expected)) {
+      const html = renderCallout({ variant, text });
+      expect(html).toContain(cls);
+      expect(html).toContain(heading);
+      expect(html).toContain('role="note"');
+    }
+  });
+
+  it("custom title overrides default", () => {
+    const html = renderCallout({ variant: "tip", title: "Remember", text });
+    expect(html).toContain("Remember");
+    expect(html).not.toContain(">Tip<");
+  });
+
+  it("rejects unknown variant", () => {
+    expect(
+      blockRegistry.get("callout")!.validateProps({ variant: "danger", text })
+    ).toBe(false);
+  });
+
+  it("toPlainText includes title and text", () => {
+    expect(
+      blockRegistry.get("callout")!.toPlainText({
+        id: "c",
+        type: "callout",
+        props: { variant: "tip", title: "T", text },
+      })
+    ).toBe("T\nbody");
+  });
+});

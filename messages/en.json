@@ -148,6 +148,10 @@
     "errorFailed": "Something went wrong. Try again."
   },
   "Blocks": {
-    "unknownBlock": "This block cannot be shown."
+    "unknownBlock": "This block cannot be shown.",
+    "calloutExampleHeading": "Example",
+    "calloutFactcheckHeading": "Fact check",
+    "calloutTipHeading": "Tip",
+    "calloutWarningHeading": "Warning"
   }
 }
