@@ -1,3 +1,8 @@
+export {
+  blockInstanceSchema,
+  blockMetaSchema,
+  blocksSchema,
+} from "@/blocks/schema";
 export { blockRegistry, createBlockRegistry } from "@/blocks/registry";
 export type { BlockRegistry } from "@/blocks/registry";
 export { defineBlock } from "@/blocks/types";
