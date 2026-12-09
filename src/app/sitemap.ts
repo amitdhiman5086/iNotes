@@ -1,28 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getNotePath } from "@/config/constants";
-import { getPublishedSampleNotes } from "@/data/sample-notes";
+import { loadPublicLibrary } from "@/features/notes/public-data";
+import { buildSitemapEntries } from "@/lib/sitemap-entries";
 import { resolveAppOrigin } from "@/lib/site-url";
+import { getPublicSupabaseClient } from "@/lib/supabase/public";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const origin = resolveAppOrigin();
-  const publishedNotes = getPublishedSampleNotes();
-  const latestUpdatedAt = publishedNotes
-    .map((note) => note.updatedAt)
-    .sort()
-    .at(-1);
-
-  return [
-    {
-      url: origin,
-      ...(latestUpdatedAt ? { lastModified: latestUpdatedAt } : {}),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    ...publishedNotes.map((note) => ({
-      url: `${origin}${getNotePath(note.slug)}`,
-      lastModified: note.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
-  ];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const client = await getPublicSupabaseClient();
+  const { notes, folders } = await loadPublicLibrary(client);
+  return buildSitemapEntries(resolveAppOrigin(), notes, folders);
 }
