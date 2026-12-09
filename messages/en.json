@@ -146,5 +146,15 @@
     "errorCycle": "A folder cannot be moved inside itself.",
     "errorHasChildren": "Delete or move the subfolders first.",
     "errorFailed": "Something went wrong. Try again."
+  },
+  "Blocks": {
+    "unknownBlock": "This block cannot be shown.",
+    "calloutExampleHeading": "Example",
+    "calloutFactcheckHeading": "Fact check",
+    "calloutTipHeading": "Tip",
+    "calloutWarningHeading": "Warning",
+    "codeCopy": "Copy code",
+    "codeCopied": "Copied",
+    "codeCopyError": "Could not copy code"
   }
 }

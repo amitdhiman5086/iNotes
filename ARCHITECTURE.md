@@ -52,6 +52,7 @@ iNotes/
     ├── blocks/                     # Pure shadcn/ui Block Registry (zero Markdown parser)
     │   ├── types.ts                # BlockInstance { id, type, props, children?, meta? } & BlockDefinition
     │   ├── registry.ts             # Registry map, safe lookup, getAiBlockCatalog(), extractPlainText()
+    │   ├── renderer.tsx            # BlockRenderer: registry lookup with safe unknown-block fallback
     │   ├── definitions/            # One module per block (heading, paragraph, list, arrow_flow, sketch, image, callout, code)
     │   └── index.ts                # Barrel exports
     ├── mcp/                        # Model Context Protocol 2.0 server (mcp-handler v2 + @modelcontextprotocol/server v2)
