@@ -59,7 +59,7 @@ Every block definition in `src/blocks/definitions/` provides:
 - `supportsChildren`: optional boolean for container blocks.
 - `validateProps`: runtime type guard (backed by Zod in Phase 4).
 - `render`: React component for the public Note Reader.
-- `editor`: optional React component for the Admin Block Studio.
+- `editor`: React component for the Admin Block Studio, rendered as `<editor block onChange />` (hooks allowed). It is controlled and calls `onChange` only with props the block's Zod schema accepts, so studio state is always valid. Owner saves keep an existing `meta.author` (AI-inserted blocks stay `"ai"`) and default a missing author to `"human"`; MCP and AI writes always stamp `"ai"`.
 - `ai`: machine-readable definition (`description`, `whenToUse`, `whenNotToUse`, `propSchema`, `examples`, `allowedInAi`).
 - `toPlainText`: plain-text extractor for search, SEO descriptions, and future RAG search.
 
