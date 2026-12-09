@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../messages/en.json";
 import {
+  blockInstanceSchema,
   blockRegistry,
   createBlockRegistry,
   defineBlock,
@@ -11,6 +12,7 @@ import {
   type BlockRegistry,
 } from "@/blocks";
 import { BlockRenderer } from "@/blocks/renderer";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { DEFAULT_LOCALE } from "@/config/constants";
 import { getNoteImagePublicUrl } from "@/lib/supabase/storage";
 
@@ -374,5 +376,131 @@ describe("image block", () => {
         props: { url: "https://a.co/x.png", alt: "Alt", caption: "Cap" },
       }),
     ).toBe("Alt\nCap");
+  });
+});
+
+function renderIntl(block: BlockInstance): string {
+  const def = blockRegistry.get(block.type);
+  if (!def) throw new Error(`missing ${block.type}`);
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: DEFAULT_LOCALE,
+      messages: enMessages,
+      children: def.render({ block }),
+    } satisfies ComponentProps<typeof NextIntlClientProvider>),
+  );
+}
+
+describe("arrow_flow block", () => {
+  const nodes = [{ label: "Your Query" }, { label: "Vector DB", sub: "search" }];
+
+  it("renders sketch <path> without <rect> by default and passes spec envelope", () => {
+    const envelope = {
+      id: "blk_01",
+      type: "arrow_flow",
+      props: {
+        caption: "RAG Pipeline",
+        styleMode: "sketch",
+        nodes: [
+          { label: "Your Query" },
+          { label: "Embed Text" },
+          { label: "Vector DB" },
+          { label: "Grounded Answer" },
+        ],
+      },
+      children: [],
+      meta: { author: "human" },
+    };
+    expect(blockInstanceSchema.safeParse(envelope).success).toBe(true);
+    expect(blockRegistry.get("arrow_flow")!.validateProps(envelope.props)).toBe(
+      true,
+    );
+    const html = renderIntl(envelope as BlockInstance);
+    expect(html).toContain("<path");
+    expect(html).not.toContain("<rect");
+    expect(html).toContain("RAG Pipeline");
+    expect(html).toContain("marker-end");
+  });
+
+  it("renders a single-word label and multi-word sub as separate text", () => {
+    const html = renderIntl({
+      id: "a",
+      type: "arrow_flow",
+      props: {
+        nodes: [{ label: "Answer", sub: "less guessing" }, { label: "Next" }],
+      },
+    });
+    expect(html).toMatch(/>Answer</);
+    expect(html).toMatch(/>less guessing</);
+  });
+
+  it("rejects 1-node and unknown-key props", () => {
+    const def = blockRegistry.get("arrow_flow")!;
+    expect(def.validateProps({ nodes: [{ label: "a" }] })).toBe(false);
+    expect(def.validateProps({ nodes, extra: 1 })).toBe(false);
+    expect(def.validateProps({ nodes: [{ label: "a" }, { label: "" }] })).toBe(
+      false,
+    );
+    expect(def.validateProps({ nodes, styleMode: "neon" })).toBe(false);
+  });
+
+  it("toPlainText joins caption and labels", () => {
+    expect(
+      blockRegistry.get("arrow_flow")!.toPlainText({
+        id: "a",
+        type: "arrow_flow",
+        props: { caption: "Flow", nodes },
+      }),
+    ).toBe("Flow\nYour Query -> Vector DB (search)");
+  });
+});
+
+describe("sketch block", () => {
+  const nodes = [{ label: "Cache", sub: "hot" }, { label: "Disk" }];
+
+  it("renders boxes with no marker-end connectors", () => {
+    const html = renderIntl({ id: "s", type: "sketch", props: { nodes } });
+    expect(html).toContain("<path");
+    expect(html).toContain("Cache");
+    expect(html).not.toContain("marker-end");
+    expect(html).not.toContain("<marker");
+  });
+
+  it("sketch technical slot renders <rect>", () => {
+    const html = renderToStaticMarkup(
+      createElement(NextIntlClientProvider, {
+        locale: DEFAULT_LOCALE,
+        messages: enMessages,
+        children: createElement(SketchDiagram, {
+          nodes,
+          styleMode: "technical",
+          connected: false,
+        }),
+      } satisfies ComponentProps<typeof NextIntlClientProvider>),
+    );
+    expect(html).toContain("<rect");
+    expect(html).not.toContain("marker-end");
+  });
+
+  it("SketchDiagram connected=false uses boxes aria label", () => {
+    const html = renderIntl({ id: "s", type: "sketch", props: { nodes } });
+    expect(html).toContain('aria-label="Sketch with 2 boxes"');
+  });
+
+  it("accepts one node, rejects empty nodes and unknown keys", () => {
+    const def = blockRegistry.get("sketch")!;
+    expect(def.validateProps({ nodes: [{ label: "a" }] })).toBe(true);
+    expect(def.validateProps({ nodes: [] })).toBe(false);
+    expect(def.validateProps({ nodes, paths: "M0 0" })).toBe(false);
+  });
+
+  it("toPlainText joins caption and labels", () => {
+    expect(
+      blockRegistry.get("sketch")!.toPlainText({
+        id: "s",
+        type: "sketch",
+        props: { caption: "Layers", nodes },
+      }),
+    ).toBe("Layers\nCache (hot), Disk");
   });
 });

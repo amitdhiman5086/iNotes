@@ -51,17 +51,14 @@
     "allNotes": "All notes",
     "diagramStyleAria": "Diagram style",
     "sketchMode": "Sketch",
-    "technicalMode": "Technical",
-    "exampleAria": "Concrete recall example",
-    "exampleHeading": "Concrete Example",
-    "factcheckAria": "Fact-check note",
-    "factcheckHeading": "Fact-Check Note"
+    "technicalMode": "Technical"
   },
   "Diagram": {
     "defaultCaption": "Visual Flow",
     "sketchBadge": "Sketch SVG",
     "technicalBadge": "Technical SVG",
-    "defaultAriaLabel": "Flow diagram with {count} steps"
+    "defaultAriaLabel": "Flow diagram with {count} steps",
+    "boxesAriaLabel": "Sketch with {count} boxes"
   },
   "Login": {
     "loading": "Loading sign-in...",

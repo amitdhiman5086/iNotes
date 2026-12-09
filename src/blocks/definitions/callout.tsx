@@ -52,7 +52,7 @@ function CalloutView({ props }: { props: CalloutProps }) {
   const t = useTranslations("Blocks");
   const { Icon, className, titleClassName } = CALLOUT_STYLES[props.variant];
   return (
-    <Alert role="note" className={`max-w-[68ch] ${className}`}>
+    <Alert role="note" className={className}>
       <Icon strokeWidth={1.75} aria-hidden="true" />
       <AlertTitle
         className={`font-hand text-lg font-bold text-foreground ${titleClassName}`}

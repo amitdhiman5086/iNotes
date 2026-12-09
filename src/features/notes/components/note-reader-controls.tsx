@@ -19,8 +19,14 @@ const DiagramModeContext = createContext<DiagramModeContextValue>({
   setMode: () => {},
 });
 
-export function DiagramModeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<DiagramStyle>(INOTES_THEME.diagramStyle);
+export function DiagramModeProvider({
+  children,
+  initialMode = INOTES_THEME.diagramStyle,
+}: {
+  children: ReactNode;
+  initialMode?: DiagramStyle;
+}) {
+  const [mode, setMode] = useState<DiagramStyle>(initialMode);
   return (
     <DiagramModeContext.Provider value={{ mode, setMode }}>
       {children}

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { parseStoredBlocks } from "@/blocks/schema";
 import type {
   NoteRecord,
   NoteStatus,
@@ -8,7 +9,7 @@ import type {
 const NOTES_TABLE = "notes";
 const NOTE_SUMMARY_COLUMNS =
   "id, owner_id, folder_id, slug, title, topic, tags, status, position, created_at, updated_at, published_at";
-const NOTE_COLUMNS = `${NOTE_SUMMARY_COLUMNS}, content_md`;
+const NOTE_COLUMNS = `${NOTE_SUMMARY_COLUMNS}, blocks`;
 const PUBLISHED = "published" satisfies NoteStatus;
 
 export interface NoteSummaryRow {
@@ -27,7 +28,7 @@ export interface NoteSummaryRow {
 }
 
 export interface NoteRow extends NoteSummaryRow {
-  content_md: string;
+  blocks: unknown;
 }
 
 export function mapNoteSummaryRow(row: NoteSummaryRow): NoteSummary {
@@ -48,7 +49,10 @@ export function mapNoteSummaryRow(row: NoteSummaryRow): NoteSummary {
 }
 
 export function mapNoteRow(row: NoteRow): NoteRecord {
-  return { ...mapNoteSummaryRow(row), contentMd: row.content_md };
+  return {
+    ...mapNoteSummaryRow(row),
+    blocks: parseStoredBlocks(row.blocks),
+  };
 }
 
 function loadError(message: string, cause: unknown): Error {

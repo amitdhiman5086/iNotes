@@ -152,13 +152,22 @@ describe("BlockRegistry", () => {
 });
 
 describe("v1 block catalog", () => {
-  const V1_TYPES = ["heading", "paragraph", "list", "callout", "code", "image"];
+  const V1_TYPES = [
+    "heading",
+    "paragraph",
+    "list",
+    "callout",
+    "code",
+    "image",
+    "arrow_flow",
+    "sketch",
+  ];
 
-  it("blockRegistry registers exactly the six v1 types", () => {
+  it("blockRegistry registers exactly the v1 types", () => {
     expect(blockRegistry.list().map((def) => def.type)).toEqual(V1_TYPES);
   });
 
-  it("getAiBlockCatalog lists six entries with object propSchema and no version key", () => {
+  it("getAiBlockCatalog lists one entry per v1 type with object propSchema and no version key", () => {
     const catalog = blockRegistry.getAiBlockCatalog();
     expect(catalog.map((entry) => entry.type)).toEqual(V1_TYPES);
     for (const entry of catalog) {
