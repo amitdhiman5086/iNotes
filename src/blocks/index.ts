@@ -4,6 +4,7 @@ export {
   blocksSchema,
   parseStoredBlocks,
 } from "@/blocks/schema";
+export { collectBlockIds, findBlock, replaceBlock } from "@/blocks/tree";
 export { validateBlocksForWrite } from "@/blocks/validation";
 export type {
   BlockWriteResult,
