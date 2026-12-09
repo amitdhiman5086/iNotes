@@ -174,7 +174,11 @@ create table public.notes (
 - Clean separation inside `src/mcp/`:
   - `resources/`: `inotes://blocks/registry`, `inotes://blocks/{type}`, `inotes://folders/tree`, `inotes://notes/{slug}` (published content only, read via the anon Supabase client).
   - `tools/`: `list_blocks`, `get_block_definition`, `list_folders`, `create_folder`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note` (with MCP read-only/destructive annotations).
-  - `prompts/`: `format_raw_notes`, `explain_with_diagram`.
+    - Block writes pass `validateBlocksForWrite` (`src/blocks/validation.ts`) against `blockRegistry` before any Supabase call.
+    - Writes and owner reads use a server-only service-role client (`src/lib/supabase/service.ts`) and are scoped by `owner_id = MCP_OWNER_ID`; they fail closed (`unavailable`) when `SUPABASE_SERVICE_ROLE_KEY` or `MCP_OWNER_ID` is missing.
+    - Shared owner-scoped persistence lives in `features/*/mutations.ts`; block edits use an `updated_at` guard and report `conflict` on concurrent changes.
+    - Every successful write revalidates the public paths.
+  - `prompts/`: `format_raw_notes`, `explain_with_diagram` (anti-slop rules plus the live block catalog, in `prompts/templates.ts`).
   - `auth.ts`: `withMcpAuth` (`required: true`) bearer token check against `MCP_API_TOKEN` using `crypto.timingSafeEqual`; every `/api/mcp` request needs the token and an unset token rejects all requests.
 
 ---

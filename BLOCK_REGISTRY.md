@@ -94,4 +94,4 @@ Both internal AI Assist and external MCP clients read the live catalog from `blo
 4. **Expose via MCP 2.0 (`src/mcp/`)**:
    - Resource `inotes://blocks/registry` returns the full AI block catalog JSON.
    - Resource `inotes://blocks/{type}` returns one block definition with schema and examples.
-   - Tools (`list_blocks`, `get_block_definition`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note`) validate every block through the registry before writing to Supabase.
+   - Tools (`list_blocks`, `get_block_definition`, `list_folders`, `create_folder`, `create_note`, `append_blocks`, `update_block`, `reorder_blocks`, `publish_note`) validate every block through the registry (`validateBlocksForWrite`) before writing to Supabase, and scope every write to the configured owner.
