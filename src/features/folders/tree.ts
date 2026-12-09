@@ -53,3 +53,28 @@ export function buildFolderTree(
 
   return roots;
 }
+
+export interface FlatFolderRow {
+  folder: FolderRecord;
+  depth: number;
+}
+
+export function flattenFolderTree(
+  nodes: readonly FolderTreeNode[],
+  depth = 0
+): FlatFolderRow[] {
+  return nodes.flatMap((node) => [
+    { folder: node, depth },
+    ...flattenFolderTree(node.children, depth + 1),
+  ]);
+}
+
+export function getDescendantIds(node: FolderTreeNode): Set<string> {
+  const ids = new Set<string>();
+  const stack = [...node.children];
+  for (let next = stack.pop(); next; next = stack.pop()) {
+    ids.add(next.id);
+    stack.push(...next.children);
+  }
+  return ids;
+}

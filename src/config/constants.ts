@@ -50,3 +50,5 @@ export function getNotePath(slug: string): string {
 export function getFolderPath(slug: string): string {
   return `${ROUTES.folders}/${slug}`;
 }
+
+export const FOLDER_PARENT_NONE_VALUE = "none" as const;

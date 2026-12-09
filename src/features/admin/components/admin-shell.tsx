@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { AdminFolders } from "@/features/admin/components/admin-folders";
 import { AdminInventory } from "@/features/admin/components/admin-inventory";
 import { SignOutButton } from "@/features/admin/components/sign-out-button";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ADMIN_TABS, ROUTES } from "@/config/constants";
 import type { AdminDashboardData } from "@/features/admin/dashboard-data";
 
-export async function AdminShell({ notes }: AdminDashboardData) {
+export async function AdminShell({ notes, folders }: AdminDashboardData) {
   const [t, tCommon] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Common"),
@@ -50,6 +51,9 @@ export async function AdminShell({ notes }: AdminDashboardData) {
           <TabsTrigger value={ADMIN_TABS.notes}>
             {t("tabsNotes", { count: notes?.length ?? 0 })}
           </TabsTrigger>
+          <TabsTrigger value={ADMIN_TABS.folders}>
+            {t("tabsFolders", { count: folders?.length ?? 0 })}
+          </TabsTrigger>
           <TabsTrigger value={ADMIN_TABS.setup}>{t("tabsRoadmap")}</TabsTrigger>
         </TabsList>
 
@@ -72,6 +76,10 @@ export async function AdminShell({ notes }: AdminDashboardData) {
               </CardHeader>
             </Card>
           )}
+        </TabsContent>
+
+        <TabsContent value={ADMIN_TABS.folders} keepMounted>
+          <AdminFolders folders={folders} />
         </TabsContent>
 
         <TabsContent value={ADMIN_TABS.setup} keepMounted>
