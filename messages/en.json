@@ -156,6 +156,18 @@
     "codeCopyError": "Could not copy code"
   },
   "BlockEditor": {
-    "invalidHint": "Not valid yet. The preview keeps the last valid version."
+    "invalidHint": "Not valid yet. The preview keeps the last valid version.",
+    "moveUpAria": "Move {item} up",
+    "moveDownAria": "Move {item} down",
+    "removeAria": "Remove {item}",
+    "spanLabel": "Text {n}",
+    "addSpan": "Add text",
+    "newSpanText": "New text",
+    "emphasisLabel": "Emphasis",
+    "emphasisNone": "Plain",
+    "emphasisBold": "Bold",
+    "emphasisItalic": "Italic",
+    "emphasisHighlight": "Highlight",
+    "emphasisCode": "Code"
   }
 }

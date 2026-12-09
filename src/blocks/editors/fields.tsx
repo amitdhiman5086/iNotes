@@ -67,6 +67,7 @@ interface TextFieldProps {
   onCommit: (next: string) => boolean;
   maxLength?: number;
   mono?: boolean;
+  hideLabel?: boolean;
 }
 
 function InvalidHint({ id, invalid }: { id: string; invalid: boolean }) {
@@ -88,12 +89,15 @@ export function TextField({
   onCommit,
   maxLength,
   mono,
+  hideLabel,
 }: TextFieldProps) {
   const id = useId();
   const { draft, invalid, change } = useDraft(value, onCommit);
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        {label}
+      </Label>
       <Input
         id={id}
         value={draft}
@@ -144,7 +148,9 @@ export function SelectField({
   value,
   options,
   onValueChange,
+  hideLabel,
 }: {
+  hideLabel?: boolean;
   label: string;
   value: string;
   options: SelectOption[];
@@ -153,7 +159,9 @@ export function SelectField({
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        {label}
+      </Label>
       <Select
         items={options}
         value={value}
