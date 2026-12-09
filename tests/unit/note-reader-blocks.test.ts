@@ -1,0 +1,110 @@
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import { describe, expect, it } from "vitest";
+import enMessages from "../../messages/en.json";
+import type { BlockInstance } from "@/blocks";
+import { DEFAULT_LOCALE } from "@/config/constants";
+import { NoteReader } from "@/features/notes/components/note-reader";
+import type { ReaderNote } from "@/features/notes/types";
+
+function renderNote(blocks: BlockInstance[]): string {
+  const note: ReaderNote = {
+    slug: "n",
+    title: "Reader Note",
+    topic: "Testing",
+    tags: [],
+    updatedAt: "2026-12-05T10:00:00Z",
+    blocks,
+  };
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: DEFAULT_LOCALE,
+      messages: enMessages,
+      timeZone: "UTC",
+      children: createElement(NoteReader, { note }),
+    } satisfies ComponentProps<typeof NextIntlClientProvider>),
+  );
+}
+
+const arrowFlow = (styleMode?: "sketch" | "technical"): BlockInstance => ({
+  id: "d1",
+  type: "arrow_flow",
+  props: {
+    caption: "Flow",
+    ...(styleMode ? { styleMode } : {}),
+    nodes: [{ label: "Query", sub: "raw" }, { label: "Answer" }],
+  },
+});
+
+describe("NoteReader block rendering", () => {
+  it("renders heading/paragraph/list/callout/code blocks in order", () => {
+    const html = renderNote([
+      { id: "a", type: "heading", props: { text: "Phases", level: 1 } },
+      { id: "b", type: "paragraph", props: { text: [{ text: "Lead text" }] } },
+      {
+        id: "c",
+        type: "list",
+        props: { ordered: true, items: [[{ text: "Index" }], [{ text: "Query" }]] },
+      },
+      {
+        id: "d",
+        type: "callout",
+        props: { variant: "factcheck", text: [{ text: "Verify" }] },
+      },
+      { id: "e", type: "code", props: { code: "ls -la", language: "bash" } },
+    ]);
+    const positions = [
+      "<h2",
+      "Lead text",
+      "<ol",
+      enMessages.Blocks.calloutFactcheckHeading,
+      "ls -la",
+    ].map((needle) => html.indexOf(needle, html.indexOf("Reader Note")));
+    expect(positions.every((p) => p > 0)).toBe(true);
+    expect([...positions].sort((x, y) => x - y)).toEqual(positions);
+  });
+
+  it("renders highlight span as <mark> and escapes HTML", () => {
+    const html = renderNote([
+      {
+        id: "p",
+        type: "paragraph",
+        props: {
+          text: [
+            { text: "key", emphasis: "highlight" },
+            { text: " <script>alert(1)</script>" },
+          ],
+        },
+      },
+    ]);
+    expect(html).toContain("<mark");
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+
+  it("unknown block type renders Blocks.unknownBlock fallback without crashing", () => {
+    const html = renderNote([
+      { id: "u", type: "future_block", props: {} },
+      { id: "p", type: "paragraph", props: { text: [{ text: "After" }] } },
+    ]);
+    expect(html).toContain(enMessages.Blocks.unknownBlock);
+    expect(html).toContain("After");
+  });
+
+  it("empty blocks renders title and no toggle", () => {
+    const html = renderNote([]);
+    expect(html).toContain("Reader Note");
+    expect(html).not.toContain(enMessages.NoteReader.sketchMode);
+  });
+
+  it("technical styleMode seeds technical initial render", () => {
+    const technical = renderNote([arrowFlow("technical")]);
+    expect(technical).toContain(enMessages.Diagram.technicalBadge);
+    expect(technical).toContain('rx="7"');
+
+    const sketch = renderNote([arrowFlow()]);
+    expect(sketch).toContain(enMessages.Diagram.sketchBadge);
+    expect(sketch).not.toContain(enMessages.Diagram.technicalBadge);
+  });
+});

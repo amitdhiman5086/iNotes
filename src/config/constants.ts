@@ -2,6 +2,7 @@
  * Single centralized source of truth for app-wide non-UI literals, routes, and locale defaults.
  */
 export const APP_NAME = "iNotes" as const;
+export const DEFAULT_APP_URL = "http://localhost:3000" as const;
 
 export const DEFAULT_LOCALE = "en" as const;
 export const SUPPORTED_LOCALES = [DEFAULT_LOCALE] as const;
@@ -13,19 +14,63 @@ export const ALL_TOPICS_KEY = "all" as const;
 export const ROUTES = {
   home: "/",
   notes: "/notes",
+  folders: "/folders",
   login: "/login",
   admin: "/admin",
   adminNew: "/admin/new",
   adminNotes: "/admin/notes",
   apiHealth: "/api/health",
   apiAiFormat: "/api/ai/format",
+  apiMcp: "/api/mcp",
+  robots: "/robots.txt",
+  sitemap: "/sitemap.xml",
 } as const;
 
 export const ADMIN_TABS = {
   notes: "notes",
+  folders: "folders",
   setup: "setup",
+} as const;
+
+export const ROUTE_PATTERNS = {
+  folder: "/(public)/folders/[slug]",
+  note: "/(public)/notes/[slug]",
+} as const;
+
+export const FOLDER_INDENT_REM = 1.25;
+
+export const FOLDER_LIMITS = {
+  titleMax: 120,
+  slugMax: 80,
+  positionMax: 10000,
 } as const;
 
 export function getNotePath(slug: string): string {
   return `${ROUTES.notes}/${slug}`;
 }
+
+export function getFolderPath(slug: string): string {
+  return `${ROUTES.folders}/${slug}`;
+}
+
+export const FOLDER_PARENT_NONE_VALUE = "none" as const;
+
+export const BLOCK_LIMITS = {
+  headingMax: 200,
+  spanTextMax: 2000,
+  spansMax: 100,
+  listItemsMax: 50,
+  captionMax: 300,
+  altMax: 300,
+  titleMax: 120,
+  codeMax: 20000,
+  languageMax: 24,
+  filenameMax: 120,
+  diagramNodesMax: 12,
+  diagramLabelMax: 60,
+  diagramSubMax: 80,
+} as const;
+
+export const NOTE_IMAGES_BUCKET = "note-images" as const;
+export const STORAGE_PUBLIC_OBJECT_PREFIX =
+  "/storage/v1/object/public" as const;

@@ -3,10 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
-import { NoteReader } from "@/components/notes/note-reader";
-import { SketchDiagram } from "@/components/notes/sketch-diagram";
+import { NoteReader } from "@/features/notes/components/note-reader";
+import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 import { DEFAULT_LOCALE, ROUTES } from "@/config/constants";
-import type { SampleNoteRecord } from "@/data/sample-notes";
+import type { ReaderNote } from "@/features/notes/types";
 
 function renderWithIntl(
   element: React.ReactElement,
@@ -28,43 +28,43 @@ const NODES = [
   { label: "Answer", sub: "grounded" },
 ];
 
-const NOTE_WITH_DIAGRAM: SampleNoteRecord = {
-  id: "test-1",
+const BASE_NOTE: ReaderNote = {
   slug: "test-diagram-note",
   title: "Test Diagram Note",
   topic: "Testing",
   tags: ["svg"],
-  status: "published",
   updatedAt: "2026-12-05",
-  summary: "Note with a diagram",
-  contentMd: `---
-title: Test Diagram Note
-slug: test-diagram-note
-topic: Testing
-tags: [svg]
-status: published
----
-
-\`\`\`diagram Flow: Two Steps
-Query (raw) -> Answer (grounded)
-\`\`\`
-`,
+  blocks: [],
 };
 
-const NOTE_WITHOUT_DIAGRAM: SampleNoteRecord = {
-  ...NOTE_WITH_DIAGRAM,
-  id: "test-2",
-  slug: "test-plain-note",
-  contentMd: `---
-title: Test Plain Note
-slug: test-plain-note
-topic: Testing
-tags: [text]
-status: published
----
+const NOTE_WITH_DIAGRAM: ReaderNote = {
+  ...BASE_NOTE,
+  blocks: [
+    {
+      id: "d1",
+      type: "arrow_flow",
+      props: { caption: "Flow: Two Steps", nodes: NODES },
+    },
+  ],
+};
 
-Just a paragraph without diagrams.
-`,
+const NOTE_WITH_SKETCH: ReaderNote = {
+  ...BASE_NOTE,
+  blocks: [
+    { id: "s1", type: "sketch", props: { caption: "Boxes", nodes: NODES } },
+  ],
+};
+
+const NOTE_WITHOUT_DIAGRAM: ReaderNote = {
+  ...BASE_NOTE,
+  slug: "test-plain-note",
+  blocks: [
+    {
+      id: "p1",
+      type: "paragraph",
+      props: { text: [{ text: "Just a paragraph without diagrams." }] },
+    },
+  ],
 };
 
 describe("SketchDiagram", () => {
@@ -119,6 +119,15 @@ describe("NoteReader diagram mode toggle", () => {
     expect(html).toContain(enMessages.Diagram.sketchBadge);
   });
 
+  it("renders Sketch and Technical tabs when the note contains a sketch block", () => {
+    const html = renderWithIntl(
+      createElement(NoteReader, { note: NOTE_WITH_SKETCH })
+    );
+
+    expect(html).toContain(enMessages.NoteReader.sketchMode);
+    expect(html).toContain(enMessages.NoteReader.technicalMode);
+  });
+
   it("omits diagram mode tabs when the note has no diagrams", () => {
     const html = renderWithIntl(
       createElement(NoteReader, { note: NOTE_WITHOUT_DIAGRAM })
@@ -129,42 +138,48 @@ describe("NoteReader diagram mode toggle", () => {
   });
 
   it("uses localized NoteReader and Common messages with canonical routes", () => {
-    const noteWithDirectives: SampleNoteRecord = {
+    const noteWithCallouts: ReaderNote = {
       ...NOTE_WITH_DIAGRAM,
-      contentMd: `${NOTE_WITH_DIAGRAM.contentMd}
-:::example
-Example body
-:::
-
-:::factcheck
-Fact body
-:::
-`,
+      blocks: [
+        ...NOTE_WITH_DIAGRAM.blocks,
+        {
+          id: "c1",
+          type: "callout",
+          props: { variant: "example", text: [{ text: "Example body" }] },
+        },
+        {
+          id: "c2",
+          type: "callout",
+          props: { variant: "factcheck", text: [{ text: "Fact body" }] },
+        },
+      ],
     };
     const html = renderWithIntl(
-      createElement(NoteReader, { note: noteWithDirectives }),
+      createElement(NoteReader, { note: noteWithCallouts }),
       {
         ...enMessages,
         Common: {
           ...enMessages.Common,
           copyShareLink: "Localized Copy",
-          admin: "Localized Admin",
         },
         NoteReader: {
           ...enMessages.NoteReader,
           allNotes: "Localized Back",
           sketchMode: "Localized Sketch",
           technicalMode: "Localized Tech",
-          exampleHeading: "Localized Example",
-          factcheckHeading: "Localized Fact",
+        },
+        Blocks: {
+          ...enMessages.Blocks,
+          calloutExampleHeading: "Localized Example",
+          calloutFactcheckHeading: "Localized Fact",
         },
       }
     );
 
     expect(html).toContain(`href="${ROUTES.home}"`);
-    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.login}"`);
     expect(html).toContain("Localized Copy");
-    expect(html).toContain("Localized Admin");
     expect(html).toContain("Localized Back");
     expect(html).toContain("Localized Sketch");
     expect(html).toContain("Localized Tech");

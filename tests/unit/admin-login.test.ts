@@ -4,14 +4,61 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "../../messages/en.json";
 import { renderWithIntl } from "./admin-login-helper";
-import AdminLayout from "@/app/admin/layout";
-import AdminPage from "@/app/admin/page";
-import LoginPage from "@/app/login/page";
-import { AdminInventory } from "@/components/admin/admin-inventory";
-import { AdminShell } from "@/components/admin/admin-shell";
-import { LoginForm } from "@/components/auth/login-form";
+import AdminRouteGroupLayout, { metadata as adminGroupMetadata } from "@/app/(admin)/layout";
+import AdminLayout from "@/app/(admin)/admin/layout";
+import AdminPage from "@/app/(admin)/admin/page";
+import LoginPage from "@/app/(admin)/login/page";
+import { AdminInventory } from "@/features/admin/components/admin-inventory";
+import { AdminFolders } from "@/features/admin/components/admin-folders";
+import { AdminShell } from "@/features/admin/components/admin-shell";
+import { LoginForm } from "@/features/auth/components/login-form";
 import { DEFAULT_LOCALE, ROUTES, getNotePath } from "@/config/constants";
-import { SAMPLE_NOTES } from "@/data/sample-notes";
+import type { FolderRecord } from "@/features/folders/types";
+import type { NoteSummary } from "@/features/notes/types";
+
+vi.mock("@/features/folders/actions", () => ({
+  createFolder: vi.fn(),
+  updateFolder: vi.fn(),
+  deleteFolder: vi.fn(),
+}));
+vi.mock("@/features/notes/actions", () => ({ setNotePublished: vi.fn() }));
+vi.mock("@/features/admin/actions/seed-starter", () => ({
+  seedStarterContent: vi.fn(),
+}));
+
+function makeNote(overrides: Partial<NoteSummary> = {}): NoteSummary {
+  return {
+    id: "note-1",
+    ownerId: "owner-1",
+    folderId: null,
+    slug: "how-rag-works",
+    title: "How RAG Works",
+    topic: "AI Systems",
+    tags: ["rag"],
+    status: "published",
+    position: 0,
+    createdAt: "2026-12-05T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
+    publishedAt: "2026-12-05T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+function makeFolder(overrides: Partial<FolderRecord> = {}): FolderRecord {
+  return {
+    id: "folder-1",
+    ownerId: "owner-1",
+    parentId: null,
+    slug: "folder",
+    title: "Folder",
+    description: null,
+    position: 0,
+    status: "published",
+    createdAt: "2026-12-05T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
+    ...overrides,
+  };
+}
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
@@ -54,9 +101,26 @@ describe("LoginPage", () => {
   });
 });
 
+describe("Admin route group layout", () => {
+  it("sets noindex and nofollow robots metadata and passes children through", () => {
+    expect(adminGroupMetadata.robots).toEqual({
+      index: false,
+      follow: false,
+    });
+    const html = renderToStaticMarkup(
+      createElement(
+        AdminRouteGroupLayout,
+        null,
+        createElement("section", null, "Admin child")
+      )
+    );
+    expect(html).toContain("Admin child");
+  });
+});
+
 describe("AdminShell & /admin routes", () => {
   it("renders localized server header, fixed-width action slots, and client leaves", async () => {
-    const jsx = await AdminShell({ initialNotes: SAMPLE_NOTES });
+    const jsx = await AdminShell({ notes: [makeNote()], folders: [] });
     const html = renderWithIntl(jsx);
 
     expect(html).toContain(enMessages.Admin.title);
@@ -88,16 +152,15 @@ describe("AdminShell & /admin routes", () => {
   });
 
   it("renders disabled View button for draft notes and link for published notes", () => {
-    const publishedNote = { ...SAMPLE_NOTES[0], status: "published" as const };
-    const draftNote = {
-      ...SAMPLE_NOTES[0],
+    const publishedNote = makeNote();
+    const draftNote = makeNote({
       id: "draft-note",
       slug: "draft-slug",
-      status: "draft" as const,
-    };
+      status: "draft",
+    });
     const html = renderWithIntl(
       createElement(AdminInventory, {
-        initialNotes: [publishedNote, draftNote],
+        notes: [publishedNote, draftNote],
       })
     );
 
@@ -105,5 +168,59 @@ describe("AdminShell & /admin routes", () => {
     expect(html).toContain(`title="${enMessages.Admin.publishToViewTitle}"`);
     expect(html).toContain(enMessages.Admin.statusPublished);
     expect(html).toContain(enMessages.Admin.statusDraft);
+  });
+
+  it("renders notesLoadError when notes failed to load", async () => {
+    const html = renderWithIntl(
+      await AdminShell({ notes: null, folders: null })
+    );
+
+    expect(html).toContain(enMessages.Admin.notesLoadError);
+    expect(html).not.toContain(enMessages.Admin.notesEmpty);
+  });
+
+  it("renders notesEmpty and the seed button for an empty library", () => {
+    const html = renderWithIntl(createElement(AdminInventory, { notes: [] }));
+
+    expect(html).toContain(enMessages.Admin.notesEmpty);
+    expect(html).toContain(enMessages.Admin.seedStarter);
+    expect(html).toContain("min-w-[150px]");
+  });
+
+  it("renders nested folder rows, status badges, and the create button", () => {
+    const root = makeFolder({ id: "f-root", title: "Backend Series", slug: "backend-series" });
+    const child = makeFolder({
+      id: "f-child",
+      parentId: "f-root",
+      title: "Caching Chapter",
+      slug: "caching",
+      status: "draft",
+    });
+    const html = renderWithIntl(
+      createElement(AdminFolders, { folders: [child, root] })
+    );
+
+    expect(html).toContain("Backend Series");
+    expect(html).toContain("Caching Chapter");
+    expect(html.indexOf("Backend Series")).toBeLessThan(
+      html.indexOf("Caching Chapter")
+    );
+    expect(html).toContain(enMessages.Admin.statusPublished);
+    expect(html).toContain(enMessages.Admin.statusDraft);
+    expect(html).toContain("min-w-[76px]");
+    expect(html).toContain(enMessages.Admin.folderCreate);
+    expect(html).toContain("/folders/caching");
+  });
+
+  it("renders foldersLoadError for null and foldersEmpty for []", () => {
+    const failed = renderWithIntl(
+      createElement(AdminFolders, { folders: null })
+    );
+    const empty = renderWithIntl(
+      createElement(AdminFolders, { folders: [] })
+    );
+
+    expect(failed).toContain(enMessages.Admin.foldersLoadError);
+    expect(empty).toContain(enMessages.Admin.foldersEmpty);
   });
 });

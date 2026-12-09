@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { ROUTES } from "@/config/constants";
 import { hasSupabaseEnv, validateSupabaseEnv } from "./auth";
 
@@ -51,4 +52,26 @@ export async function requireOwnerUser() {
   }
 
   return user;
+}
+
+export async function getOwnerSession(): Promise<{
+  supabase: SupabaseClient;
+  user: User;
+} | null> {
+  if (
+    !hasSupabaseEnv({
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    })
+  ) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  return error || !user ? null : { supabase, user };
 }
