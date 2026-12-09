@@ -23,6 +23,14 @@
     "notesListAria": "Published notes list",
     "emptyTitle": "No matching notes yet",
     "emptyDescription": "Try clearing your search or switching back to All topics.",
+    "loading": "Loading library...",
+    "seriesHeading": "Series",
+    "seriesListAria": "Published series",
+    "seriesEmptyTitle": "No series yet",
+    "seriesEmptyDescription": "Series and chapters will appear here once published.",
+    "chapterCount": "{count, plural, one {# chapter} other {# chapters}}",
+    "noNotesTitle": "No published notes yet",
+    "noNotesDescription": "New notes will appear here once they are published.",
     "adminUnlockedAria": "Owner dashboard access"
   },
   "NoteReader": {

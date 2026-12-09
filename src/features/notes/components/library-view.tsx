@@ -1,9 +1,17 @@
 import { useTranslations } from "next-intl";
 import { BookOpen } from "lucide-react";
 import { LibraryFilterList } from "@/features/notes/components/library-filter-list";
-import type { SampleNoteRecord } from "@/data/sample-notes";
+import { SeriesList } from "@/features/folders/components/series-list";
+import type { FolderTreeNode } from "@/features/folders/types";
+import type { NoteSummary } from "@/features/notes/types";
 
-export function LibraryView({ notes }: { notes: SampleNoteRecord[] }) {
+export function LibraryView({
+  notes,
+  series,
+}: {
+  notes: NoteSummary[];
+  series: FolderTreeNode[];
+}) {
   const tCommon = useTranslations("Common");
   const tLibrary = useTranslations("Library");
 
@@ -24,6 +32,8 @@ export function LibraryView({ notes }: { notes: SampleNoteRecord[] }) {
           </div>
         </div>
       </header>
+
+      <SeriesList series={series} />
 
       <LibraryFilterList notes={notes} />
     </div>

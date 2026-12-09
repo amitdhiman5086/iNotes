@@ -20,3 +20,8 @@ export interface NoteSummary {
 export interface NoteRecord extends NoteSummary {
   contentMd: string;
 }
+
+export type ReaderNote = Pick<
+  NoteRecord,
+  "slug" | "title" | "topic" | "tags" | "updatedAt" | "contentMd"
+>;
