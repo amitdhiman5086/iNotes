@@ -1,4 +1,5 @@
 import { blockRegistry } from "@/blocks";
+import { createFolderTool } from "@/mcp/tools/folders";
 import { createReadTools } from "@/mcp/tools/read";
 import type { ToolRuntime } from "@/mcp/tools/runtime";
 import type { McpDeps, McpToolDefinition } from "@/mcp/types";
@@ -12,5 +13,10 @@ export function createMcpTools(deps: McpDeps): McpToolDefinition[] {
     revalidate: deps.revalidate ?? (() => undefined),
   };
   const read = createReadTools(runtime);
-  return [read.listBlocks, read.getBlockDefinition, read.listFolders];
+  return [
+    read.listBlocks,
+    read.getBlockDefinition,
+    read.listFolders,
+    createFolderTool(runtime),
+  ];
 }

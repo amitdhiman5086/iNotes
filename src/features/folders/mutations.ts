@@ -30,3 +30,19 @@ export async function insertOwnerFolder(
   if (!created) return { ok: false, error: "failed" };
   return { ok: true, data: { id: String(created.id) } };
 }
+
+export async function ownerFolderExists(
+  client: SupabaseClient,
+  ownerId: string,
+  folderId: string
+): Promise<ActionResult<boolean>> {
+  const { data, error } = await client
+    .from("folders")
+    .select("id")
+    .eq("id", folderId)
+    .eq("owner_id", ownerId)
+    .limit(1);
+
+  if (error) return { ok: false, error: "failed" };
+  return { ok: true, data: data.length > 0 };
+}
