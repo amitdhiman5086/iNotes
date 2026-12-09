@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { z } from "zod";
-import type { BlockInstance } from "@/blocks/types";
+import type { BlockEditorArgs, BlockInstance } from "@/blocks/types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+
+export type EditorProps<TProps extends Record<string, unknown>> =
+  BlockEditorArgs<TProps> & { schema: z.ZodType<TProps> };
 
 export type TryChange = (nextProps: unknown) => boolean;
 

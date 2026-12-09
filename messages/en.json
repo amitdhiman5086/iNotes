@@ -168,6 +168,18 @@
     "emphasisBold": "Bold",
     "emphasisItalic": "Italic",
     "emphasisHighlight": "Highlight",
-    "emphasisCode": "Code"
+    "emphasisCode": "Code",
+    "headingText": "Heading text",
+    "headingLevel": "Level",
+    "headingLevelOption": "Level {level}",
+    "paragraphText": "Text",
+    "listOrdered": "Numbered list",
+    "listItems": "Items",
+    "listItemLabel": "Item {n}",
+    "addListItem": "Add item",
+    "newItemText": "New item",
+    "codeSource": "Code",
+    "codeLanguage": "Language",
+    "codeFilename": "Filename"
   }
 }
