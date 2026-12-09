@@ -1,7 +1,10 @@
 export {
   blockInstanceSchema,
   blockMetaSchema,
+  blockWriteInstanceSchema,
+  blockWriteMetaSchema,
   blocksSchema,
+  blocksWriteSchema,
   parseStoredBlocks,
 } from "@/blocks/schema";
 export { collectBlockIds, findBlock, replaceBlock } from "@/blocks/tree";

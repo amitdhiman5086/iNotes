@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blockInstanceSchema, validateBlocksForWrite } from "@/blocks";
+import { blockWriteInstanceSchema, validateBlocksForWrite } from "@/blocks";
 import {
   FOLDER_LIMITS,
   NOTE_DEFAULT_TOPIC,
@@ -26,7 +26,7 @@ const createNoteInput = z.object({
     .max(NOTE_LIMITS.tagsMax)
     .default([]),
   position: z.number().int().min(0).max(FOLDER_LIMITS.positionMax).default(0),
-  blocks: z.array(blockInstanceSchema).max(NOTE_LIMITS.blocksMax),
+  blocks: z.array(blockWriteInstanceSchema).max(NOTE_LIMITS.blocksMax),
 });
 
 export function createNoteTool(runtime: ToolRuntime): McpToolDefinition {

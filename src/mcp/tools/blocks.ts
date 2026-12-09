@@ -1,14 +1,14 @@
 import { z } from "zod";
 import {
-  blockInstanceSchema,
-  blockMetaSchema,
+  blockWriteMetaSchema,
+  blockWriteInstanceSchema,
   collectBlockIds,
   findBlock,
   replaceBlock,
   validateBlocksForWrite,
   type BlockInstance,
 } from "@/blocks";
-import { MCP_TEMPLATE_INPUT_MAX, NOTE_LIMITS } from "@/config/constants";
+import { BLOCK_LIMITS, NOTE_LIMITS } from "@/config/constants";
 import {
   getOwnerNoteBlocks,
   saveOwnerNoteBlocks,
@@ -21,11 +21,11 @@ import {
 } from "@/mcp/tools/runtime";
 import { MCP_TOOL_NAMES, type McpToolDefinition } from "@/mcp/types";
 
-const blockId = z.string().min(1).max(MCP_TEMPLATE_INPUT_MAX);
+const blockId = z.string().min(1).max(BLOCK_LIMITS.idMax);
 
 const appendBlocksInput = z.object({
   noteId: z.uuid(),
-  blocks: z.array(blockInstanceSchema).min(1).max(NOTE_LIMITS.blocksMax),
+  blocks: z.array(blockWriteInstanceSchema).min(1).max(NOTE_LIMITS.blocksMax),
 });
 
 const updateBlockInput = z
@@ -33,7 +33,7 @@ const updateBlockInput = z
     noteId: z.uuid(),
     blockId,
     props: z.record(z.string(), z.unknown()).optional(),
-    meta: blockMetaSchema.optional(),
+    meta: blockWriteMetaSchema.optional(),
   })
   .refine((input) => input.props !== undefined || input.meta !== undefined);
 
@@ -92,10 +92,10 @@ export function createBlockTools(runtime: ToolRuntime): {
           const updated: BlockInstance = {
             ...current,
             props: props ?? current.props,
-            ...(meta ? { meta: { ...current.meta, ...meta } } : {}),
+            ...(meta ? { meta: { ...current.meta, ...meta, author: "ai" as const } } : {}),
           };
           const checked = validateBlocksForWrite(runtime.registry, [
-            { ...updated, children: undefined },
+            { ...updated, children: undefined, meta: undefined },
           ]);
           if (!checked.ok) return toolError("invalid");
 
@@ -126,6 +126,7 @@ export function createBlockTools(runtime: ToolRuntime): {
             stored.data.blocks.map((block) => [block.id, block])
           );
           const isPermutation =
+            blockIds.length === stored.data.blocks.length &&
             blockIds.length === byId.size &&
             new Set(blockIds).size === blockIds.length &&
             blockIds.every((id) => byId.has(id));

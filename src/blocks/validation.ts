@@ -1,5 +1,5 @@
 import { NOTE_LIMITS } from "@/config/constants";
-import { blocksSchema } from "@/blocks/schema";
+import { blocksWriteSchema } from "@/blocks/schema";
 import type { BlockRegistry } from "@/blocks/registry";
 import type { BlockInstance } from "@/blocks/types";
 
@@ -16,12 +16,20 @@ export type BlockWriteResult =
   | { ok: true; blocks: BlockInstance[] }
   | { ok: false; error: BlockWriteError; path: string };
 
+function stampAiAuthor(blocks: readonly BlockInstance[]): BlockInstance[] {
+  return blocks.map((block) => ({
+    ...block,
+    ...(block.meta ? { meta: { ...block.meta, author: "ai" as const } } : {}),
+    ...(block.children ? { children: stampAiAuthor(block.children) } : {}),
+  }));
+}
+
 export function validateBlocksForWrite(
   registry: BlockRegistry,
   input: unknown,
   existingIds: ReadonlySet<string> = new Set()
 ): BlockWriteResult {
-  const parsed = blocksSchema.safeParse(input);
+  const parsed = blocksWriteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "envelope", path: "" };
 
   const seen = new Set(existingIds);
@@ -58,5 +66,5 @@ export function validateBlocksForWrite(
   }
 
   const failure = check(parsed.data, "");
-  return failure ?? { ok: true, blocks: parsed.data };
+  return failure ?? { ok: true, blocks: stampAiAuthor(parsed.data) };
 }

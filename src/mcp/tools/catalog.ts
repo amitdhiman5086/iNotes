@@ -91,7 +91,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolDescriptor[] = [
   {
     name: MCP_TOOL_NAMES.reorderBlocks,
     title: "Reorder Blocks",
-    description: "Reorder blocks within a note using an ordered list of block ids.",
+    description: "Reorder the top-level blocks of a note using an ordered list of every top-level block id.",
     requiresAuth: true,
     annotations: {
       readOnlyHint: false,

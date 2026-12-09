@@ -255,3 +255,65 @@ describe("reorder_blocks tool", () => {
     expect(harness.calls.map((call) => call.method)).toEqual(["GET"]);
   });
 });
+
+describe("write input hardening", () => {
+  it("forces author ai when update_block receives author human", async () => {
+    const harness = createToolHarness({
+      responses: [
+        { body: [noteRow([para("a", "one")])] },
+        { body: [{ id: NOTE_ID }] },
+      ],
+    });
+    await harness.callTool("update_block", {
+      noteId: NOTE_ID,
+      blockId: "a",
+      meta: { author: "human" },
+    });
+    expect(harness.calls[1].body).toEqual({
+      blocks: [{ ...para("a", "one"), meta: { author: "ai" } }],
+    });
+  });
+
+  it("forces author ai on appended blocks that claim human", async () => {
+    const harness = createToolHarness({
+      responses: [{ body: [noteRow([])] }, { body: [{ id: NOTE_ID }] }],
+    });
+    await harness.callTool("append_blocks", {
+      noteId: NOTE_ID,
+      blocks: [{ ...para("a", "one"), meta: { author: "human" } }],
+    });
+    expect(harness.calls[1].body).toEqual({
+      blocks: [{ ...para("a", "one"), meta: { author: "ai" } }],
+    });
+  });
+
+  it.each([
+    ["long id", { ...para("x".repeat(101), "a") }],
+    ["unknown meta key", { ...para("a", "a"), meta: { extra: 1 } }],
+    [
+      "too many tags",
+      { ...para("a", "a"), meta: { tags: Array.from({ length: 13 }, (_, i) => `t${i}`) } },
+    ],
+    ["long tag", { ...para("a", "a"), meta: { tags: ["t".repeat(41)] } }],
+  ])("rejects append_blocks with %s", async (_label, block) => {
+    const harness = createToolHarness({ responses: [{ body: [noteRow([])] }] });
+    const result = await harness.callTool("append_blocks", {
+      noteId: NOTE_ID,
+      blocks: [block],
+    });
+    expect(harness.calls.filter((call) => call.method === "PATCH")).toHaveLength(0);
+    expect(result.isError).toBe(true);
+  });
+
+  it("rejects reorder when stored top-level ids repeat", async () => {
+    const harness = createToolHarness({
+      responses: [{ body: [noteRow([para("a", "1"), para("a", "2"), para("b", "3")])] }],
+    });
+    const result = await harness.callTool("reorder_blocks", {
+      noteId: NOTE_ID,
+      blockIds: ["b", "a"],
+    });
+    expect(resultText(result)).toBe("invalid");
+    expect(harness.calls.map((call) => call.method)).toEqual(["GET"]);
+  });
+});
