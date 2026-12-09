@@ -1,10 +1,17 @@
-import { collectBlockIds } from "@/blocks/tree";
+import {
+  appendChild,
+  collectBlockIds,
+  findBlock,
+  moveBlock,
+  removeBlock,
+  replaceBlock,
+} from "@/blocks/tree";
 import type { BlockInstance } from "@/blocks/types";
-import { NOTE_LIMITS } from "@/config/constants";
+import { BLOCK_NESTING, NOTE_LIMITS } from "@/config/constants";
 import { createBlockId } from "@/features/admin/studio/block-factory";
 
 export type StudioAction =
-  | { type: "add"; block: BlockInstance }
+  | { type: "add"; block: BlockInstance; parentId?: string }
   | { type: "update"; block: BlockInstance }
   | { type: "move"; id: string; direction: -1 | 1 }
   | { type: "remove"; id: string }
@@ -45,28 +52,39 @@ export function planInsert(
   };
 }
 
+function addChild(
+  state: BlockInstance[],
+  parentId: string,
+  block: BlockInstance
+): BlockInstance[] {
+  const parent = findBlock(state, parentId);
+  if (!parent || (parent.children?.length ?? 0) >= BLOCK_NESTING.childrenMax) {
+    return state;
+  }
+  const used = collectBlockIds(state);
+  if (used.size >= NOTE_LIMITS.blocksMax) return state;
+  const [child] = reId([block], used);
+  return appendChild(state, parentId, child);
+}
+
 export function studioReducer(
   state: BlockInstance[],
   action: StudioAction
 ): BlockInstance[] {
   switch (action.type) {
     case "add":
-      return planInsert(state, [action.block]).blocks;
+      return action.parentId
+        ? addChild(state, action.parentId, action.block)
+        : planInsert(state, [action.block]).blocks;
     case "insertMany":
       return planInsert(state, action.blocks).blocks;
     case "update":
-      return state.map((block) =>
-        block.id === action.block.id ? action.block : block
-      );
+      return replaceBlock(state, action.block.id, action.block);
     case "remove":
-      return state.filter((block) => block.id !== action.id);
+      return removeBlock(state, action.id);
     case "move": {
-      const from = state.findIndex((block) => block.id === action.id);
-      const to = from + action.direction;
-      if (from < 0 || to < 0 || to >= state.length) return state;
-      const next = [...state];
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
+      const moved = moveBlock(state, action.id, action.direction);
+      return moved === state ? state : [...moved];
     }
   }
 }

@@ -9,6 +9,7 @@ import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
 import { planInsert, studioReducer } from "@/features/admin/studio/reducer";
 import type { BlockInstance } from "@/blocks";
 import {
+  BLOCK_NESTING,
   NOTE_DEFAULT_TOPIC,
   NOTE_LIMITS,
   getAdminNotePath,
@@ -368,6 +369,54 @@ describe("block reorder/delete reducer", () => {
     expect(
       studioReducer(almost, { type: "insertMany", blocks: [a, b] })
     ).toHaveLength(NOTE_LIMITS.blocksMax);
+  });
+});
+
+describe("nested container ops", () => {
+  const leaf = (id: string) => heading(id) as BlockInstance;
+  const parent = (id: string, children: BlockInstance[]): BlockInstance => ({
+    id,
+    type: "columns",
+    props: { count: 2 },
+    children,
+  });
+  const childIds = (blocks: BlockInstance[], id: string) =>
+    blocks.find((block) => block.id === id)?.children?.map((c) => c.id);
+
+  it("updates, removes and moves nested children", () => {
+    const list = [parent("p", [leaf("x"), leaf("y")])];
+    const edited = { ...leaf("y"), props: { level: 1, text: "New" } };
+    const updated = studioReducer(list, { type: "update", block: edited });
+    expect(updated[0].children?.[1]).toBe(edited);
+    expect(
+      childIds(studioReducer(list, { type: "move", id: "y", direction: -1 }), "p")
+    ).toEqual(["y", "x"]);
+    expect(studioReducer(list, { type: "move", id: "x", direction: -1 })).toBe(list);
+    expect(
+      childIds(studioReducer(list, { type: "remove", id: "x" }), "p")
+    ).toEqual(["y"]);
+  });
+
+  it("adds a child into a parent and honours childrenMax", () => {
+    const list = [parent("p", [])];
+    const added = studioReducer(list, {
+      type: "add",
+      block: leaf("x"),
+      parentId: "p",
+    });
+    expect(childIds(added, "p")).toEqual(["x"]);
+    const full = [
+      parent(
+        "p",
+        Array.from({ length: BLOCK_NESTING.childrenMax }, (_, i) => leaf(`c${i}`))
+      ),
+    ];
+    expect(
+      studioReducer(full, { type: "add", block: leaf("z"), parentId: "p" })
+    ).toBe(full);
+    expect(
+      studioReducer(list, { type: "add", block: leaf("z"), parentId: "nope" })
+    ).toBe(list);
   });
 });
 

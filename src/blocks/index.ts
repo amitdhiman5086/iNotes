@@ -13,7 +13,15 @@ export {
   blocksWriteSchema,
   parseStoredBlocks,
 } from "@/blocks/schema";
-export { collectBlockIds, findBlock, replaceBlock } from "@/blocks/tree";
+export {
+  appendChild,
+  collectBlockIds,
+  collectBlocks,
+  findBlock,
+  moveBlock,
+  removeBlock,
+  replaceBlock,
+} from "@/blocks/tree";
 export { validateBlocksForWrite } from "@/blocks/validation";
 export type {
   BlockWriteResult,
