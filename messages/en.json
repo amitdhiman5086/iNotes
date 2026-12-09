@@ -123,6 +123,8 @@
     "folderSlugLabel": "Slug",
     "folderSlugHint": "Leave empty to derive it from the title.",
     "folderParentLabel": "Parent folder",
+    "folderPosition": "#{position}",
+    "folderParentIndent": "– ",
     "folderParentNone": "None (top-level series)",
     "folderPositionLabel": "Position",
     "folderPublishedLabel": "Published",

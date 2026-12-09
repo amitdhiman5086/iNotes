@@ -33,9 +33,11 @@ export const ADMIN_TABS = {
 } as const;
 
 export const ROUTE_PATTERNS = {
-  folder: "/folders/[slug]",
-  note: "/notes/[slug]",
+  folder: "/(public)/folders/[slug]",
+  note: "/(public)/notes/[slug]",
 } as const;
+
+export const FOLDER_INDENT_REM = 1.25;
 
 export const FOLDER_LIMITS = {
   titleMax: 120,

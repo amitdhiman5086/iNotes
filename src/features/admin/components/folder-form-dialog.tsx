@@ -113,14 +113,14 @@ function FolderForm({
   );
   const [position, setPosition] = useState(String(folder?.position ?? 0));
   const [published, setPublished] = useState(folder?.status === "published");
-  const [errorMessage, setErrorKey] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const parentItems = [
     { value: FOLDER_PARENT_NONE_VALUE, label: t("folderParentNone") },
     ...parentOptions.map((option) => ({
       value: option.id,
-      label: `${"– ".repeat(option.depth)}${option.title}`,
+      label: `${t("folderParentIndent").repeat(option.depth)}${option.title}`,
     })),
   ];
 
@@ -140,7 +140,7 @@ function FolderForm({
         : await createFolder(input);
       if (!result.ok) {
         const message = t(ADMIN_ACTION_ERROR_KEYS[result.error]);
-        setErrorKey(message);
+        setErrorMessage(message);
         toast.error(message);
         return;
       }

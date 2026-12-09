@@ -33,26 +33,31 @@ export function toFolderStatus(published: boolean): FolderStatus {
   return published ? "published" : "draft";
 }
 
+function readField(source: object, key: string): unknown {
+  return Reflect.get(source, key);
+}
+
 export function parseFolderInput(raw: unknown): FolderInput | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const input = raw as Record<string, unknown>;
 
-  if (typeof input.title !== "string") return null;
-  const title = input.title.trim();
+  const rawTitle = readField(raw, "title");
+  if (typeof rawTitle !== "string") return null;
+  const title = rawTitle.trim();
   if (title.length < 1 || title.length > FOLDER_LIMITS.titleMax) return null;
 
+  const slugInput = readField(raw, "slug");
   const rawSlug =
-    typeof input.slug === "string" && input.slug.trim() !== ""
-      ? input.slug.trim()
+    typeof slugInput === "string" && slugInput.trim() !== ""
+      ? slugInput.trim()
       : slugify(title);
   if (rawSlug.length > FOLDER_LIMITS.slugMax || !SLUG_PATTERN.test(rawSlug)) {
     return null;
   }
 
-  const parentId = input.parentId ?? null;
+  const parentId = readField(raw, "parentId") ?? null;
   if (parentId !== null && !isUuid(parentId)) return null;
 
-  const position = input.position;
+  const position = readField(raw, "position");
   if (
     typeof position !== "number" ||
     !Number.isInteger(position) ||
@@ -62,13 +67,14 @@ export function parseFolderInput(raw: unknown): FolderInput | null {
     return null;
   }
 
-  if (typeof input.published !== "boolean") return null;
+  const published = readField(raw, "published");
+  if (typeof published !== "boolean") return null;
 
   return {
     title,
     slug: rawSlug,
     parentId,
     position,
-    published: input.published,
+    published,
   };
 }

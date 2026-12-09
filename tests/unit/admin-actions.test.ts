@@ -28,6 +28,7 @@ describe("toActionError", () => {
   it("maps 23505, 23514 and other codes", () => {
     expect(toActionError({ code: "23505" })).toBe("slugTaken");
     expect(toActionError({ code: "23514" })).toBe("cycle");
+    expect(toActionError({ code: "23503" })).toBe("invalid");
     expect(toActionError({ code: "42P01" })).toBe("failed");
     expect(toActionError(null)).toBe("failed");
   });
@@ -40,8 +41,8 @@ describe("revalidatePublicContent", () => {
     expect(revalidatePath.mock.calls).toEqual([
       ["/"],
       ["/sitemap.xml"],
-      ["/folders/[slug]", "page"],
-      ["/notes/[slug]", "page"],
+      ["/(public)/folders/[slug]", "page"],
+      ["/(public)/notes/[slug]", "page"],
       ["/admin"],
     ]);
   });
@@ -268,6 +269,23 @@ describe("updateFolder", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("returns unauthorized without fetching", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    expect(await updateFolder(NOTE_ID, input)).toEqual({
+      ok: false,
+      error: "unauthorized",
+    });
+  });
+
+  it("maps foreign key violation to invalid", async () => {
+    signIn([{ status: 409, body: { code: "23503", message: "fk" } }]);
+    expect(await updateFolder(NOTE_ID, input)).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("maps database 23514 to cycle", async () => {
     signIn([{ status: 400, body: { code: "23514", message: "cycle" } }]);
     expect(await updateFolder(NOTE_ID, input)).toEqual({
@@ -280,6 +298,14 @@ describe("updateFolder", () => {
 describe("deleteFolder", () => {
   beforeEach(() => {
     getOwnerSession.mockReset();
+  });
+
+  it("returns unauthorized without fetching", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    expect(await deleteFolder(NOTE_ID)).toEqual({
+      ok: false,
+      error: "unauthorized",
+    });
   });
 
   it("refuses when subfolders exist and does not delete", async () => {

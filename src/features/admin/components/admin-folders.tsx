@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { getFolderPath } from "@/config/constants";
+import { FOLDER_INDENT_REM, getFolderPath } from "@/config/constants";
 import { DeleteFolderButton } from "@/features/admin/components/delete-folder-button";
 import {
   FolderFormDialog,
@@ -20,8 +20,6 @@ import {
   getDescendantIds,
 } from "@/features/folders/tree";
 import type { FolderRecord, FolderTreeNode } from "@/features/folders/types";
-
-const INDENT_REM = 1.25;
 
 function findNode(
   nodes: readonly FolderTreeNode[],
@@ -90,7 +88,7 @@ export function AdminFolders({
               {idx > 0 ? <Separator /> : null}
               <div
                 className="flex items-center justify-between gap-4 py-3 pr-5"
-                style={{ paddingLeft: `${1.25 + depth * INDENT_REM}rem` }}
+                style={{ paddingLeft: `${FOLDER_INDENT_REM * (depth + 1)}rem` }}
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -101,7 +99,7 @@ export function AdminFolders({
                       {isPublished ? t("statusPublished") : t("statusDraft")}
                     </Badge>
                     <span className="font-mono text-xs text-muted-foreground">
-                      #{folder.position}
+                      {t("folderPosition", { position: folder.position })}
                     </span>
                   </div>
                   <p className="truncate font-hand text-xl font-bold text-foreground">
