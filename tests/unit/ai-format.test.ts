@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ANTI_SLOP_BANNED_WORDS,
   ANTI_SLOP_RULES,
@@ -10,7 +10,14 @@ import {
   requestChatCompletion,
 } from "@/features/admin/ai/openrouter";
 import { AI_FORMAT_LIMITS } from "@/config/constants";
+import { POST } from "@/app/api/ai/format/route";
 import { parseModelBlocks } from "@/features/admin/ai/parse";
+
+const { getOwnerSession } = vi.hoisted(() => ({
+  getOwnerSession: vi.fn(),
+}));
+
+vi.mock("@/lib/supabase/server", () => ({ getOwnerSession }));
 
 const catalog = blockRegistry.getAiBlockCatalog();
 
@@ -196,5 +203,134 @@ describe("OpenRouter client", () => {
         OPENROUTER_MODEL: " m ",
       }),
     ).toEqual({ apiKey: "k", model: "m" });
+  });
+});
+
+describe("POST /api/ai/format", () => {
+  const ownerSession = { user: { id: "owner" }, supabase: {} };
+
+  function post(body: unknown, init: { contentType?: string } = {}) {
+    return POST(
+      new Request("http://localhost/api/ai/format", {
+        method: "POST",
+        headers: { "content-type": init.contentType ?? "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
+  }
+
+  function stubModel(content: unknown, status = 200) {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        Response.json({ choices: [{ message: { content } }] }, { status }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  beforeEach(() => {
+    getOwnerSession.mockResolvedValue(ownerSession);
+    vi.stubEnv("OPENROUTER_API_KEY", "sk-secret-key");
+    vi.stubEnv("OPENROUTER_MODEL", "test/model");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    getOwnerSession.mockReset();
+  });
+
+  it("401 when signed out, fetch never called", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    const fetchMock = stubModel("{}");
+    const response = await post({ rawNotes: "x" });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "unauthorized" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("503 when OPENROUTER_API_KEY or OPENROUTER_MODEL missing, fetch never called", async () => {
+    const fetchMock = stubModel("{}");
+    vi.stubEnv("OPENROUTER_API_KEY", "");
+    expect((await post({ rawNotes: "x" })).status).toBe(503);
+    vi.stubEnv("OPENROUTER_API_KEY", "k");
+    vi.stubEnv("OPENROUTER_MODEL", " ");
+    const response = await post({ rawNotes: "x" });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "aiUnavailable" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("400 non-JSON body / wrong content-type / unknown blockTypes / extra keys", async () => {
+    const fetchMock = stubModel("{}");
+    const cases = [
+      post("not json"),
+      post({ rawNotes: "x" }, { contentType: "text/plain" }),
+      post({ rawNotes: "x", blockTypes: ["nope"] }),
+      post({ rawNotes: "x", extra: true }),
+      post({ rawNotes: "" }),
+      post({ rawNotes: "x", blockTypes: [catalog[0].type, catalog[0].type] }),
+    ];
+    for (const response of await Promise.all(cases)) {
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "invalidRequest" });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("413 oversized body", async () => {
+    const fetchMock = stubModel("{}");
+    const response = await post(
+      JSON.stringify({ rawNotes: "x".repeat(AI_FORMAT_LIMITS.bodyMaxBytes) }),
+    );
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "payloadTooLarge" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("200 returns validated preview blocks from mocked OpenRouter", async () => {
+    const fetchMock = stubModel(JSON.stringify({ blocks: exampleBlocks }));
+    const response = await post({ rawNotes: "dns notes", title: "DNS" });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.blocks).toHaveLength(exampleBlocks.length);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("422 on invalid model JSON or invalid block", async () => {
+    for (const content of [
+      "not json",
+      JSON.stringify({ blocks: [{ ...exampleBlocks[0], type: "nope" }] }),
+    ]) {
+      stubModel(content);
+      const response = await post({ rawNotes: "x" });
+      expect(response.status).toBe(422);
+      expect(await response.json()).toEqual({ error: "invalidModelOutput" });
+    }
+  });
+
+  it("502 upstream error and 504 timeout responses contain only the error code", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response("upstream secret detail", { status: 500 }),
+        ),
+    );
+    const failed = await post({ rawNotes: "x" });
+    expect(failed.status).toBe(502);
+    expect(await failed.text()).toBe('{"error":"upstreamFailed"}');
+
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockRejectedValue(new DOMException("sk-secret-key", "TimeoutError")),
+    );
+    const timedOut = await post({ rawNotes: "x" });
+    expect(timedOut.status).toBe(504);
+    expect(await timedOut.text()).toBe('{"error":"upstreamTimeout"}');
   });
 });
