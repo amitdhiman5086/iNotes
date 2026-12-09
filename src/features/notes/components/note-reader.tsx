@@ -13,7 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ROUTES } from "@/config/constants";
-import type { SampleNoteRecord } from "@/data/sample-notes";
+import { toIsoDate } from "@/features/notes/format";
+import type { ReaderNote } from "@/features/notes/types";
 import { parseExtendedMarkdown } from "@/lib/markdown/parse-note";
 
 function renderInlineFormatting(text: string): ReactNode[] {
@@ -56,13 +57,20 @@ function renderInlineFormatting(text: string): ReactNode[] {
   });
 }
 
-export function NoteReader({ note }: { note: SampleNoteRecord }) {
+export function NoteReader({
+  note,
+  breadcrumbs,
+}: {
+  note: ReaderNote;
+  breadcrumbs?: ReactNode;
+}) {
   const tNoteReader = useTranslations("NoteReader");
   const parsed = parseExtendedMarkdown(note.contentMd);
   const hasDiagrams = parsed.blocks.some((block) => block.type === "diagram");
 
   const content = (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      {breadcrumbs ? <div className="mb-4">{breadcrumbs}</div> : null}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href={ROUTES.home}
@@ -90,7 +98,7 @@ export function NoteReader({ note }: { note: SampleNoteRecord }) {
               ))}
             </div>
             <time dateTime={note.updatedAt} className="font-mono">
-              {note.updatedAt}
+              {toIsoDate(note.updatedAt)}
             </time>
           </div>
 

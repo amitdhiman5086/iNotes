@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NoteReader } from "@/features/notes/components/note-reader";
-import { getSampleNoteBySlug } from "@/data/sample-notes";
+import { FolderBreadcrumbs } from "@/features/folders/components/folder-breadcrumbs";
+import { loadPublicNote } from "@/features/notes/public-data";
+import { getPublicSupabaseClient } from "@/lib/supabase/public";
 
 async function NoteLoader({
   params,
@@ -10,13 +12,24 @@ async function NoteLoader({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const note = getSampleNoteBySlug(slug);
+  const client = await getPublicSupabaseClient();
+  const result = await loadPublicNote(client, slug);
 
-  if (!note || note.status !== "published") {
+  if (!result) {
     notFound();
   }
 
-  return <NoteReader note={note} />;
+  const { note, trail } = result;
+  return (
+    <NoteReader
+      note={note}
+      breadcrumbs={
+        trail.length > 0 ? (
+          <FolderBreadcrumbs trail={trail} current={note.title} />
+        ) : undefined
+      }
+    />
+  );
 }
 
 export default function NoteDetailPage({

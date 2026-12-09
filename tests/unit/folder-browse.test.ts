@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
 import { DEFAULT_LOCALE, ROUTES, getFolderPath } from "@/config/constants";
 import { FolderBreadcrumbs } from "@/features/folders/components/folder-breadcrumbs";
+import { NoteReader } from "@/features/notes/components/note-reader";
 import { FolderBrowseView } from "@/features/folders/components/folder-browse-view";
 import {
   filterReachableNotes,
@@ -126,5 +127,28 @@ describe("FolderBrowseView", () => {
     );
     expect(html).toContain(enMessages.Folders.chapterLabel);
     expect(html).toContain(enMessages.Folders.emptyTitle);
+  });
+});
+
+describe("NoteReader breadcrumbs slot", () => {
+  it("renders the folder trail above the note and an ISO date", () => {
+    const html = renderWithIntl(
+      createElement(NoteReader, {
+        note: {
+          slug: "n",
+          title: "My Note",
+          topic: "T",
+          tags: [],
+          updatedAt: "2026-12-05T10:00:00Z",
+          contentMd: "Body",
+        },
+        breadcrumbs: createElement(FolderBreadcrumbs, {
+          trail: [SERIES, CH_A],
+          current: "My Note",
+        }),
+      })
+    );
+    expect(html).toContain(`href="${getFolderPath("ch-a")}"`);
+    expect(html).toContain(">2026-12-05<");
   });
 });
