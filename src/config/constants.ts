@@ -2,6 +2,7 @@
  * Single centralized source of truth for app-wide non-UI literals, routes, and locale defaults.
  */
 export const APP_NAME = "iNotes" as const;
+export const DEFAULT_APP_URL = "http://localhost:3000" as const;
 
 export const DEFAULT_LOCALE = "en" as const;
 export const SUPPORTED_LOCALES = [DEFAULT_LOCALE] as const;
@@ -21,6 +22,8 @@ export const ROUTES = {
   apiHealth: "/api/health",
   apiAiFormat: "/api/ai/format",
   apiMcp: "/api/mcp",
+  robots: "/robots.txt",
+  sitemap: "/sitemap.xml",
 } as const;
 
 export const ADMIN_TABS = {

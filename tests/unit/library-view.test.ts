@@ -64,12 +64,21 @@ describe("LibraryView", () => {
 
     expect(html).toContain(enMessages.Common.appName);
     expect(html).toContain(enMessages.Library.tagline);
-    expect(html).toContain(enMessages.Common.adminDashboard);
-    expect(html).toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(`href="${ROUTES.login}"`);
+    expect(html).not.toContain(enMessages.Common.adminDashboard);
     expect(html).toContain(enMessages.Library.allTopics);
     expect(html).toContain(enMessages.Library.searchPlaceholder);
     expect(html).toContain(`href="${getNotePath("rag-basics")}"`);
     expect(html).toContain("RAG Basics");
+  });
+
+  it("renders search input inside a form and hides admin entry initially", () => {
+    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES }));
+
+    expect(html).toMatch(/<form[^>]*>[\s\S]*<input[^>]*type="search"/);
+    expect(html).not.toContain(`href="${ROUTES.admin}"`);
+    expect(html).not.toContain(enMessages.Library.adminUnlockedAria);
   });
 
   it("renders localized empty state when no notes exist", () => {
