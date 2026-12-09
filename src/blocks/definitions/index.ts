@@ -2,6 +2,7 @@ import type { RegisteredBlockDefinition } from "@/blocks/types";
 import { calloutBlock } from "@/blocks/definitions/callout";
 import { codeBlock } from "@/blocks/definitions/code";
 import { headingBlock } from "@/blocks/definitions/heading";
+import { imageBlock } from "@/blocks/definitions/image";
 import { listBlock } from "@/blocks/definitions/list";
 import { paragraphBlock } from "@/blocks/definitions/paragraph";
 
@@ -11,4 +12,5 @@ export const INITIAL_BLOCK_DEFINITIONS: readonly RegisteredBlockDefinition[] = [
   listBlock,
   calloutBlock,
   codeBlock,
+  imageBlock,
 ];

@@ -1,6 +1,6 @@
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../messages/en.json";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/blocks";
 import { BlockRenderer } from "@/blocks/renderer";
 import { DEFAULT_LOCALE } from "@/config/constants";
+import { getNoteImagePublicUrl } from "@/lib/supabase/storage";
 
 function render(block: BlockInstance): string {
   const def = blockRegistry.get(block.type);
@@ -286,5 +287,71 @@ describe("code block", () => {
         props: { code: "a\nb" },
       })
     ).toBe("a\nb");
+  });
+});
+
+describe("image block", () => {
+  const BASE = "https://proj.supabase.co";
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("getNoteImagePublicUrl encodes each path segment", () => {
+    expect(getNoteImagePublicUrl("u/n/a b.png", `${BASE}/`)).toBe(
+      `${BASE}/storage/v1/object/public/note-images/u/n/a%20b.png`
+    );
+  });
+
+  it("storagePath resolves to note-images public URL", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", BASE);
+    const html = render({
+      id: "i",
+      type: "image",
+      props: { storagePath: "u/n/pic.png", alt: "A pic", caption: "Cap" },
+    });
+    expect(html).toContain(
+      `src="${BASE}/storage/v1/object/public/note-images/u/n/pic.png"`
+    );
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain("Cap");
+  });
+
+  it("storagePath renders nothing when the storage host is unset", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    const html = render({
+      id: "i",
+      type: "image",
+      props: { storagePath: "u/n/pic.png", alt: "A pic" },
+    });
+    expect(html).not.toContain("<img");
+  });
+
+  it("url variant renders as-is", () => {
+    const html = render({
+      id: "i",
+      type: "image",
+      props: { url: "https://cdn.example.com/a.png", alt: "A" },
+    });
+    expect(html).toContain('src="https://cdn.example.com/a.png"');
+  });
+
+  it("rejects both/neither source, http url, '..' path, empty alt", () => {
+    const def = blockRegistry.get("image")!;
+    expect(
+      def.validateProps({ storagePath: "u/n/a.png", url: "https://a.co/x.png", alt: "a" })
+    ).toBe(false);
+    expect(def.validateProps({ alt: "a" })).toBe(false);
+    expect(def.validateProps({ url: "http://a.co/x.png", alt: "a" })).toBe(false);
+    expect(def.validateProps({ storagePath: "u/n/..", alt: "a" })).toBe(false);
+    expect(def.validateProps({ storagePath: "../n/a.png", alt: "a" })).toBe(false);
+    expect(def.validateProps({ url: "https://a.co/x.png", alt: "" })).toBe(false);
+  });
+
+  it("toPlainText returns alt + caption", () => {
+    expect(
+      blockRegistry.get("image")!.toPlainText({
+        id: "i",
+        type: "image",
+        props: { url: "https://a.co/x.png", alt: "Alt", caption: "Cap" },
+      })
+    ).toBe("Alt\nCap");
   });
 });

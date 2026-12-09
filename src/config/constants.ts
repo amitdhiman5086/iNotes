@@ -67,3 +67,7 @@ export const BLOCK_LIMITS = {
   languageMax: 24,
   filenameMax: 120,
 } as const;
+
+export const NOTE_IMAGES_BUCKET = "note-images" as const;
+export const STORAGE_PUBLIC_OBJECT_PREFIX =
+  "/storage/v1/object/public" as const;
