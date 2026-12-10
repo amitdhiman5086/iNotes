@@ -78,6 +78,14 @@ describe("SketchDiagram", () => {
     expect(html).not.toContain("<rect");
   });
 
+  it("is visible in server HTML without an inline opacity style", () => {
+    const html = renderWithIntl(
+      createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
+    );
+    expect(html).toContain("<figure");
+    expect(html).not.toMatch(/<figure[^>]*style=/);
+  });
+
   it("renders crisp <rect> node shapes in technical mode", () => {
     const html = renderWithIntl(
       createElement(SketchDiagram, {
