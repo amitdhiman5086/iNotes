@@ -205,3 +205,13 @@ The target shape of each screen. Issues under the UI Rethink epic build toward t
 - One list of notes grouped by series; row = status dot, title, updated time, one overflow menu.
 - Publish is the only inline control. Edit is the row click.
 - Folders manage inline in the same view (no separate tab). No developer roadmap tab.
+
+---
+
+## 12. Brand Mark
+
+- **Mark:** an ink-drop "i" — vermilion dot (`--primary`), paper-cream stem (`--card`), highlighter recall loop (`--accent`) on a blueprint-indigo squircle (`--foreground`) with a faint vermilion margin line.
+- **In app:** always render `src/components/brand/logo-mark.tsx` (token-driven inline SVG). Never paste raster logos into components.
+- **Generated assets:** `src/app/icon.svg`, `src/app/favicon.ico`, `src/app/apple-icon.png`, `src/app/opengraph-image.png`, `src/app/twitter-image.png`, `public/brand/logo.svg`, `public/icons/icon-{192,512}.png`, `public/icons/icon-maskable-512.png`, wired through `src/app/manifest.ts` and root `metadata`.
+- **README art:** `docs/assets/readme/` (light + dark SVGs). SVG animations must keep a visible base state so static renderers never show blank art.
+- **Clear space:** at least 25% of the mark's width on every side; minimum size 16px (favicon variant drops the grid).

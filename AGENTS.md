@@ -65,6 +65,24 @@ Once Next.js is scaffolded, `package.json` must expose and keep green:
 - **Theme Single Source of Truth**: Keep all colors, typography, and surface tokens centralized in `src/config/theme.ts` and `shadcn/ui` CSS variables; never scatter raw hex codes in components.
 - **Zero Hardcoded Strings & i18n First**: Never hardcode user-facing UI strings directly in components or pages; store all UI copy in `messages/<locale>.json` (`messages/en.json` default, wired via `next-intl` for full i18n support) and centralize shared non-UI literals (routes, keys, defaults) in `src/config/constants.ts`.
 - **Server Components First (Donut/Sandwich Pattern)**: Default every page and component to a React Server Component; minimize `"use client"` by using the donut/sandwich composition pattern (pass Server Component `children`/slots through thin Client Component wrappers and push `"use client"` down to the smallest interactive leaves).
-- **Purposeful Micro-Animations**: Use `motion` + CSS transitions (`100–300ms`, natural easing, `prefers-reduced-motion`), guided by `/impeccable animate` (no flashy marketing/hero animations on study screens).
+- **Purposeful Motion (Design Engineering Skills)**: Follow [DESIGN.md §7](DESIGN.md) motion contract. Before adding or changing motion, run the project skills in `.agents/skills/`: `animate` (build), `review-animations` (critique a diff), `improve-animations` / `remove-animations` (audit), `fix-layout-shift`, `mobile-native`. Broader UI taste lives in `emil-design-eng`. Cheapest tool first (CSS transition > `@starting-style` > WAAPI > `motion`); never animate keyboard-initiated or high-frequency actions.
 - **Own-Product Authorship Only**: Never add third-party person names, inspiration credits, or external GitHub repo links to project docs, code, or UI copy unless explicitly required by a software license.
 - **Local verification only (No GitHub Actions)**: Never add `.github/workflows/` CI files; run all verification gates locally via `runner`, `review-loop`, and `release-verify`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

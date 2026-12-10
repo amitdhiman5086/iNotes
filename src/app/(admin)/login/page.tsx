@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -53,6 +54,7 @@ async function LoginGate({
     <div className="w-full max-w-md space-y-4">
       <Card>
         <CardHeader className="space-y-1">
+          <LogoMark className="mb-3 size-12" />
           <h1 className="font-hand text-3xl font-bold leading-none text-foreground">
             {tLogin("title")}
           </h1>
