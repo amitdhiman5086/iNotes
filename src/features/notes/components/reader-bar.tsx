@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES, getFolderPath } from "@/config/constants";
+import { RecallSwitch } from "@/features/notes/components/recall";
 import { CopyShareButton } from "@/features/notes/components/note-reader-controls";
 import type { FolderRecord } from "@/features/folders/types";
 
@@ -41,6 +42,7 @@ export function ReaderBar({
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
           {series?.title ?? t("libraryLabel")}
         </span>
+        <RecallSwitch />
         <CopyShareButton slug={slug} />
       </div>
       <div

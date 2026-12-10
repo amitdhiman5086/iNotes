@@ -60,6 +60,13 @@
     "sketchMode": "Sketch",
     "technicalMode": "Technical"
   },
+  "Recall": {
+    "label": "Recall",
+    "revealLine": "Hidden key line. Tap to reveal.",
+    "statusOn": "Recall on. Key lines are hidden until you tap them.",
+    "statusOff": "Recall off.",
+    "statusRevealed": "Revealed."
+  },
   "Diagram": {
     "defaultCaption": "Visual Flow",
     "defaultAriaLabel": "Flow diagram with {count} steps",

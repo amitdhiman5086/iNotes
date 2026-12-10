@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Toggle } from "@/components/ui/toggle";
 import { getMotionStyle } from "@/config/theme";
+import { useRecall } from "@/features/notes/components/recall";
 
 function Face({
   label,
@@ -45,7 +46,14 @@ export function FlashcardFlip({
   back: ReactNode;
 }) {
   const t = useTranslations("Blocks");
-  const [revealed, setRevealed] = useState(false);
+  const { enabled, generation, announceReveal } = useRecall();
+  const [flip, setFlip] = useState({ revealed: false, generation });
+  const revealed = flip.revealed && flip.generation === generation;
+
+  function setRevealed(next: boolean) {
+    setFlip({ revealed: next, generation });
+    if (next && enabled) announceReveal();
+  }
 
   return (
     <div className="space-y-3">
