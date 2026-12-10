@@ -1,9 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseStoredBlocks } from "@/blocks/schema";
+import { getNoteThumbnail } from "@/features/notes/thumbnail";
 import type {
   NoteRecord,
   NoteStatus,
   NoteSummary,
+  NoteThumbnail,
 } from "@/features/notes/types";
 
 const NOTES_TABLE = "notes";
@@ -71,6 +73,24 @@ export async function listPublishedNotes(
 
   if (error) throw loadError(error.message, error);
   return data.map(mapNoteSummaryRow);
+}
+
+export async function listPublishedNoteThumbnails(
+  client: SupabaseClient
+): Promise<Map<string, NoteThumbnail>> {
+  const { data, error } = await client
+    .from(NOTES_TABLE)
+    .select("id, blocks")
+    .eq("status", PUBLISHED)
+    .overrideTypes<Pick<NoteRow, "id" | "blocks">[], { merge: false }>();
+
+  if (error) throw loadError(error.message, error);
+  const thumbnails = new Map<string, NoteThumbnail>();
+  for (const row of data) {
+    const thumbnail = getNoteThumbnail(parseStoredBlocks(row.blocks));
+    if (thumbnail) thumbnails.set(row.id, thumbnail);
+  }
+  return thumbnails;
 }
 
 export async function listPublishedNotesInFolder(
