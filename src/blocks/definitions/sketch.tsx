@@ -7,7 +7,10 @@ import {
   diagramNodesToPlainText,
 } from "@/blocks/definitions/arrow-flow";
 import { BLOCK_LIMITS } from "@/config/constants";
-import { DiagramModeSlot } from "@/features/notes/components/note-reader-controls";
+import {
+  DiagramModeSlot,
+  DiagramModeToggle,
+} from "@/features/notes/components/note-reader-controls";
 import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 
 export const sketchPropsSchema = z.strictObject({
@@ -28,6 +31,7 @@ export const sketchBlock = defineBlock<SketchProps>({
   ),
   render: ({ block }) => {
     const { nodes, caption } = block.props;
+    const control = <DiagramModeToggle />;
     return (
       <DiagramModeSlot
         sketch={
@@ -36,6 +40,7 @@ export const sketchBlock = defineBlock<SketchProps>({
             caption={caption}
             styleMode="sketch"
             connected={false}
+            control={control}
           />
         }
         technical={
@@ -44,6 +49,7 @@ export const sketchBlock = defineBlock<SketchProps>({
             caption={caption}
             styleMode="technical"
             connected={false}
+            control={control}
           />
         }
       />

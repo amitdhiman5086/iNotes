@@ -14,14 +14,12 @@ import type { FolderRecord } from "@/features/folders/types";
 
 export function FolderBreadcrumbs({
   trail,
-  current,
 }: {
   trail: FolderRecord[];
-  current?: string;
 }) {
   const t = useTranslations("Folders");
-  const ancestors = current ? trail : trail.slice(0, -1);
-  const page = current ?? trail.at(-1)?.title;
+  const ancestors = trail.slice(0, -1);
+  const page = trail.at(-1)?.title;
 
   return (
     <Breadcrumb aria-label={t("breadcrumbAria")}>

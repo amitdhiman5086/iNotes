@@ -73,7 +73,6 @@ describe("SketchDiagram", () => {
       createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
     );
 
-    expect(html).toContain(enMessages.Diagram.sketchBadge);
     expect(html).toContain("<path");
     expect(html).not.toContain("<rect");
   });
@@ -95,36 +94,37 @@ describe("SketchDiagram", () => {
       })
     );
 
-    expect(html).toContain(enMessages.Diagram.technicalBadge);
     expect(html).toContain("<rect");
   });
 
-  it("uses localized Diagram messages for fallback caption, aria-label, and badges", () => {
+  it("uses localized Diagram messages for fallback caption and aria-label", () => {
     const html = renderWithIntl(createElement(SketchDiagram, { nodes: NODES }), {
       ...enMessages,
       Diagram: {
         ...enMessages.Diagram,
         defaultCaption: "Localized Flow",
-        sketchBadge: "Localized Sketch",
         defaultAriaLabel: "Localized {count} steps",
       },
     });
 
     expect(html).toContain("Localized Flow");
-    expect(html).toContain("Localized Sketch");
     expect(html).toContain('aria-label="Localized 2 steps"');
   });
 });
 
 describe("NoteReader diagram mode toggle", () => {
-  it("renders Sketch and Technical tabs when the note contains a diagram", () => {
+  it("renders the style toggle inside the diagram caption", () => {
     const html = renderWithIntl(
       createElement(NoteReader, { note: NOTE_WITH_DIAGRAM })
     );
 
+    expect(html).toMatch(
+      /<figcaption[^>]*>[\s\S]*role="group"[\s\S]*<\/figcaption>/
+    );
     expect(html).toContain(enMessages.NoteReader.sketchMode);
     expect(html).toContain(enMessages.NoteReader.technicalMode);
-    expect(html).toContain(enMessages.Diagram.sketchBadge);
+    expect(html).not.toContain("Sketch SVG");
+    expect(html).not.toContain("Technical SVG");
   });
 
   it("renders Sketch and Technical tabs when the note contains a sketch block", () => {
@@ -172,7 +172,7 @@ describe("NoteReader diagram mode toggle", () => {
         },
         NoteReader: {
           ...enMessages.NoteReader,
-          allNotes: "Localized Back",
+          backToLibrary: "Localized Back",
           sketchMode: "Localized Sketch",
           technicalMode: "Localized Tech",
         },
@@ -187,8 +187,8 @@ describe("NoteReader diagram mode toggle", () => {
     expect(html).toContain(`href="${ROUTES.home}"`);
     expect(html).not.toContain(`href="${ROUTES.admin}"`);
     expect(html).not.toContain(`href="${ROUTES.login}"`);
-    expect(html).toContain("Localized Copy");
-    expect(html).toContain("Localized Back");
+    expect(html).toContain('aria-label="Localized Copy"');
+    expect(html).toContain('aria-label="Localized Back"');
     expect(html).toContain("Localized Sketch");
     expect(html).toContain("Localized Tech");
     expect(html).toContain("Localized Example");
