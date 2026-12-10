@@ -67,6 +67,14 @@
   --inotes-example-bg: #fdf8e6;
   --inotes-example-border: #e5d28d;
   --inotes-grid-line: rgba(26, 39, 68, 0.065);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-sheet: 320ms;
+  --tw-ease: var(--ease-out);
 }
 
 @layer base {
