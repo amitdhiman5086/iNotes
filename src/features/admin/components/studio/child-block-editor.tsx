@@ -22,7 +22,7 @@ import { createDefaultBlock } from "@/features/admin/studio/block-factory";
 import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
 import type { StudioAction } from "@/features/admin/studio/reducer";
 
-const BLOCK_MOTION = {
+export const BLOCK_MOTION = {
   initial: { opacity: 0, y: 6 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -6 },
@@ -32,7 +32,7 @@ const BLOCK_MOTION = {
   },
 } as const;
 
-function blockTypeLabel(
+export function blockTypeLabel(
   t: { has: (key: string) => boolean; (key: string): string },
   type: string
 ): string {
@@ -187,7 +187,7 @@ function AddBlockSelect({
   );
 }
 
-function ChildBlocks({
+export function ChildBlocks({
   block,
   dispatch,
 }: {
@@ -216,32 +216,5 @@ function ChildBlocks({
         }
       />
     </fieldset>
-  );
-}
-
-export function BlockListEditor({
-  blocks,
-  dispatch,
-}: {
-  blocks: readonly BlockInstance[];
-  dispatch: Dispatch<StudioAction>;
-}) {
-  const t = useTranslations("Studio");
-
-  return (
-    <div className="space-y-3">
-      {blocks.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-3 py-4 text-sm text-muted-foreground">
-          {t("blocksEmpty")}
-        </p>
-      ) : null}
-      <BlockList blocks={blocks} dispatch={dispatch} />
-      <AddBlockSelect
-        leafOnly={false}
-        placeholder={t("addBlock")}
-        ariaLabel={t("addBlockAria")}
-        onAdd={(block) => dispatch({ type: "add", block })}
-      />
-    </div>
   );
 }

@@ -168,6 +168,8 @@ describe("AdminShell & /admin routes", () => {
     expect(html).toContain(`title="${enMessages.Admin.publishToViewTitle}"`);
     expect(html).toContain(enMessages.Admin.statusPublished);
     expect(html).toContain(enMessages.Admin.statusDraft);
+    expect(html).toContain(enMessages.Admin.folderCreate);
+    expect(html).toContain(enMessages.Admin.newNote);
   });
 
   it("renders notesLoadError when notes failed to load", async () => {

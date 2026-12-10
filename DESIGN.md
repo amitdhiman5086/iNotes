@@ -1,6 +1,6 @@
 # Design System (`DESIGN.md`)
 
-Locked visual contract for `iNotes`. Built around **Field Notebook** aesthetics, **100% `shadcn/ui` theme tokens**, a single editable **`src/config/theme.ts`**, and purposeful `Operate` / `Read` micro-animations.
+Locked visual contract for `iNotes`. Built around **Field Notebook** aesthetics, **100% `shadcn/ui` theme tokens**, a single editable **`src/config/theme.ts`**, a **show-don't-tell** clarity contract (§9), purposeful motion (§7), and a built-in accessibility floor (§10).
 
 ---
 
@@ -9,7 +9,7 @@ Locked visual contract for `iNotes`. Built around **Field Notebook** aesthetics,
 - **World:** **Field Notebook** — archival graph paper, blueprint-indigo fountain-pen ink, vermilion margin accents, warm highlighter washes, and sketchy hand-drawn boxes-and-arrows diagrams.
 - **Surface Modes:**
   - **Read** (`/` Public Library, `/notes/[slug]` Visual Note Reader) — calm scanability, zero clutter, fast recall.
-  - **Operate** (`/admin`, `/admin/new`, `/admin/notes/[id]`) — crisp split editor, instant Draft/Published feedback, clear OpenRouter Assist diffs.
+  - **Operate** (`/admin`, `/admin/new`, `/admin/notes/[id]`) — single-page notebook canvas (blocks render as they read; click one to edit in place), slim top bar with instant Draft/Published feedback, and a docked AI writer drawer that adds blocks and fills topic/tags.
 - **Surface Texture:**
   - Page ground (`--background`): subtle `24px` fine archival graph grid (`rgba(26, 39, 68, 0.065)`).
   - Reading sheets, cards, and interactive panels (`--card`): clean untextured warm paper (`#FFFDF8`) so text and diagrams stay razor-sharp.
@@ -95,17 +95,44 @@ Loaded via `next/font/google` and wired to Tailwind CSS variables:
 
 ---
 
-## 7. Micro-Animations Contract
+## 7. Motion Contract
 
-Purposeful, quiet motion suited to an `Operate` + `Read` study notebook:
+Motion confirms, orients, or bridges. It never decorates a study screen. Project skills in `.agents/skills/` are the working bar: `animate` to build, `review-animations` to critique a diff, `improve-animations` / `remove-animations` to audit, `choreograph` for sequences, `fix-layout-shift` and `mobile-native` for polish.
 
-- **Stack:** `motion` (MIT) + CSS transitions, with no flashy marketing/hero animations on study screens.
-- **Guidance:** `/impeccable animate` contract (`100–300ms`, natural deceleration, `prefers-reduced-motion`).
-- **Timing & Easing:**
-  - `100–150ms` — immediate tactile feedback (copy share link checkmark, Draft/Published switch state, save toast, active topic/tag pill indicator via `layoutId`).
-  - `150–300ms` — routine state transitions (OpenRouter Assist suggestion panel reveal, split preview swap, mobile sheet/drawer).
-  - Easing: `cubic-bezier(0.16, 1, 0.3, 1)` — crisp deceleration, no cartoonish bounce.
-- **Accessibility:** Honor `prefers-reduced-motion: reduce` across every transition — replace spatial motion with gentle opacity/color shifts while keeping state confirmation legible.
+### 7.1 Gate before any motion
+
+| How often the owner or a reader sees it | Rule |
+|---|---|
+| 100+ times a day (keyboard shortcuts, block select/deselect, typing, filter by keyboard) | **No animation.** Instant state change. |
+| Tens of times a day (hover, list filter, tag pill, block reorder) | Near-imperceptible (`≤150ms`, opacity/color only) or nothing |
+| Occasional (popover, dialog, sheet, AI drawer, toast, flashcard flip) | Standard animation |
+| Rare (first publish, empty-state first note, series completed) | The only place for delight |
+
+Every animation names one purpose: **feedback**, **spatial consistency**, **state indication**, or **preventing a jarring change**. No purpose, no motion.
+
+### 7.2 Tokens (single source: `src/config/theme.ts` + `globals.css`)
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Enter / exit, press feedback, popovers |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Things moving or morphing on screen (reorder, flip) |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sheets and the AI drawer |
+| `--dur-press` | `120ms` | Button `:active` `scale(0.97)` |
+| `--dur-fast` | `160ms` | Tooltips, small popovers, color/opacity |
+| `--dur-base` | `220ms` | Dropdowns, selects, inline panels |
+| `--dur-sheet` | `320ms` | Dialogs, sheets, drawer (exit ~20% faster than enter) |
+
+Never use `ease-in` on UI. Never `transition: all`. Never enter from `scale(0)` (start at `scale(0.95)` + `opacity: 0`). Popovers scale from their trigger (`transform-origin` = trigger side); dialogs stay centered. Animate only `transform`, `opacity`, `clip-path`, `filter`.
+
+### 7.3 Tool choice — cheapest that works
+
+CSS transition → CSS `@starting-style` → WAAPI → `motion`. Use `motion` only for exit animations, layout (`layoutId`), springs, and gestures. Do not ship JS for a fade.
+
+### 7.4 Reduced motion and touch
+
+- `prefers-reduced-motion: reduce` removes **movement** (translate, scale, flip, layout) and keeps short **opacity/color** fades so state changes stay legible. Do not zero every transition globally.
+- Gate hover effects behind `@media (hover: hover) and (pointer: fine)`.
+- No `-webkit-tap-highlight-color` flashes; set it to `transparent` and give a real `:active` state.
 
 ---
 
@@ -117,3 +144,64 @@ Purposeful, quiet motion suited to an `Operate` + `Read` study notebook:
 - **Zero** nested cards inside cards.
 - **Zero** thick colored `border-left` stripes (`> 1px`) on callouts or alerts — use clean `1px` full borders and subtle surface fills.
 - Theme browser surfaces (`::selection`, `:focus-visible`, custom scrollbars) from the Field Notebook palette.
+
+---
+
+## 9. Show, Don't Tell — Clarity Contract
+
+The UI should explain itself at a glance. A diagram, an icon, or a state change beats a sentence.
+
+- **Copy budget:** page title ≤ 4 words; button label ≤ 2 words; helper text only when an action is destructive or irreversible; no subtitle that repeats the title. Empty states = one illustration-style sketch, one line (≤ 8 words), one action.
+- **Icon + short label** for primary actions; **icon-only + tooltip + `aria-label`** for repeated row actions (copy link, view, edit). Collapse three or more row actions into one overflow menu.
+- **Status as shape, not words:** Draft/Published as a dot + pill; save state as an icon that changes (pencil → spinner → check) with an `aria-live` text twin.
+- **One surface per screen:** no stack of bordered cards for every section. Group with spacing and hairlines; reserve the card for the reading sheet and genuinely interactive objects.
+- **Visual-first entry points:** series show a color tab + note count + progress; note rows show the first diagram as a thumbnail when present.
+- **No developer jargon in UI:** no "SVG", "slice", "block JSON", "inventory", "roadmap" labels on owner or reader screens.
+- **Progressive disclosure:** advanced props (style, caption, slug, SEO) live behind a popover or inspector, never inline by default.
+
+---
+
+## 10. Accessibility Contract
+
+Accessibility is part of the visual system, not a follow-up.
+
+- **Keyboard:** every action reachable by keyboard in a logical order; visible `:focus-visible` ring (`--ring`, 2px, 2px offset); `Esc` closes any overlay and returns focus to its trigger; block canvas supports arrow-key block navigation, `Enter` to edit, `Esc` to leave.
+- **Skip link** to main content on every route; one `<h1>` per page; headings never skip levels; landmarks `header`, `nav`, `main`, `aside` used correctly.
+- **Names:** every icon-only control has an `aria-label` from `messages/en.json`; toggles expose `aria-pressed` or `role="switch"` + `aria-checked`.
+- **Live regions:** save status, publish toggles, copy-link, and AI results announce through a polite `aria-live` region; errors use `role="alert"`.
+- **Targets:** touch targets ≥ `44×44px` on mobile (≥ `24×24px` desktop with spacing); inputs ≥ `16px` font on mobile to stop iOS zoom.
+- **Contrast:** body/muted text ≥ `4.5:1`; diagram labels ≥ `4.5:1` against node fill; never color alone for meaning (Draft vs Published also differ by shape/text).
+- **Diagrams:** each SVG has `role="img"` + `aria-labelledby` title and a visually hidden ordered list of the flow steps.
+- **Motion:** follow §7.4.
+
+---
+
+## 11. Surface Blueprints
+
+The target shape of each screen. Issues under the UI Rethink epic build toward these.
+
+### Library (`/`) — "The Desk"
+- One line of identity, not a header card: wordmark + one-sentence promise in `Caveat`.
+- **Continue** strip first: the last opened note (stored locally) as a wide index card.
+- **Series as notebook spines:** color tab, title, note count, and a thin progress line; horizontal scroll on mobile so notes stay above the fold.
+- **Notes as index cards:** title, series dot, up to two tags, relative date, and the first diagram as a thumbnail when present.
+- Search is a single quiet field with `/` to focus; filter pills sit under it with no extra card.
+
+### Reader (`/notes/[slug]`) — "Study Mode"
+- Slim sticky bar: back arrow, series name, a 2px reading-progress line, icon-only share.
+- Margin rail (desktop ≥ 1024px): section headings as a mini table of contents with the current section marked.
+- **Recall toggle:** one switch that hides flashcard answers and highlighted key lines so the note becomes a self-quiz.
+- Diagrams go full sheet width; on mobile they stack vertically and open full-screen on tap with pinch-zoom.
+- Note ends with **next / previous in series** cards, never a dead end.
+- Sketch/Technical toggle becomes an icon segmented control inside the diagram, not page chrome.
+
+### Studio (`/admin/new`, `/admin/notes/[id]`) — "The Canvas"
+- The canvas always looks like the published note. Text blocks edit in place; selecting a block never swaps it for a form.
+- Structured props (diagram nodes, flashcard sides, columns) edit in a right **inspector sheet** with a live block beside it; diagram node labels also edit directly on the diagram.
+- `/` opens an insert menu with block icons and one-word names; drag handle + `Alt+↑/↓` reorder.
+- Top bar keeps three things: back, save-state icon, Publish switch. Everything else lives in a `…` menu or the AI drawer.
+
+### Admin (`/admin`) — "The Drawer"
+- One list of notes grouped by series; row = status dot, title, updated time, one overflow menu.
+- Publish is the only inline control. Edit is the row click.
+- Folders manage inline in the same view (no separate tab). No developer roadmap tab.
