@@ -100,6 +100,20 @@
   }
 }
 
+@utility hit-area {
+  @media (width < 48rem) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 .bg-field-grid {
   background-color: var(--background);
   background-image:
