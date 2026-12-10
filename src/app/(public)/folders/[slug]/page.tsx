@@ -24,6 +24,7 @@ async function FolderLoader({
       trail={result.trail}
       chapters={result.children}
       notes={result.notes}
+      now={new Date().toISOString()}
     />
   );
 }
