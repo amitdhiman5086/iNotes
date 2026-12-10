@@ -36,18 +36,45 @@ export interface ParentOption {
   depth: number;
 }
 
+export interface CreatedFolder {
+  id: string;
+  title: string;
+  parentId: string | null;
+}
+
 type FolderFormDialogProps =
-  | { mode: "create"; parentOptions: ParentOption[]; folder?: undefined }
-  | { mode: "edit"; parentOptions: ParentOption[]; folder: FolderRecord };
+  | {
+      mode: "create";
+      parentOptions: ParentOption[];
+      folder?: undefined;
+      /** Controlled use: render no trigger and let the caller open it. */
+      open?: boolean;
+      onOpenChange?: (open: boolean) => void;
+      onCreated?: (folder: CreatedFolder) => void;
+    }
+  | {
+      mode: "edit";
+      parentOptions: ParentOption[];
+      folder: FolderRecord;
+      open?: undefined;
+      onOpenChange?: undefined;
+      onCreated?: undefined;
+    };
 
 export function FolderFormDialog(props: FolderFormDialogProps) {
   const t = useTranslations("Admin");
-  const [open, setOpen] = useState(false);
-  const { mode, folder } = props;
+  const [ownOpen, setOwnOpen] = useState(false);
+  const { mode, folder, onCreated } = props;
+  const controlled = props.open !== undefined;
+  const open = controlled ? props.open : ownOpen;
+  const setOpen = (next: boolean) => {
+    if (controlled) props.onOpenChange?.(next);
+    else setOwnOpen(next);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {mode === "create" ? (
+      {controlled ? null : mode === "create" ? (
         <DialogTrigger
           render={
             <Button
@@ -89,6 +116,7 @@ export function FolderFormDialog(props: FolderFormDialogProps) {
         <FolderForm
           folder={folder}
           parentOptions={props.parentOptions}
+          onCreated={onCreated}
           onDone={() => setOpen(false)}
         />
       </DialogContent>
@@ -99,10 +127,12 @@ export function FolderFormDialog(props: FolderFormDialogProps) {
 function FolderForm({
   folder,
   parentOptions,
+  onCreated,
   onDone,
 }: {
   folder?: FolderRecord;
   parentOptions: ParentOption[];
+  onCreated?: (folder: CreatedFolder) => void;
   onDone: () => void;
 }) {
   const t = useTranslations("Admin");
@@ -145,6 +175,13 @@ function FolderForm({
         return;
       }
       toast.success(t(folder ? "folderUpdated" : "folderCreated"));
+      if (!folder && result.data) {
+        onCreated?.({
+          id: result.data.id,
+          title: input.title.trim(),
+          parentId: input.parentId,
+        });
+      }
       onDone();
     });
   }

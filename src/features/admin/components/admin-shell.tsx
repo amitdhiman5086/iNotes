@@ -15,6 +15,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ADMIN_TABS, ROUTES } from "@/config/constants";
 import type { AdminDashboardData } from "@/features/admin/dashboard-data";
+import { toFolderOptions } from "@/features/admin/studio/meta";
 
 export async function AdminShell({ notes, folders }: AdminDashboardData) {
   const [t, tCommon] = await Promise.all([
@@ -63,7 +64,10 @@ export async function AdminShell({ notes, folders }: AdminDashboardData) {
           className="space-y-4"
         >
           {notes ? (
-            <AdminInventory notes={notes} />
+            <AdminInventory
+              notes={notes}
+              folderOptions={toFolderOptions(folders ?? [])}
+            />
           ) : (
             <Card>
               <CardHeader>

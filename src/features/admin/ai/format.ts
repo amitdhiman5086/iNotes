@@ -7,12 +7,8 @@ import {
   NOTE_LIMITS,
   type AiFormatErrorCode,
 } from "@/config/constants";
-import {
-  getOpenRouterConfig,
-  requestChatCompletion,
-} from "@/features/admin/ai/openrouter";
-import { parseModelBlocks } from "@/features/admin/ai/parse";
-import { buildAiFormatMessages } from "@/features/admin/ai/prompt";
+import { formatNotes } from "@/features/admin/ai/format-notes";
+import { getOpenRouterConfig } from "@/features/admin/ai/openrouter";
 import { getOwnerSession } from "@/lib/supabase/server";
 
 const requestSchema = z.strictObject({
@@ -92,14 +88,9 @@ export async function handleAiFormat(
     }
   }
 
-  const completion = await requestChatCompletion(
-    config,
-    buildAiFormatMessages(parsed.data, catalog),
-  );
-  if (!completion.ok) return fail(completion.error);
-
-  const result = parseModelBlocks(completion.content, registry, blockTypes);
-  if (!result.ok) return fail("invalidModelOutput");
-
-  return NextResponse.json({ blocks: result.blocks });
+  const result = await formatNotes(config, registry, {
+    ...parsed.data,
+    ...(blockTypes ? { blockTypes } : {}),
+  });
+  return result.ok ? NextResponse.json(result.body) : fail(result.error);
 }

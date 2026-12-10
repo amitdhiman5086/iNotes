@@ -51,9 +51,9 @@ export function DeleteNoteButton({
         render={
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="min-w-[96px] justify-center"
+            className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
           />
         }
       >
