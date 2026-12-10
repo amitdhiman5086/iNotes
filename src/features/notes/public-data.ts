@@ -31,7 +31,10 @@ export async function withThumbnails(
 ): Promise<NoteSummary[]> {
   if (notes.length === 0) return notes;
   const thumbnails = await settle(
-    () => listPublishedNoteThumbnails(client),
+    () => listPublishedNoteThumbnails(
+        client,
+        notes.map((note) => note.id)
+      ),
     new Map<string, NoteThumbnail>()
   );
   return notes.map((note) => {

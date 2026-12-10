@@ -76,11 +76,13 @@ export async function listPublishedNotes(
 }
 
 export async function listPublishedNoteThumbnails(
-  client: SupabaseClient
+  client: SupabaseClient,
+  ids: readonly string[]
 ): Promise<Map<string, NoteThumbnail>> {
   const { data, error } = await client
     .from(NOTES_TABLE)
     .select("id, blocks")
+    .in("id", ids)
     .eq("status", PUBLISHED)
     .overrideTypes<Pick<NoteRow, "id" | "blocks">[], { merge: false }>();
 
