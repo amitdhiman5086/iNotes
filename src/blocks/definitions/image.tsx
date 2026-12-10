@@ -46,14 +46,16 @@ export const imageBlock = defineBlock<ImageProps>({
     const { alt, caption } = block.props;
     return (
       <figure className="space-y-2">
-        {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary https hosts and unknown dimensions */}
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          className="h-auto w-full rounded-lg border border-border"
-        />
+        <div className="aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+          {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary https hosts and unknown dimensions */}
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            className="size-full object-contain"
+          />
+        </div>
         {caption ? (
           <figcaption className="text-sm text-muted-foreground">
             {caption}

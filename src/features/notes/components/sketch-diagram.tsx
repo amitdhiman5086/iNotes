@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
 import type { DiagramNode } from "@/blocks/definitions/arrow-flow";
@@ -7,6 +8,7 @@ interface SketchDiagramProps {
   caption?: string;
   styleMode?: DiagramStyle;
   connected?: boolean;
+  control?: ReactNode;
 }
 
 interface PositionedNode {
@@ -74,6 +76,7 @@ export function SketchDiagram({
   caption,
   styleMode = INOTES_THEME.diagramStyle,
   connected = true,
+  control,
 }: SketchDiagramProps) {
   const t = useTranslations("Diagram");
   if (nodes.length === 0) return null;
@@ -88,13 +91,11 @@ export function SketchDiagram({
 
   return (
     <figure className="@container my-6 min-w-0 rounded-xl border border-border bg-secondary/75 p-4">
-      <figcaption className="mb-3 flex flex-col items-start gap-1 text-xs text-muted-foreground @xs:flex-row @xs:justify-between @xs:gap-2">
+      <figcaption className="mb-3 flex items-start justify-between gap-2">
         <span className="min-w-0 break-normal font-hand text-xl font-bold text-foreground">
           {caption || t("defaultCaption")}
         </span>
-        <span className="shrink-0 whitespace-nowrap @xs:pt-1 @xs:text-right font-mono text-xs">
-          {isSketch ? t("sketchBadge") : t("technicalBadge")}
-        </span>
+        {control}
       </figcaption>
 
       <svg

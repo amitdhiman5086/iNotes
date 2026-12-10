@@ -48,15 +48,15 @@
   },
   "NoteReader": {
     "loading": "Loading note...",
-    "allNotes": "All notes",
+    "backToLibrary": "Back to library",
+    "backToSeries": "Back to {series}",
+    "libraryLabel": "Library",
     "diagramStyleAria": "Diagram style",
     "sketchMode": "Sketch",
     "technicalMode": "Technical"
   },
   "Diagram": {
     "defaultCaption": "Visual Flow",
-    "sketchBadge": "Sketch SVG",
-    "technicalBadge": "Technical SVG",
     "defaultAriaLabel": "Flow diagram with {count} steps",
     "boxesAriaLabel": "Sketch with {count} boxes"
   },
