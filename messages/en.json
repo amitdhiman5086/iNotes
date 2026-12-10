@@ -4,6 +4,7 @@
     "description": "Personal handwritten-style study notes and live boxes-and-arrows diagrams in your own words."
   },
   "Common": {
+    "skipToContent": "Skip to main content",
     "appName": "iNotes",
     "copyShareLink": "Copy share link",
     "copied": "Copied",

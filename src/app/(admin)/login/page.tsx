@@ -86,7 +86,7 @@ export default async function LoginPage({
   const t = await getTranslations("Login");
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-10">
+    <main id="main" className="flex flex-1 items-center justify-center px-4 py-10">
       <Suspense
         fallback={
           <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
