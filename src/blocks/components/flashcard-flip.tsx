@@ -22,8 +22,8 @@ function Face({
     <div
       aria-hidden={!visible || undefined}
       inert={!visible}
-      style={getMotionStyle("fast")}
-      className={`col-start-1 row-start-1 space-y-2 rounded-xl border border-border p-5 text-base leading-relaxed transition-opacity [backface-visibility:hidden] motion-reduce:transition-none motion-reduce:[backface-visibility:visible] ${
+      style={getMotionStyle("sheet", "inOut")}
+      className={`col-start-1 row-start-1 space-y-2 rounded-xl border border-border p-5 text-base leading-relaxed transition-opacity [backface-visibility:hidden] motion-reduce:[backface-visibility:visible] ${
         back
           ? "[transform:rotateY(180deg)] motion-reduce:[transform:none]"
           : ""
@@ -51,7 +51,7 @@ export function FlashcardFlip({
     <div className="space-y-3">
       <div className="[perspective:1200px]">
         <div
-          style={getMotionStyle("base")}
+          style={getMotionStyle("sheet", "inOut")}
           className={`grid transition-transform [transform-style:preserve-3d] motion-reduce:transition-none motion-reduce:[transform:none] ${
             revealed ? "[transform:rotateY(180deg)]" : ""
           }`}

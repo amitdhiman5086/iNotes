@@ -51,7 +51,7 @@ export function FolderBrowseView({
                 {index > 0 ? <Separator /> : null}
                 <Link
                   href={getFolderPath(child.slug)}
-                  className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors duration-150 hover:bg-secondary/55 sm:px-6"
+                  className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors duration-150 hover:bg-secondary/55 active:bg-secondary sm:px-6"
                 >
                   <span className="font-hand text-2xl font-bold text-foreground group-hover:text-primary">
                     {child.title}

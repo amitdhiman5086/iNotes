@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { ALL_TOPICS_KEY, ROUTES } from "@/config/constants";
-import { INOTES_THEME } from "@/config/theme";
+import { getMotionTransition } from "@/config/theme";
 import { verifyAdminTrigger } from "@/features/admin/actions/verify-admin-trigger";
 import { NoteListItem } from "@/features/notes/components/note-list-item";
 import type { NoteSummary } from "@/features/notes/types";
@@ -105,7 +105,7 @@ export function LibraryFilterList({ notes }: { notes: NoteSummary[] }) {
                 type="button"
                 onClick={() => setSelectedTopic(topic)}
                 aria-pressed={active}
-                className={`relative rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
+                className={`relative rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-(--dur-fast) ${
                   active
                     ? "border-primary text-primary-foreground"
                     : "border-border bg-secondary/70 text-foreground hover:bg-secondary"
@@ -114,10 +114,7 @@ export function LibraryFilterList({ notes }: { notes: NoteSummary[] }) {
                 {active ? (
                   <motion.span
                     layoutId="active-topic-pill"
-                    transition={{
-                      duration: INOTES_THEME.motion.fastMs / 1000,
-                      ease: INOTES_THEME.motion.ease,
-                    }}
+                    transition={getMotionTransition("fast", "inOut")}
                     className="absolute inset-0 rounded-full bg-primary"
                   />
                 ) : null}

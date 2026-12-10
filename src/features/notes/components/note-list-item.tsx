@@ -9,7 +9,7 @@ export function NoteListItem({ note }: { note: NoteSummary }) {
   return (
     <Link
       href={getNotePath(note.slug)}
-      className="group block px-5 py-5 transition-colors duration-150 hover:bg-secondary/55 sm:px-6"
+      className="group block px-5 py-5 transition-colors duration-150 hover:bg-secondary/55 active:bg-secondary sm:px-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1.5">
@@ -31,7 +31,7 @@ export function NoteListItem({ note }: { note: NoteSummary }) {
             {toIsoDate(note.publishedAt ?? note.updatedAt)}
           </span>
           <ArrowRight
-            className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+            className="size-4"
             strokeWidth={1.75}
           />
         </div>
