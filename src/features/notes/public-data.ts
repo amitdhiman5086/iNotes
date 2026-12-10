@@ -9,9 +9,10 @@ import { buildFolderTree } from "@/features/folders/tree";
 import type { FolderRecord, FolderTreeNode } from "@/features/folders/types";
 import {
   getPublishedNoteBySlug,
+  listPublishedNoteThumbnails,
   listPublishedNotes,
 } from "@/features/notes/queries";
-import type { NoteRecord, NoteSummary } from "@/features/notes/types";
+import type { NoteRecord, NoteSummary, NoteThumbnail } from "@/features/notes/types";
 
 export async function settle<T, F>(
   fn: () => Promise<T>,
@@ -22,6 +23,24 @@ export async function settle<T, F>(
   } catch {
     return fallback;
   }
+}
+
+export async function withThumbnails(
+  client: SupabaseClient,
+  notes: NoteSummary[]
+): Promise<NoteSummary[]> {
+  if (notes.length === 0) return notes;
+  const thumbnails = await settle(
+    () => listPublishedNoteThumbnails(
+        client,
+        notes.map((note) => note.id)
+      ),
+    new Map<string, NoteThumbnail>()
+  );
+  return notes.map((note) => {
+    const thumbnail = thumbnails.get(note.id);
+    return thumbnail ? { ...note, thumbnail } : note;
+  });
 }
 
 export interface PublicLibrary {
@@ -51,7 +70,7 @@ export async function loadPublicLibrary(
   );
 
   return {
-    notes: filterReachableNotes(notes, reachable),
+    notes: await withThumbnails(client, filterReachableNotes(notes, reachable)),
     folders,
     series,
   };

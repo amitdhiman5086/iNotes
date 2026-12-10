@@ -92,6 +92,8 @@ function renderWithIntl(element: React.ReactElement) {
   );
 }
 
+const NOW = "2026-12-10T10:00:00Z";
+
 describe("FolderBreadcrumbs", () => {
   it("links ancestors and renders the current folder as plain text", () => {
     const html = renderWithIntl(
@@ -106,27 +108,30 @@ describe("FolderBreadcrumbs", () => {
 });
 
 describe("FolderBrowseView", () => {
-  it("shows the Series badge and chapter links for a root folder", () => {
+  it("links chapters for a root folder without a Series eyebrow", () => {
     const html = renderWithIntl(
       createElement(FolderBrowseView, {
         trail: [SERIES],
         chapters: [CH_A],
         notes: [],
+        now: NOW,
       })
     );
-    expect(html).toContain(enMessages.Folders.seriesLabel);
+    expect(html).not.toContain("Series");
     expect(html).toContain(`href="${getFolderPath("ch-a")}"`);
   });
 
-  it("shows the Chapter badge and empty state for an empty chapter", () => {
+  it("shows the sketch empty state with a way back for an empty chapter", () => {
     const html = renderWithIntl(
       createElement(FolderBrowseView, {
         trail: [SERIES, CH_A],
         chapters: [],
         notes: [],
+        now: NOW,
       })
     );
-    expect(html).toContain(enMessages.Folders.chapterLabel);
+    expect(html).not.toContain("Chapter<");
+    expect(html).toContain(`href="${ROUTES.home}"`);
     expect(html).toContain(enMessages.Folders.emptyTitle);
   });
 });

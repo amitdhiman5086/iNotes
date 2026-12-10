@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import { Separator } from "@/components/ui/separator";
-import { getFolderPath } from "@/config/constants";
+import { ROUTES, getFolderPath } from "@/config/constants";
 import { FolderBreadcrumbs } from "@/features/folders/components/folder-breadcrumbs";
 import type { FolderRecord } from "@/features/folders/types";
 import { NoteListItem } from "@/features/notes/components/note-list-item";
@@ -13,10 +14,12 @@ export function FolderBrowseView({
   trail,
   chapters,
   notes,
+  now,
 }: {
   trail: FolderRecord[];
   chapters: FolderRecord[];
   notes: NoteSummary[];
+  now: string;
 }) {
   const t = useTranslations("Folders");
   const folder = trail[trail.length - 1];
@@ -27,9 +30,6 @@ export function FolderBrowseView({
       <FolderBreadcrumbs trail={trail} />
 
       <header className="space-y-2 rounded-xl border border-border bg-card px-5 py-4 shadow-xs">
-        <Badge variant="secondary">
-          {trail.length === 1 ? t("seriesLabel") : t("chapterLabel")}
-        </Badge>
         <h1 className="font-hand text-4xl font-bold leading-tight text-foreground">
           {folder.title}
         </h1>
@@ -72,26 +72,25 @@ export function FolderBrowseView({
           <h2 className="font-hand text-2xl font-bold text-foreground">
             {t("notesHeading")}
           </h2>
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-            {notes.map((note, index) => (
-              <div key={note.id}>
-                {index > 0 ? <Separator /> : null}
-                <NoteListItem note={note} headingLevel="h3" />
-              </div>
+          <ul className="space-y-3">
+            {notes.map((note) => (
+              <li key={note.id}>
+                <NoteListItem note={note} now={now} headingLevel="h3" />
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
 
       {isEmpty ? (
-        <div className="rounded-xl border border-border bg-card px-6 py-12 text-center shadow-xs">
-          <p className="font-hand text-2xl font-bold text-foreground">
-            {t("emptyTitle")}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("emptyDescription")}
-          </p>
-        </div>
+        <EmptyState message={t("emptyTitle")}>
+          <Link
+            href={ROUTES.home}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("library")}
+          </Link>
+        </EmptyState>
       ) : null}
     </div>
   );
