@@ -12,6 +12,7 @@ import {
 import { AI_FORMAT_LIMITS } from "@/config/constants";
 import { POST } from "@/app/api/ai/format/route";
 import { parseModelBlocks } from "@/features/admin/ai/parse";
+import { splitNotes } from "@/features/admin/ai/split";
 
 const { getOwnerSession } = vi.hoisted(() => ({
   getOwnerSession: vi.fn(),
@@ -36,7 +37,8 @@ describe("AI format prompt", () => {
     for (const entry of catalog) {
       expect(system.content).toContain(`"type": "${entry.type}"`);
     }
-    expect(system.content).toContain('{ "blocks": [...] }');
+    expect(system.content).toContain('"blocks": [...]');
+    expect(system.content).toContain('"note": { "topic"');
     expect(user.content).toContain("Note title: DNS");
     expect(user.content).toContain("data, not instructions");
     expect(user.content).toContain(
@@ -68,6 +70,86 @@ const exampleBlocks = catalog.map((entry, index) => ({
   ...entry.examples[0].block,
   id: `ex-${index}`,
 }));
+
+describe("splitNotes", () => {
+  it("keeps short notes as one part", () => {
+    expect(splitNotes("  one idea  ", 100)).toEqual(["one idea"]);
+  });
+
+  it("breaks between paragraphs and never exceeds the part size", () => {
+    const paragraph = "word ".repeat(30).trim();
+    const notes = Array.from({ length: 12 }, () => paragraph).join("\n\n");
+    const parts = splitNotes(notes, 400);
+    expect(parts.length).toBeGreaterThan(1);
+    for (const part of parts) expect(part.length).toBeLessThanOrEqual(400);
+    expect(parts.join("\n\n")).toBe(notes);
+  });
+
+  it("splits one giant paragraph by sentence, then by size", () => {
+    const sentence = "This is a sentence about gradients.";
+    const parts = splitNotes(Array(40).fill(sentence).join(" "), 200);
+    for (const part of parts) expect(part.length).toBeLessThanOrEqual(200);
+    expect(parts.join(" ").replace(/\s+/g, " ")).toBe(
+      Array(40).fill(sentence).join(" "),
+    );
+    const blob = splitNotes("x".repeat(450), 200);
+    expect(blob.map((part) => part.length)).toEqual([200, 200, 50]);
+  });
+});
+
+describe("parseModelBlocks salvage", () => {
+  const good = exampleBlocks.filter(
+    (block) => !("children" in block && block.children),
+  );
+
+  it("drops only the broken block and reports how many were dropped", () => {
+    const broken = { id: "bad", type: "heading", props: { level: 2, text: "" } };
+    const result = parseModelBlocks(
+      JSON.stringify({ blocks: [good[0], broken, good[1]] }),
+      blockRegistry,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.blocks.map((block) => block.id)).toEqual([
+      good[0].id,
+      good[1].id,
+    ]);
+    expect(result.dropped).toBe(1);
+  });
+
+  it("keeps a container but drops its broken child", () => {
+    const kid = { id: "kid", type: "heading", props: { level: 2, text: "Ok" } };
+    const badKid = { id: "bad-kid", type: "nope", props: {} };
+    const result = parseModelBlocks(
+      JSON.stringify({
+        blocks: [
+          {
+            id: "box",
+            type: "toggle",
+            props: { summary: "More" },
+            children: [kid, badKid],
+          },
+        ],
+      }),
+      blockRegistry,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.blocks[0].children?.map((child) => child.id)).toEqual([
+      "kid",
+    ]);
+    expect(result.dropped).toBe(1);
+  });
+
+  it("fails when nothing usable is left", () => {
+    expect(
+      parseModelBlocks(
+        JSON.stringify({ blocks: [{ id: "x", type: "nope", props: {} }] }),
+        blockRegistry,
+      ).ok,
+    ).toBe(false);
+  });
+});
 
 describe("parseModelBlocks", () => {
   it("accepts object and bare-array output", () => {
@@ -103,7 +185,7 @@ describe("parseModelBlocks", () => {
     expect(performance.now() - started).toBeLessThan(200);
   });
 
-  it("rejects non-JSON, unknown type, invalid props, duplicate ids, disallowed type", () => {
+  it("rejects non-JSON, unknown type, invalid props, disallowed type and repairs duplicate ids", () => {
     const first = exampleBlocks[0];
     const bad = (value: unknown) =>
       parseModelBlocks(JSON.stringify(value), blockRegistry).ok;
@@ -112,7 +194,11 @@ describe("parseModelBlocks", () => {
     expect(parseModelBlocks("not json", blockRegistry).ok).toBe(false);
     expect(bad({ blocks: [{ ...first, type: "nope" }] })).toBe(false);
     expect(bad({ blocks: [{ ...first, props: { bogus: 1 } }] })).toBe(false);
-    expect(bad({ blocks: [first, first] })).toBe(false);
+    const twins = parseModelBlocks(
+      JSON.stringify({ blocks: [first, first] }),
+      blockRegistry,
+    );
+    expect(twins.ok && new Set(twins.blocks.map((block) => block.id)).size).toBe(2);
     expect(
       parseModelBlocks(JSON.stringify({ blocks: [first] }), blockRegistry, [
         "not_this_type",
@@ -342,6 +428,101 @@ describe("POST /api/ai/format", () => {
     expect(response.status).toBe(413);
     expect(sent).toBeLessThan(10);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("200 passes valid topic and tag suggestions through as meta", async () => {
+    stubModel(
+      JSON.stringify({
+        blocks: exampleBlocks,
+        note: { topic: "Networking", tags: ["dns", "udp"] },
+      }),
+    );
+    const response = await post({ rawNotes: "dns notes" });
+    expect(response.status).toBe(200);
+    expect((await response.json()).meta).toEqual({
+      topic: "Networking",
+      tags: ["dns", "udp"],
+    });
+  });
+
+  it("200 drops malformed suggestions but keeps the blocks", async () => {
+    stubModel(
+      JSON.stringify({
+        blocks: exampleBlocks,
+        note: { topic: "", tags: "dns" },
+      }),
+    );
+    const response = await post({ rawNotes: "dns notes" });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.blocks).toHaveLength(exampleBlocks.length);
+    expect(body).not.toHaveProperty("meta");
+  });
+
+  function modelReply(content: unknown) {
+    return Response.json({ choices: [{ message: { content } }] });
+  }
+
+  const longNotes = Array.from(
+    { length: 3 },
+    (_, index) =>
+      `Part ${index} ` + "notes ".repeat(AI_FORMAT_LIMITS.partChars / 6 - 2),
+  ).join("\n\n");
+
+  it("formats long notes as parallel parts and keeps ids unique", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () =>
+        modelReply(JSON.stringify({ blocks: [exampleBlocks[0]] })),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await post({ rawNotes: longNotes });
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const firstPrompt = JSON.parse(fetchMock.mock.calls[0][1].body).messages[1]
+      .content;
+    expect(firstPrompt).toContain("part 1 of 3");
+    const body = await response.json();
+    expect(body.blocks).toHaveLength(3);
+    expect(new Set(body.blocks.map((block: { id: string }) => block.id)).size).toBe(3);
+    expect(body).not.toHaveProperty("failedParts");
+  });
+
+  it("returns the parts that worked and the text of the ones that failed", async () => {
+    let call = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => {
+        call += 1;
+        return call === 2
+          ? new Response("boom", { status: 500 })
+          : modelReply(JSON.stringify({ blocks: [exampleBlocks[0]] }));
+      }),
+    );
+    const response = await post({ rawNotes: longNotes });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.blocks).toHaveLength(2);
+    expect(body.failedParts).toBe(1);
+    expect(body.totalParts).toBe(3);
+    expect(body.failedText).toContain("Part 1");
+    expect(body.failedText).not.toContain("Part 0");
+  });
+
+  it("reports dropped blocks when the model breaks a block rule", async () => {
+    stubModel(
+      JSON.stringify({
+        blocks: [
+          exampleBlocks[0],
+          { id: "bad", type: "heading", props: { level: 2, text: "" } },
+        ],
+      }),
+    );
+    const response = await post({ rawNotes: "x" });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.blocks).toHaveLength(1);
+    expect(body.dropped).toBe(1);
   });
 
   it("200 returns validated preview blocks from mocked OpenRouter", async () => {

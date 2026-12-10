@@ -18,11 +18,21 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { ROUTES, getAdminNotePath, getNotePath } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
+import {
+  FolderFormDialog,
+  type ParentOption,
+} from "@/features/admin/components/folder-form-dialog";
 import { SeedStarterButton } from "@/features/admin/components/seed-starter-button";
 import { setNotePublished } from "@/features/notes/actions";
 import type { NoteStatus, NoteSummary } from "@/features/notes/types";
 
-export function AdminInventory({ notes: savedNotes }: { notes: NoteSummary[] }) {
+export function AdminInventory({
+  notes: savedNotes,
+  folderOptions = [],
+}: {
+  notes: NoteSummary[];
+  folderOptions?: ParentOption[];
+}) {
   const t = useTranslations("Admin");
   const tCommon = useTranslations("Common");
   const [notes, setOptimisticStatus] = useOptimistic(
@@ -76,17 +86,20 @@ export function AdminInventory({ notes: savedNotes }: { notes: NoteSummary[] }) 
             })}
           </CardDescription>
         </div>
-        <Link
-          href={ROUTES.adminNew}
-          className={buttonVariants({
-            variant: "outline",
-            size: "sm",
-            className: "min-w-[110px] justify-center",
-          })}
-        >
-          <Plus className="size-4" strokeWidth={1.75} />
-          {t("newNote")}
-        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <FolderFormDialog mode="create" parentOptions={folderOptions} />
+          <Link
+            href={ROUTES.adminNew}
+            className={buttonVariants({
+              variant: "default",
+              size: "sm",
+              className: "min-w-[110px] justify-center",
+            })}
+          >
+            <Plus className="size-4" strokeWidth={1.75} />
+            {t("newNote")}
+          </Link>
+        </div>
       </CardHeader>
       <CardContent className="space-y-0 px-0">
         {notes.length === 0 ? (

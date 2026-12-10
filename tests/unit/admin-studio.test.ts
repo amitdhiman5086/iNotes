@@ -22,6 +22,8 @@ import {
   saveNote,
 } from "@/features/notes/actions";
 import {
+  insertFolderOption,
+  joinTags,
   metaFromNote,
   nextSlug,
   parseTags,
@@ -36,7 +38,7 @@ import { AI_FORMAT_ERRORS } from "@/config/constants";
 import enMessages from "../../messages/en.json";
 import { createTryChange, withOptional } from "@/blocks/editors/fields";
 import { headingPropsSchema } from "@/blocks/definitions/heading";
-import { BlockListEditor } from "@/features/admin/components/studio/block-list-editor";
+import { BlockCanvas } from "@/features/admin/components/studio/block-canvas";
 import { renderWithIntl } from "./admin-login-helper";
 import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
 
@@ -321,6 +323,11 @@ describe("block reorder/delete reducer", () => {
     expect(studioReducer([a, b], { type: "update", block: edited })[1]).toBe(edited);
   });
 
+  it("set replaces the whole list by reference, which AI undo relies on", () => {
+    const next = [b];
+    expect(studioReducer([a, b], { type: "set", blocks: next })).toBe(next);
+  });
+
   it("seeds valid props for every registered block type", () => {
     for (const definition of blockRegistry.list()) {
       const block = createDefaultBlock(blockRegistry, definition.type);
@@ -421,10 +428,34 @@ describe("nested container ops", () => {
   });
 });
 
-describe("container block card", () => {
-  it("lists child editors and a leaf-only add select", () => {
+const canvasProps = {
+  activeId: null,
+  onActiveChange: () => undefined,
+  onOpenAi: () => undefined,
+  dispatch: () => undefined,
+};
+
+describe("block canvas", () => {
+  it("renders inactive blocks as rendered previews that open on click", () => {
     const markup = renderWithIntl(
-      createElement(BlockListEditor, {
+      createElement(BlockCanvas, {
+        ...canvasProps,
+        blocks: [heading("top") as BlockInstance],
+      })
+    );
+    expect(markup).toContain('role="button"');
+    expect(markup).toContain(
+      enMessages.Studio.editBlockAria.replace("{label}", enMessages.Blocks.typeHeading)
+    );
+    expect(markup).not.toContain("Heading text");
+    expect(markup).toContain(enMessages.Studio.addBlock);
+  });
+
+  it("shows the active container's editor, child editors and a leaf-only add select", () => {
+    const markup = renderWithIntl(
+      createElement(BlockCanvas, {
+        ...canvasProps,
+        activeId: "p",
         blocks: [
           {
             id: "p",
@@ -434,24 +465,32 @@ describe("container block card", () => {
           },
           heading("top") as BlockInstance,
         ],
-        dispatch: () => undefined,
       })
     );
     expect(markup).toContain(enMessages.Studio.childBlocksLegend);
     expect(markup).toContain(enMessages.Studio.addChildBlockAria);
     expect(markup).not.toContain(enMessages.Studio.childBlocksEmpty);
-    expect(markup.match(/Heading text/g)).toHaveLength(2);
-    expect(markup.match(enMessages.Studio.addChildBlockAria)).toHaveLength(1);
+    expect(markup).toContain(enMessages.Studio.doneEditing);
+    expect(markup.match(/Heading text/g)).toHaveLength(1);
   });
 
-  it("shows the empty state for a container without children", () => {
+  it("shows the empty state for an active container without children", () => {
     const markup = renderWithIntl(
-      createElement(BlockListEditor, {
+      createElement(BlockCanvas, {
+        ...canvasProps,
+        activeId: "p",
         blocks: [{ id: "p", type: "toggle", props: { summary: "More" } }],
-        dispatch: () => undefined,
       })
     );
     expect(markup).toContain(enMessages.Studio.childBlocksEmpty);
+  });
+
+  it("invites the owner to start with AI when the note is empty", () => {
+    const markup = renderWithIntl(
+      createElement(BlockCanvas, { ...canvasProps, blocks: [] })
+    );
+    expect(markup).toContain(enMessages.Studio.canvasEmptyTitle);
+    expect(markup).toContain(enMessages.Studio.canvasEmptyAiAction);
   });
 });
 
@@ -504,7 +543,35 @@ describe("slug follows title until edited", () => {
   });
 });
 
+describe("insertFolderOption", () => {
+  const options = [
+    { id: "a", title: "A", depth: 0 },
+    { id: "a1", title: "A1", depth: 1 },
+    { id: "b", title: "B", depth: 0 },
+  ];
+
+  it("appends a root folder at depth 0", () => {
+    expect(
+      insertFolderOption(options, { id: "c", title: "C", parentId: null }).at(-1)
+    ).toEqual({ id: "c", title: "C", depth: 0 });
+  });
+
+  it("places a child after its parent's subtree, one level deeper", () => {
+    const next = insertFolderOption(options, {
+      id: "a2",
+      title: "A2",
+      parentId: "a",
+    });
+    expect(next.map((option) => option.id)).toEqual(["a", "a1", "a2", "b"]);
+    expect(next[2].depth).toBe(1);
+  });
+});
+
 describe("note meta draft", () => {
+  it("joins tags so parseTags round-trips them", () => {
+    expect(parseTags(joinTags(["dns", "udp"]))).toEqual(["dns", "udp"]);
+  });
+
   it("parses comma separated tags and maps the folder sentinel", () => {
     expect(parseTags(" a, b ,, c ")).toEqual(["a", "b", "c"]);
     const input = toMetaInput({
@@ -575,6 +642,51 @@ describe("AI Assist response handling", () => {
     expect(parseAiFormatResponse(null)).toEqual({
       ok: false,
       error: "aiErrorUnknown",
+    });
+  });
+
+  it("keeps valid meta suggestions and drops malformed ones", () => {
+    const withMeta = parseAiFormatResponse({
+      blocks: [heading("a", "ai")],
+      meta: { topic: "Networking", tags: ["dns", "dns", "udp"] },
+    });
+    expect(withMeta.ok && withMeta.meta).toEqual({
+      topic: "Networking",
+      tags: ["dns", "udp"],
+    });
+    const badMeta = parseAiFormatResponse({
+      blocks: [heading("a", "ai")],
+      meta: { topic: 42 },
+    });
+    expect(badMeta.ok).toBe(true);
+    expect(badMeta.ok && badMeta.meta).toBeUndefined();
+  });
+
+  it("reads partial-result counts and the failed text", () => {
+    const partial = parseAiFormatResponse({
+      blocks: [heading("a", "ai")],
+      dropped: 2,
+      failedParts: 1,
+      totalParts: 3,
+      failedText: "part two",
+    });
+    expect(partial).toMatchObject({
+      ok: true,
+      dropped: 2,
+      failedParts: 1,
+      totalParts: 3,
+      failedText: "part two",
+    });
+    const clean = parseAiFormatResponse({
+      blocks: [heading("a", "ai")],
+      dropped: -1,
+      failedText: "ignored",
+    });
+    expect(clean).toMatchObject({
+      dropped: 0,
+      failedParts: 0,
+      totalParts: 1,
+      failedText: "",
     });
   });
 });

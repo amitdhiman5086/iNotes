@@ -184,7 +184,7 @@ create table public.notes (
 
 ### Internal AI Assist (`src/features/admin/ai/` + `src/app/api/ai/format/route.ts`)
 
-- `POST /api/ai/format` requires an owner session (`getOwnerSession()`, `getUser()`), sends raw notes, `getAiBlockCatalog()`, and the anti-slop rules to OpenRouter, and returns `{ blocks }` validated by `validateBlocksForWrite`. It is preview only: it never saves.
+- `POST /api/ai/format` requires an owner session (`getOwnerSession()`, `getUser()`), sends raw notes, `getAiBlockCatalog()`, and the anti-slop rules to OpenRouter, and returns `{ blocks, meta?, dropped?, failedParts?, totalParts?, failedText? }`. Notes longer than `AI_FORMAT_LIMITS.partChars` are split at paragraph breaks and formatted in parallel (`features/admin/ai/format-notes.ts`). Each block is validated with `validateBlocksForWrite` on its own, so a bad block is dropped and counted instead of failing the reply; failed parts come back as `failedText` for a one-click retry. Optional `meta` (`topic`, `tags`) suggestions are dropped if malformed. It never saves: the Studio appends the blocks, fills only an empty topic or empty tags, and offers one-step Undo until the owner edits again.
 - Request: JSON `{ rawNotes, title?, blockTypes? }` (strict). Errors are `{ error }` codes only: `unauthorized` 401, `invalidRequest` 400, `payloadTooLarge` 413, `aiUnavailable` 503, `invalidModelOutput` 422, `upstreamFailed` 502, `upstreamTimeout` 504. Upstream text and the API key never reach the response.
 
 ---

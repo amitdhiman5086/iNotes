@@ -36,6 +36,10 @@ export function parseTags(text: string): string[] {
     .filter((tag) => tag !== "");
 }
 
+export function joinTags(tags: readonly string[]): string {
+  return tags.join(", ");
+}
+
 export function toMetaInput(draft: NoteMetaDraft): NoteMetaInput {
   return {
     title: draft.title,
@@ -59,7 +63,7 @@ export function metaFromNote(
     slug: note.slug,
     slugTouched: true,
     topic: note.topic,
-    tags: note.tags.join(", "),
+    tags: joinTags(note.tags),
     folderId: note.folderId ?? FOLDER_PARENT_NONE_VALUE,
     published: note.status === "published",
   };
@@ -69,4 +73,28 @@ export function toFolderOptions(folders: readonly FolderRecord[]): FolderOption[
   return flattenFolderTree(buildFolderTree(folders)).map(
     ({ folder, depth }) => ({ id: folder.id, title: folder.title, depth })
   );
+}
+
+/**
+ * Adds a just-created folder to the flattened picker list, right after its
+ * parent's subtree (or at the end for a root folder).
+ */
+export function insertFolderOption(
+  options: readonly FolderOption[],
+  folder: { id: string; title: string; parentId: string | null }
+): FolderOption[] {
+  const parentIndex = folder.parentId
+    ? options.findIndex((option) => option.id === folder.parentId)
+    : -1;
+  if (parentIndex === -1) {
+    return [...options, { id: folder.id, title: folder.title, depth: 0 }];
+  }
+  const depth = options[parentIndex].depth + 1;
+  let at = parentIndex + 1;
+  while (at < options.length && options[at].depth >= depth) at += 1;
+  return [
+    ...options.slice(0, at),
+    { id: folder.id, title: folder.title, depth },
+    ...options.slice(at),
+  ];
 }

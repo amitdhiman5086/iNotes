@@ -15,7 +15,8 @@ export type StudioAction =
   | { type: "update"; block: BlockInstance }
   | { type: "move"; id: string; direction: -1 | 1 }
   | { type: "remove"; id: string }
-  | { type: "insertMany"; blocks: readonly BlockInstance[] };
+  | { type: "insertMany"; blocks: readonly BlockInstance[] }
+  | { type: "set"; blocks: BlockInstance[] };
 
 function reId(
   blocks: readonly BlockInstance[],
@@ -78,6 +79,8 @@ export function studioReducer(
         : planInsert(state, [action.block]).blocks;
     case "insertMany":
       return planInsert(state, action.blocks).blocks;
+    case "set":
+      return action.blocks;
     case "update":
       return replaceBlock(state, action.block.id, action.block);
     case "remove":

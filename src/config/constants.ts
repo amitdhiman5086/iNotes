@@ -99,6 +99,9 @@ export const BLOCK_ID_PREFIX = "blk_" as const;
 
 export const NOTE_DEFAULT_TOPIC = "General" as const;
 
+/** Media query at which the Studio docks the AI writer beside the canvas. */
+export const STUDIO_DOCKED_AI_QUERY = "(min-width: 1024px)" as const;
+
 export const NOTE_IMAGES_BUCKET = "note-images" as const;
 export const STORAGE_PUBLIC_OBJECT_PREFIX =
   "/storage/v1/object/public" as const;
@@ -114,6 +117,9 @@ export const AI_FORMAT_LIMITS = {
   modelContentMaxChars: 200_000,
   blockTypesMax: 20,
   timeoutMs: 30_000,
+  suggestedTagsMax: 5,
+  /** Long notes are split near this size and formatted in parallel. */
+  partChars: 2_500,
 } as const;
 
 export const AI_FORMAT_ERRORS = {

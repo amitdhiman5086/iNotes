@@ -51,3 +51,10 @@ Every bug, `review-loop` catch, or failed release check gets logged here so futu
 - **What Went Wrong:** `runner` treated `Depends on: #9` as blocked until PR #14 merged into `develop`, leaving independent work idle instead of stacking.
 - **Permanent Rule:** When an `agent-ready` issue depends on an issue with an open PR (`agent-pr-ready`), branch off the open dependency PR's head branch and open a stacked PR (`--base <dep-branch>`). In `close-out`, retarget any open stacked child PRs to the merged PR's base branch before deleting the merged branch.
 - **Enforced In:** `AGENTS.md` + `.agents/skills/runner/SKILL.md` + `.agents/skills/close-out/SKILL.md` + `.agents/skills/groom/SKILL.md`.
+
+### [2026-12-10] Long AI Assist Notes Timed Out or Lost Every Block to One Bad Block
+- **Trigger:** Owner pasted ~13k characters of training notes into the Studio AI writer and got "took too long" and "blocks were not valid" errors.
+- **What Went Wrong:** One model call had to write the whole note (~3k output tokens), so latency swung from 8s to 25s+ against the 30s timeout. And `parseModelBlocks` rejected the whole reply when any single block broke a prop rule (empty text, too-long heading, too many list items).
+- **Permanent Rule:** Split long notes into parts (`AI_FORMAT_LIMITS.partChars`) that run in parallel, salvage valid blocks one by one instead of failing the reply, repair duplicate ids, and report dropped blocks and failed parts (with their text for a one-click retry) instead of erroring.
+- **Enforced In:** `src/features/admin/ai/{split,parse,format-notes}.ts` + `tests/unit/ai-format.test.ts` (splitNotes, salvage, parallel parts, partial failure).
+
