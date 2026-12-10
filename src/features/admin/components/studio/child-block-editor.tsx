@@ -17,19 +17,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BLOCK_NESTING } from "@/config/constants";
-import { INOTES_THEME } from "@/config/theme";
+import { getMotionTransition } from "@/config/theme";
 import { createDefaultBlock } from "@/features/admin/studio/block-factory";
 import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
 import type { StudioAction } from "@/features/admin/studio/reducer";
 
 export const BLOCK_MOTION = {
-  initial: { opacity: 0, y: 6 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6 },
-  transition: {
-    duration: INOTES_THEME.motion.fastMs / 1000,
-    ease: INOTES_THEME.motion.ease,
-  },
+  layout: "position",
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: getMotionTransition("base", "inOut"),
 } as const;
 
 export function blockTypeLabel(
@@ -126,7 +124,7 @@ function BlockList({
   dispatch: Dispatch<StudioAction>;
 }) {
   return (
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} mode="popLayout">
       {blocks.map((block, index) => (
         <motion.div key={block.id} {...BLOCK_MOTION}>
           <BlockCard
@@ -198,7 +196,7 @@ export function ChildBlocks({
   const children = block.children ?? [];
 
   return (
-    <fieldset className="space-y-3 rounded-lg border border-dashed border-border p-3">
+    <fieldset className="relative space-y-3 rounded-lg border border-dashed border-border p-3">
       <legend className="px-1 text-sm font-medium text-muted-foreground">
         {t("childBlocksLegend")}
       </legend>

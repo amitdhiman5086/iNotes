@@ -264,6 +264,38 @@ function AddBlockMenu({
   );
 }
 
+const BULK_STAGGER_S = 0.04;
+
+function useBlockLayoutMotion(
+  blocks: readonly BlockInstance[],
+  activeId: string | null
+) {
+  const orderKey = blocks.map((block) => block.id).join("|");
+  const [seen, setSeen] = useState({
+    orderKey,
+    activeId,
+    count: blocks.length,
+  });
+  const [motionState, setMotionState] = useState<{
+    animateLayout: boolean;
+    staggerFrom: number | null;
+  }>({ animateLayout: false, staggerFrom: null });
+
+  if (seen.orderKey !== orderKey || seen.activeId !== activeId) {
+    setSeen({ orderKey, activeId, count: blocks.length });
+    setMotionState(
+      seen.orderKey !== orderKey
+        ? {
+            animateLayout: true,
+            staggerFrom: blocks.length - seen.count > 1 ? seen.count : null,
+          }
+        : { animateLayout: false, staggerFrom: null }
+    );
+  }
+
+  return motionState;
+}
+
 export function BlockCanvas({
   blocks,
   activeId,
@@ -278,6 +310,10 @@ export function BlockCanvas({
   dispatch: Dispatch<StudioAction>;
 }) {
   const t = useTranslations("Studio");
+  const { animateLayout, staggerFrom } = useBlockLayoutMotion(
+    blocks,
+    activeId
+  );
 
   function handleAdd(block: BlockInstance) {
     dispatch({ type: "add", block });
@@ -305,10 +341,21 @@ export function BlockCanvas({
   }
 
   return (
-    <div className="space-y-2">
-      <AnimatePresence initial={false}>
+    <div className="relative space-y-2">
+      <AnimatePresence initial={false} mode="popLayout">
         {blocks.map((block, index) => (
-          <motion.div key={block.id} {...BLOCK_MOTION}>
+          <motion.div
+            key={block.id}
+            {...BLOCK_MOTION}
+            layout={animateLayout ? "position" : false}
+            transition={{
+              ...BLOCK_MOTION.transition,
+              delay:
+                staggerFrom !== null && index >= staggerFrom
+                  ? (index - staggerFrom) * BULK_STAGGER_S
+                  : 0,
+            }}
+          >
             <CanvasBlock
               block={block}
               index={index}

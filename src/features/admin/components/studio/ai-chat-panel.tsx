@@ -1,23 +1,20 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUp, RotateCcw, Sparkles, Undo2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { NOTE_LIMITS } from "@/config/constants";
-import { INOTES_THEME } from "@/config/theme";
+import { getMotionTransition } from "@/config/theme";
 import type { AiChatMessage } from "@/features/admin/components/studio/use-ai-chat";
 import { cn } from "@/lib/utils";
 
 const MESSAGE_MOTION = {
   initial: { opacity: 0, y: 6 },
   animate: { opacity: 1, y: 0 },
-  transition: {
-    duration: INOTES_THEME.motion.fastMs / 1000,
-    ease: INOTES_THEME.motion.ease,
-  },
+  transition: getMotionTransition("fast"),
 } as const;
 
 function AssistantReply({
@@ -160,11 +157,17 @@ export function AiChatPanel({
   const inputId = useId();
   const hintId = useId();
   const listRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+    if (list) {
+      list.scrollTo({
+        top: list.scrollHeight,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    }
+  }, [messages, reduceMotion]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -199,6 +202,7 @@ export function AiChatPanel({
             <motion.div
               key={message.id}
               {...MESSAGE_MOTION}
+              initial={message.role === "user" ? false : MESSAGE_MOTION.initial}
               className={cn(
                 "flex",
                 message.role === "user" ? "justify-end" : "justify-start"
