@@ -79,6 +79,26 @@ test.describe("smoke", () => {
     expect(errors).toEqual([]);
   });
 
+  test("library shows a note card in the first viewport and / focuses search", async ({
+    page,
+  }) => {
+    await page.goto(ROUTES.home);
+    const firstCard = page
+      .getByRole("region", { name: messages.Library.notesListAria })
+      .getByRole("link")
+      .first();
+    test.skip(
+      (await firstCard.count()) === 0,
+      "No published notes to render a card",
+    );
+    await expect(firstCard).toBeInViewport();
+
+    await page.keyboard.press("/");
+    await expect(
+      page.getByRole("searchbox", { name: messages.Library.searchAria }),
+    ).toBeFocused();
+  });
+
   test("login page has no serious accessibility violations", async ({
     page,
   }) => {
