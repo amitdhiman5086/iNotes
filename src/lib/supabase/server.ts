@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
@@ -7,6 +8,10 @@ import { hasSupabaseEnv, validateSupabaseEnv } from "./auth";
 
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
+  // `partialPrefetching` lets `cookies()` resolve during runtime prerenders,
+  // and Supabase auth reads `Date.now()` for session expiry. `io()` keeps the
+  // auth client out of every prerender so it only runs at request time.
+  await io();
   const { url, anonKey } = validateSupabaseEnv({
     url: process.env.NEXT_PUBLIC_SUPABASE_URL,
     anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
