@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { AdminFolders } from "@/features/admin/components/admin-folders";
 import { AdminInventory } from "@/features/admin/components/admin-inventory";
 import { SignOutButton } from "@/features/admin/components/sign-out-button";
@@ -26,13 +27,16 @@ export async function AdminShell({ notes, folders }: AdminDashboardData) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 shadow-xs">
-        <div>
-          <h1 className="font-hand text-3xl font-bold leading-none text-foreground">
-            {t("title")}
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("description")}
-          </p>
+        <div className="flex items-center gap-3">
+          <LogoMark className="size-10 shrink-0" />
+          <div>
+            <h1 className="font-hand text-3xl font-bold leading-none text-foreground">
+              {t("title")}
+            </h1>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("description")}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -58,11 +62,7 @@ export async function AdminShell({ notes, folders }: AdminDashboardData) {
           <TabsTrigger value={ADMIN_TABS.setup}>{t("tabsRoadmap")}</TabsTrigger>
         </TabsList>
 
-        <TabsContent
-          value={ADMIN_TABS.notes}
-          keepMounted
-          className="space-y-4"
-        >
+        <TabsContent value={ADMIN_TABS.notes} keepMounted className="space-y-4">
           {notes ? (
             <AdminInventory
               notes={notes}
