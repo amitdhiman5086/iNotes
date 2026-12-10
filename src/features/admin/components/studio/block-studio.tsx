@@ -105,7 +105,6 @@ export function BlockStudio({
       }
       setUpdatedAt(result.data.updatedAt);
       setSavedSnapshot(submitted);
-      toast.success(t("saved"));
     });
   }
 
@@ -253,7 +252,7 @@ export function BlockStudio({
           <SheetContent
             side="right"
             showCloseButton={false}
-            className="w-full gap-0 p-0 sm:max-w-md"
+            className="w-full gap-0 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-md"
           >
             {panel((text) => (
               <SheetTitle className="font-hand text-2xl font-bold leading-none">

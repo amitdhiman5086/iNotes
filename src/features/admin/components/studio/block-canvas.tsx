@@ -29,6 +29,8 @@ import { createDefaultBlock } from "@/features/admin/studio/block-factory";
 import type { StudioAction } from "@/features/admin/studio/reducer";
 import { cn } from "@/lib/utils";
 
+const PREVIEW_LABEL_MAX = 60;
+
 function BlockToolbar({
   block,
   label,
@@ -60,6 +62,7 @@ function BlockToolbar({
         type="button"
         variant="ghost"
         size="icon-xs"
+        className="max-md:size-11"
         disabled={index === 0}
         aria-label={t("moveBlockUpAria", { label })}
         onClick={() => dispatch({ type: "move", id: block.id, direction: -1 })}
@@ -70,6 +73,7 @@ function BlockToolbar({
         type="button"
         variant="ghost"
         size="icon-xs"
+        className="max-md:size-11"
         disabled={index === total - 1}
         aria-label={t("moveBlockDownAria", { label })}
         onClick={() => dispatch({ type: "move", id: block.id, direction: 1 })}
@@ -80,6 +84,7 @@ function BlockToolbar({
         type="button"
         variant="ghost"
         size="icon-xs"
+        className="max-md:size-11"
         aria-label={t("removeBlockAria", { label })}
         onClick={() => dispatch({ type: "remove", id: block.id })}
       >
@@ -112,6 +117,7 @@ function CanvasBlock({
   const Editor = definition?.editor;
   const label = blockTypeLabel(tBlocks, block.type);
   const previewRef = useRef<HTMLDivElement>(null);
+  const preview = definition?.toPlainText(block).trim().slice(0, PREVIEW_LABEL_MAX);
   const restoreFocus = useRef(false);
 
   useEffect(() => {
@@ -190,10 +196,14 @@ function CanvasBlock({
           ref={previewRef}
           role="button"
           tabIndex={0}
-          aria-label={t("editBlockAria", { label })}
+          aria-label={
+            preview
+              ? t("editBlockPreviewAria", { label, preview })
+              : t("editBlockAria", { label })
+          }
           onClick={onActivate}
           onKeyDown={handlePreviewKey}
-          className="cursor-text rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card"
+          className="cursor-text rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <div inert>
             <BlockRenderer blocks={[block]} />
@@ -227,7 +237,6 @@ function AddBlockMenu({
             type="button"
             variant="ghost"
             size="sm"
-            aria-label={t("addBlockAria")}
             className={cn("text-muted-foreground", className)}
           />
         }

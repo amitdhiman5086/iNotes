@@ -312,6 +312,9 @@
     "aiRetry": "Try again",
     "aiInvalidBlocksSkipped": "{count, plural, one {# block the AI got wrong was left out.} other {# blocks the AI got wrong were left out.}}",
     "aiPartsFailed": "{failed} of {total} parts of your notes didn't come back.",
-    "aiRetryParts": "Retry those parts"
+    "aiRetryParts": "Retry those parts",
+    "editBlockPreviewAria": "Edit {label} block: {preview}",
+    "aiTranscriptAria": "AI writer conversation",
+    "publishSwitchAria": "Published"
   }
 }
