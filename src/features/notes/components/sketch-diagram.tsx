@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
 import type { DiagramNode } from "@/blocks/definitions/arrow-flow";
+import { DiagramExpand } from "@/features/notes/components/diagram-expand";
 import {
   buildDiagramLayout,
   type DiagramOrientation,
@@ -221,14 +222,16 @@ export function SketchDiagram({
         {control}
       </figcaption>
 
-      <DiagramSvg
-        nodes={nodes}
-        orientation="stack"
-        isSketch={isSketch}
-        connected={connected}
-        label={label}
-        className="block sm:hidden"
-      />
+      <DiagramExpand label={label}>
+        <DiagramSvg
+          nodes={nodes}
+          orientation="stack"
+          isSketch={isSketch}
+          connected={connected}
+          label={label}
+          className="block"
+        />
+      </DiagramExpand>
       <DiagramSvg
         nodes={nodes}
         orientation="grid"

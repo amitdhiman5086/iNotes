@@ -118,8 +118,17 @@ describe("SketchDiagram mobile layout", () => {
       createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
     );
     expect(html.match(/<svg/g)).toHaveLength(2);
-    expect(html).toContain('class="h-auto w-full block sm:hidden"');
+    expect(html).toContain('class="h-auto w-full block"');
     expect(html).toContain('class="h-auto w-full hidden sm:block"');
+  });
+
+  it("wraps the stacked svg in a tap target that is hidden from 640px up", () => {
+    const html = renderWithIntl(
+      createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
+    );
+    expect(html).toMatch(
+      /<button[^>]*aria-label="Expand diagram: Flow"[^>]*sm:hidden[^>]*>\s*<svg/
+    );
   });
 
   it("gives each svg a title, role img and a distinct marker id", () => {

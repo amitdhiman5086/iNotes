@@ -63,7 +63,12 @@
   "Diagram": {
     "defaultCaption": "Visual Flow",
     "defaultAriaLabel": "Flow diagram with {count} steps",
-    "boxesAriaLabel": "Sketch with {count} boxes"
+    "boxesAriaLabel": "Sketch with {count} boxes",
+    "expand": "Expand diagram: {title}",
+    "zoomHint": "Pinch to zoom and drag to pan.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "close": "Close diagram"
   },
   "Login": {
     "loading": "Loading sign-in...",
