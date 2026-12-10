@@ -8,7 +8,9 @@ import { getPublicSupabaseClient } from "@/lib/supabase/public";
 async function LibraryLoader() {
   const client = await getPublicSupabaseClient();
   const { notes, series } = await loadPublicLibrary(client);
-  return <LibraryView notes={notes} series={series} />;
+  return (
+    <LibraryView notes={notes} series={series} now={new Date().toISOString()} />
+  );
 }
 
 export default function HomePage() {

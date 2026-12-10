@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NoteReader } from "@/features/notes/components/note-reader";
 import { FolderBreadcrumbs } from "@/features/folders/components/folder-breadcrumbs";
+import { RecordOpened } from "@/features/notes/components/record-opened";
 import { loadPublicNote } from "@/features/notes/public-data";
 import { getPublicSupabaseClient } from "@/lib/supabase/public";
 
@@ -21,14 +22,17 @@ async function NoteLoader({
 
   const { note, trail } = result;
   return (
-    <NoteReader
-      note={note}
-      breadcrumbs={
-        trail.length > 0 ? (
-          <FolderBreadcrumbs trail={trail} current={note.title} />
-        ) : undefined
-      }
-    />
+    <>
+      <RecordOpened slug={note.slug} />
+      <NoteReader
+        note={note}
+        breadcrumbs={
+          trail.length > 0 ? (
+            <FolderBreadcrumbs trail={trail} current={note.title} />
+          ) : undefined
+        }
+      />
+    </>
   );
 }
 
