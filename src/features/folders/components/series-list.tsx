@@ -32,7 +32,7 @@ export function SeriesList({ series }: { series: FolderTreeNode[] }) {
             >
               <Card className="h-full transition-colors duration-150 group-hover:bg-secondary/55 group-active:bg-secondary">
                 <CardHeader>
-                  <CardTitle className="font-hand text-2xl font-bold group-hover:text-primary">
+                  <CardTitle as="h3" className="font-hand text-2xl font-bold group-hover:text-primary">
                     {node.title}
                   </CardTitle>
                   {node.description ? (

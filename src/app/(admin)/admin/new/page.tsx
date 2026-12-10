@@ -24,7 +24,7 @@ export default async function NewNotePage() {
   const t = await getTranslations("Studio");
 
   return (
-    <main className="flex-1">
+    <main id="main" className="flex-1">
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-hand text-3xl font-bold leading-none text-foreground">

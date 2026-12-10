@@ -36,13 +36,17 @@ export function TagInput({
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {tags.map((tag) => (
-        <Badge key={tag} variant="outline" className="gap-1 pr-1">
+        <Badge
+          key={tag}
+          variant="outline"
+          className="gap-1 overflow-visible pr-1"
+        >
           #{tag}
           <button
             type="button"
             aria-label={t("tagRemoveAria", { tag })}
             onClick={() => onChange(tags.filter((item) => item !== tag))}
-            className="rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="hit-area relative rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <X className="size-3" strokeWidth={2} />
           </button>
@@ -57,7 +61,7 @@ export function TagInput({
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={commit}
-          className="h-6 w-24 rounded-md bg-transparent px-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:bg-muted"
+          className="h-6 w-24 rounded-md bg-transparent px-1.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:text-xs"
         />
       )}
     </div>

@@ -24,6 +24,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -48,6 +49,7 @@
   --popover: #fffdf8;
   --popover-foreground: #1a2744;
   --primary: #c84b31;
+  --primary-hover: #a63d26;
   --primary-foreground: #ffffff;
   --secondary: #f0ece1;
   --secondary-foreground: #1a2744;
@@ -95,6 +97,20 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+@utility hit-area {
+  @media (width < 48rem) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+    }
   }
 }
 

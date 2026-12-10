@@ -105,7 +105,7 @@ export function LibraryFilterList({ notes }: { notes: NoteSummary[] }) {
                 type="button"
                 onClick={() => setSelectedTopic(topic)}
                 aria-pressed={active}
-                className={`relative rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-(--dur-fast) ${
+                className={`hit-area relative rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-(--dur-fast) ${
                   active
                     ? "border-primary text-primary-foreground"
                     : "border-border bg-secondary/70 text-foreground hover:bg-secondary"
@@ -123,6 +123,10 @@ export function LibraryFilterList({ notes }: { notes: NoteSummary[] }) {
             );
           })}
         </div>
+
+        <p role="status" className="sr-only">
+          {t("resultCount", { count: filtered.length })}
+        </p>
 
         {adminRevealed ? (
           <div

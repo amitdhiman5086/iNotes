@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,13 +14,16 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const errorId = useId();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setErrorMessage(null);
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail || !password) {
-      toast.error(t("missingCredentials"));
+      setErrorMessage(t("missingCredentials"));
       return;
     }
 
@@ -34,7 +36,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       });
 
       if (error) {
-        toast.error(error.message || t("errorFallback"));
+        setErrorMessage(error.message || t("errorFallback"));
         setIsSubmitting(false);
         return;
       }
@@ -42,7 +44,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       setPassword("");
       window.location.assign(sanitizeNextPath(redirectTo));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("errorFallback"));
+      setErrorMessage(err instanceof Error ? err.message : t("errorFallback"));
       setIsSubmitting(false);
     }
   }
@@ -59,7 +61,9 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           placeholder={t("emailPlaceholder")}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          disabled={isSubmitting}
+          readOnly={isSubmitting}
+          aria-invalid={errorMessage ? true : undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
           required
         />
       </div>
@@ -73,10 +77,18 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          disabled={isSubmitting}
+          readOnly={isSubmitting}
+          aria-invalid={errorMessage ? true : undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
           required
         />
       </div>
+
+      {errorMessage ? (
+        <p id={errorId} role="alert" className="text-sm text-destructive">
+          {errorMessage}
+        </p>
+      ) : null}
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         <Lock className="size-4" strokeWidth={1.75} />

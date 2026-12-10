@@ -23,6 +23,7 @@ describe("INOTES_THEME", () => {
     expect(vars["--card"]).toBe("#FFFDF8");
     expect(vars["--foreground"]).toBe("#1A2744");
     expect(vars["--primary"]).toBe("#C84B31");
+    expect(vars["--primary-hover"]).toBe("#A63D26");
     expect(vars["--accent"]).toBe("#F5E6A3");
     expect(vars["--inotes-secondary-ink"]).toBe("#274C9B");
   });
