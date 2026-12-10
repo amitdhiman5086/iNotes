@@ -157,3 +157,32 @@ describe("loadPublicFolder", () => {
     expect(result?.notes).toHaveLength(1);
   });
 });
+
+describe("loadPublicNote neighbors", () => {
+  it("returns previous and next notes from the same folder", async () => {
+    const { client } = createStubClient([
+      { body: noteRow({ id: "n2", slug: "b", folder_id: "s1", position: 1 }) },
+      { body: [folderRow({})] },
+      {
+        body: [
+          noteRow({ id: "n1", slug: "a", folder_id: "s1", position: 0 }),
+          noteRow({ id: "n2", slug: "b", folder_id: "s1", position: 1 }),
+          noteRow({ id: "n3", slug: "c", folder_id: "s1", position: 2 }),
+        ],
+      },
+    ]);
+    const result = await loadPublicNote(client, "b");
+    expect(result?.neighbors.previous?.slug).toBe("a");
+    expect(result?.neighbors.next?.slug).toBe("c");
+  });
+
+  it("keeps the note when the siblings query fails", async () => {
+    const { client } = createStubClient([
+      { body: noteRow({ folder_id: "s1" }) },
+      { body: [folderRow({})] },
+      ERROR,
+    ]);
+    const result = await loadPublicNote(client, "note");
+    expect(result?.neighbors).toEqual({ previous: null, next: null });
+  });
+});
