@@ -4,6 +4,14 @@
 export const APP_NAME = "iNotes" as const;
 export const DEFAULT_APP_URL = "http://localhost:3000" as const;
 
+/** Brand icon assets served from `public/` (favicon, apple-icon and OG images live in `src/app/`). */
+export const BRAND_ICONS = {
+  svg: "/brand/logo.svg",
+  png192: "/icons/icon-192.png",
+  png512: "/icons/icon-512.png",
+  maskable512: "/icons/icon-maskable-512.png",
+} as const;
+
 export const DEFAULT_LOCALE = "en" as const;
 export const SUPPORTED_LOCALES = [DEFAULT_LOCALE] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
