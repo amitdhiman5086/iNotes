@@ -1,14 +1,17 @@
 import { useTranslations } from "next-intl";
+import { cn } from "cn";
 import { collectDiagramBlocks } from "@/blocks";
 import { getDiagramStyleMode } from "@/blocks/definitions/arrow-flow";
 import { BlockRenderer } from "@/blocks/renderer";
 import { DiagramModeProvider } from "@/features/notes/components/note-reader-controls";
+import { ReaderToc } from "@/features/notes/components/reader-toc";
 import { ReaderBar } from "@/features/notes/components/reader-bar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { CARD_TAG_LIMIT } from "@/config/constants";
 import type { FolderRecord } from "@/features/folders/types";
 import { toIsoDate } from "@/features/notes/format";
+import { collectHeadings } from "@/features/notes/toc";
 import type { ReaderNote } from "@/features/notes/types";
 
 export function NoteReader({
@@ -22,12 +25,20 @@ export function NoteReader({
   const diagramBlocks = collectDiagramBlocks(note.blocks);
   const hasDiagrams = diagramBlocks.length > 0;
   const visibleTags = note.tags.slice(0, CARD_TAG_LIMIT);
+  const headings = collectHeadings(note.blocks);
+  const hasToc = headings.length > 0;
   const hiddenTags = note.tags.length - visibleTags.length;
 
   const content = (
     <>
-      <ReaderBar slug={note.slug} trail={trail} />
-      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <ReaderBar slug={note.slug} trail={trail} wide={hasToc} />
+      <div
+        className={cn(
+          "mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10",
+          hasToc &&
+            "lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-8"
+        )}
+      >
         <article className="rounded-xl border border-border bg-card px-5 py-7 shadow-xs sm:px-10 sm:py-9">
           <header className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -58,6 +69,11 @@ export function NoteReader({
             <BlockRenderer blocks={note.blocks} />
           </div>
         </article>
+        {hasToc ? (
+          <aside className="hidden lg:block">
+            <ReaderToc entries={headings} />
+          </aside>
+        ) : null}
       </div>
     </>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { cn } from "cn";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES, getFolderPath } from "@/config/constants";
@@ -9,16 +10,23 @@ import type { FolderRecord } from "@/features/folders/types";
 export function ReaderBar({
   slug,
   trail,
+  wide,
 }: {
   slug: string;
   trail: readonly FolderRecord[];
+  wide: boolean;
 }) {
   const t = useTranslations("NoteReader");
   const series = trail.at(-1);
 
   return (
     <div className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-12 w-full max-w-3xl items-center gap-2 px-4 sm:px-6 lg:max-w-5xl">
+      <div
+        className={cn(
+          "mx-auto flex h-12 w-full max-w-3xl items-center gap-2 px-4 sm:px-6",
+          wide && "lg:max-w-5xl"
+        )}
+      >
         <Link
           href={series ? getFolderPath(series.slug) : ROUTES.home}
           aria-label={
