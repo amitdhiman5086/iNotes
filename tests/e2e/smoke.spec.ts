@@ -3,7 +3,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { ROUTES } from "@/config/constants";
 import messages from "../../messages/en.json";
 import { getE2EEnv } from "./support/env";
-import { NO_NOTE_SKIP_REASON, resolveNotePath } from "./support/note-target";
+import {
+  NO_NOTE_SKIP_REASON,
+  listNotePaths,
+  resolveNotePath,
+} from "./support/note-target";
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -191,5 +195,31 @@ test.describe("smoke", () => {
     await expectNoHorizontalOverflow(page);
     await expectNoSeriousA11yViolations(page);
     expect(errors).toEqual([]);
+  });
+
+  test("reader next card moves to the following note in the series", async ({
+    page,
+    request,
+  }) => {
+    const paths = await listNotePaths(request);
+    test.skip(paths.length === 0, NO_NOTE_SKIP_REASON);
+
+    const nextCard = page.getByRole("navigation", {
+      name: messages.NoteReader.seriesNavAria,
+    }).locator('a[rel="next"]');
+    let found = false;
+    for (const path of paths) {
+      await page.goto(path);
+      if ((await nextCard.count()) > 0) {
+        found = true;
+        break;
+      }
+    }
+    test.skip(!found, "No published note has a next note in its series");
+
+    const currentTitle = await page.locator("article h1").innerText();
+    await nextCard.click();
+    await expect(page.locator("article h1")).not.toHaveText(currentTitle);
+    await expect(page).toHaveURL(new RegExp(`${ROUTES.notes}/[^/]+$`));
   });
 });
