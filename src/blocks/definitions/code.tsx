@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
+import { CodePre } from "@/blocks/components/code-pre";
 import { CopyCodeButton } from "@/blocks/components/copy-code-button";
 import { CodeEditor } from "@/blocks/editors/code-editor";
 import { defineBlock } from "@/blocks/types";
@@ -37,9 +38,7 @@ export const codeBlock = defineBlock<z.infer<typeof codePropsSchema>>({
           )}
           <CopyCodeButton code={code} />
         </div>
-        <pre className="overflow-x-auto p-3 font-mono text-sm leading-relaxed text-foreground">
-          <code>{code}</code>
-        </pre>
+        <CodePre code={code} label={badge} />
       </figure>
     );
   },

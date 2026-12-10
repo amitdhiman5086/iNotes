@@ -76,7 +76,7 @@ export function AdminInventory({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div className="space-y-1">
-          <CardTitle className="font-hand text-2xl font-bold">
+          <CardTitle as="h2" className="font-hand text-2xl font-bold">
             {t("inventoryTitle")}
           </CardTitle>
           <CardDescription>
@@ -141,9 +141,14 @@ export function AdminInventory({
                       {note.topic}
                     </span>
                   </div>
-                  <p className="font-hand text-2xl font-bold text-foreground">
-                    {note.title}
-                  </p>
+                  <h3 className="font-hand text-2xl font-bold text-foreground">
+                    <Link
+                      href={getAdminNotePath(note.id)}
+                      className="hover:text-primary"
+                    >
+                      {note.title}
+                    </Link>
+                  </h3>
                   <p className="font-mono text-xs text-muted-foreground">
                     {notePath}
                   </p>
@@ -198,17 +203,7 @@ export function AdminInventory({
                       {t("view")}
                     </Link>
                   ) : (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled
-                      title={t("publishToViewTitle")}
-                      className="w-[78px] justify-center"
-                    >
-                      <ExternalLink className="size-3.5" strokeWidth={1.75} />
-                      {t("view")}
-                    </Button>
+                    <span aria-hidden="true" className="w-[78px]" />
                   )}
                 </div>
               </div>

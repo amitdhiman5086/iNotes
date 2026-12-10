@@ -32,7 +32,8 @@
     "chapterCount": "{count, plural, one {# chapter} other {# chapters}}",
     "noNotesTitle": "No published notes yet",
     "noNotesDescription": "New notes will appear here once they are published.",
-    "adminUnlockedAria": "Owner dashboard access"
+    "adminUnlockedAria": "Owner dashboard access",
+    "resultCount": "{count, plural, =0 {No notes match.} one {# note matches.} other {# notes match.}}"
   },
   "Folders": {
     "loading": "Loading folder...",
@@ -92,7 +93,6 @@
     "togglePublishAria": "Toggle publish for {title}",
     "copyLink": "Copy Link",
     "view": "View",
-    "publishToViewTitle": "Publish note to view publicly",
     "roadmapTitle": "Next Build Slices",
     "roadmapDescription": "Slice 1 (scaffold, theme.ts, shadcn/ui, motion, Public Library & diagram reader) is active. Upcoming PR Factory issues wire persistence and AI Assist:",
     "roadmapSlice2Label": "Slice 2:",

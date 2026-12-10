@@ -76,7 +76,7 @@ export function FolderBrowseView({
             {notes.map((note, index) => (
               <div key={note.id}>
                 {index > 0 ? <Separator /> : null}
-                <NoteListItem note={note} />
+                <NoteListItem note={note} headingLevel="h3" />
               </div>
             ))}
           </div>
