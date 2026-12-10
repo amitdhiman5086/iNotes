@@ -112,6 +112,35 @@ describe("SketchDiagram", () => {
   });
 });
 
+describe("SketchDiagram mobile layout", () => {
+  it("renders a stacked svg for phones and a grid svg from 640px up", () => {
+    const html = renderWithIntl(
+      createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
+    );
+    expect(html.match(/<svg/g)).toHaveLength(2);
+    expect(html).toContain('class="h-auto w-full block sm:hidden"');
+    expect(html).toContain('class="h-auto w-full hidden sm:block"');
+  });
+
+  it("gives each svg a title, role img and a distinct marker id", () => {
+    const html = renderWithIntl(
+      createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
+    );
+    expect(html.match(/role="img"/g)).toHaveLength(2);
+    expect(html.match(/<title[^>]*>Flow<\/title>/g)).toHaveLength(2);
+    expect(html).toContain('id="inotes-arrow-sketch-stack"');
+    expect(html).toContain('id="inotes-arrow-sketch-grid"');
+  });
+
+  it("lists the steps once in a visually hidden ordered list", () => {
+    const html = renderWithIntl(
+      createElement(SketchDiagram, { nodes: NODES, caption: "Flow" })
+    );
+    expect(html.match(/<ol class="sr-only">/g)).toHaveLength(1);
+    expect(html).toContain("<li>Query: raw</li>");
+  });
+});
+
 describe("NoteReader diagram mode toggle", () => {
   it("renders the style toggle inside the diagram caption", () => {
     const html = renderWithIntl(
