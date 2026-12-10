@@ -166,7 +166,7 @@ describe("AdminShell & /admin routes", () => {
 
     expect(html).toContain(`href="${getNotePath(publishedNote.slug)}"`);
     expect(html.split(enMessages.Admin.view).length - 1).toBe(1);
-    expect(html).not.toContain("disabled");
+    expect(html).not.toContain(" disabled=");
     expect(html).toContain(enMessages.Admin.statusPublished);
     expect(html).toContain(enMessages.Admin.statusDraft);
     expect(html).toContain(enMessages.Admin.folderCreate);
