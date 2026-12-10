@@ -111,12 +111,16 @@ describe("NoteReader block rendering", () => {
 
   it("technical styleMode seeds technical initial render", () => {
     const technical = renderNote([arrowFlow("technical")]);
-    expect(technical).toContain(enMessages.Diagram.technicalBadge);
     expect(technical).toContain('rx="7"');
+    expect(technical).toMatch(
+      new RegExp(`aria-pressed="true"[^>]*aria-label="${enMessages.NoteReader.technicalMode}"`),
+    );
 
     const sketch = renderNote([arrowFlow()]);
-    expect(sketch).toContain(enMessages.Diagram.sketchBadge);
-    expect(sketch).not.toContain(enMessages.Diagram.technicalBadge);
+    expect(sketch).not.toContain('rx="7"');
+    expect(sketch).toMatch(
+      new RegExp(`aria-pressed="true"[^>]*aria-label="${enMessages.NoteReader.sketchMode}"`),
+    );
   });
 });
 

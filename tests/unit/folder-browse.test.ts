@@ -136,8 +136,8 @@ describe("FolderBrowseView", () => {
   });
 });
 
-describe("NoteReader breadcrumbs slot", () => {
-  it("renders the folder trail above the note and an ISO date", () => {
+describe("NoteReader series bar", () => {
+  it("links back to the series and renders an ISO date", () => {
     const html = renderWithIntl(
       createElement(NoteReader, {
         note: {
@@ -148,10 +148,7 @@ describe("NoteReader breadcrumbs slot", () => {
           updatedAt: "2026-12-05T10:00:00Z",
           blocks: [],
         },
-        breadcrumbs: createElement(FolderBreadcrumbs, {
-          trail: [SERIES, CH_A],
-          current: "My Note",
-        }),
+        trail: [SERIES, CH_A],
       })
     );
     expect(html).toContain(`href="${getFolderPath("ch-a")}"`);
