@@ -34,8 +34,7 @@
     "noteCount": "{count, plural, one {# note} other {# notes}}",
     "readProgressAria": "Notes opened in {title}",
     "seriesDotAria": "Series: {title}",
-    "tagOverflow": "+{count}",
-    "notesHeading": "Notes"
+    "tagOverflow": "+{count}"
   },
   "Folders": {
     "loading": "Loading folder...",
