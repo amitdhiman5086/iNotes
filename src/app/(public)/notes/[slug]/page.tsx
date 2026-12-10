@@ -20,11 +20,11 @@ async function NoteLoader({
     notFound();
   }
 
-  const { note, trail } = result;
+  const { note, trail, neighbors } = result;
   return (
     <>
       <RecordOpened slug={note.slug} />
-      <NoteReader note={note} trail={trail} />
+      <NoteReader note={note} trail={trail} neighbors={neighbors} />
     </>
   );
 }

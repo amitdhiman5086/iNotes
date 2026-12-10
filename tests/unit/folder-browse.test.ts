@@ -155,3 +155,46 @@ describe("NoteReader series bar", () => {
     expect(html).toContain(">2026-12-05<");
   });
 });
+
+describe("NoteReader series navigation", () => {
+  const neighbor = (slug: string, title: string) => ({
+    id: slug,
+    ownerId: "o",
+    folderId: "c",
+    slug,
+    title,
+    topic: "T",
+    tags: [],
+    status: "published" as const,
+    position: 0,
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    publishedAt: null,
+  });
+  const note = {
+    slug: "n",
+    title: "My Note",
+    topic: "T",
+    tags: [],
+    updatedAt: "2026-12-05T10:00:00Z",
+    blocks: [],
+  };
+
+  it("renders previous and next cards linking to sibling notes", () => {
+    const html = renderWithIntl(
+      createElement(NoteReader, {
+        note,
+        neighbors: { previous: neighbor("p", "Earlier"), next: neighbor("x", "Later") },
+      })
+    );
+    expect(html).toContain('href="/notes/p"');
+    expect(html).toContain('href="/notes/x"');
+    expect(html).toContain("Earlier");
+    expect(html).toContain("Later");
+  });
+
+  it("renders no series navigation without siblings", () => {
+    const html = renderWithIntl(createElement(NoteReader, { note }));
+    expect(html).not.toContain(enMessages.NoteReader.seriesNavAria);
+  });
+});

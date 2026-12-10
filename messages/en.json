@@ -53,6 +53,9 @@
     "libraryLabel": "Library",
     "tocAria": "Sections in this note",
     "tocTitle": "On this page",
+    "seriesNavAria": "More in this series",
+    "previousNote": "Previous",
+    "nextNote": "Next",
     "diagramStyleAria": "Diagram style",
     "sketchMode": "Sketch",
     "technicalMode": "Technical"

@@ -4,6 +4,8 @@ import { collectDiagramBlocks } from "@/blocks";
 import { getDiagramStyleMode } from "@/blocks/definitions/arrow-flow";
 import { BlockRenderer } from "@/blocks/renderer";
 import { DiagramModeProvider } from "@/features/notes/components/note-reader-controls";
+import { SeriesNav } from "@/features/notes/components/series-nav";
+import type { SeriesNeighbors } from "@/features/notes/neighbors";
 import { ReaderToc } from "@/features/notes/components/reader-toc";
 import { ReaderBar } from "@/features/notes/components/reader-bar";
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +19,11 @@ import type { ReaderNote } from "@/features/notes/types";
 export function NoteReader({
   note,
   trail = [],
+  neighbors = { previous: null, next: null },
 }: {
   note: ReaderNote;
   trail?: readonly FolderRecord[];
+  neighbors?: SeriesNeighbors;
 }) {
   const tLibrary = useTranslations("Library");
   const diagramBlocks = collectDiagramBlocks(note.blocks);
@@ -36,39 +40,44 @@ export function NoteReader({
         className={cn(
           "mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10",
           hasToc &&
-            "lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-8"
+            "lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-8",
         )}
       >
-        <article className="rounded-xl border border-border bg-card px-5 py-7 shadow-xs sm:px-10 sm:py-9">
-          <header className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary">{note.topic}</Badge>
-                {visibleTags.map((tag) => (
-                  <Badge key={tag} variant="outline">
-                    #{tag}
-                  </Badge>
-                ))}
-                {hiddenTags > 0 ? (
-                  <span>{tLibrary("tagOverflow", { count: hiddenTags })}</span>
-                ) : null}
+        <div className="min-w-0">
+          <article className="rounded-xl border border-border bg-card px-5 py-7 shadow-xs sm:px-10 sm:py-9">
+            <header className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant="secondary">{note.topic}</Badge>
+                  {visibleTags.map((tag) => (
+                    <Badge key={tag} variant="outline">
+                      #{tag}
+                    </Badge>
+                  ))}
+                  {hiddenTags > 0 ? (
+                    <span>
+                      {tLibrary("tagOverflow", { count: hiddenTags })}
+                    </span>
+                  ) : null}
+                </div>
+                <time dateTime={note.updatedAt} className="font-mono">
+                  {toIsoDate(note.updatedAt)}
+                </time>
               </div>
-              <time dateTime={note.updatedAt} className="font-mono">
-                {toIsoDate(note.updatedAt)}
-              </time>
+
+              <h1 className="font-hand text-4xl font-bold leading-tight text-foreground sm:text-5xl">
+                {note.title}
+              </h1>
+            </header>
+
+            <Separator className="my-5" />
+
+            <div className="space-y-4">
+              <BlockRenderer blocks={note.blocks} />
             </div>
-
-            <h1 className="font-hand text-4xl font-bold leading-tight text-foreground sm:text-5xl">
-              {note.title}
-            </h1>
-          </header>
-
-          <Separator className="my-5" />
-
-          <div className="space-y-4">
-            <BlockRenderer blocks={note.blocks} />
-          </div>
-        </article>
+          </article>
+          <SeriesNav neighbors={neighbors} />
+        </div>
         {hasToc ? (
           <aside className="hidden lg:block">
             <ReaderToc entries={headings} />
