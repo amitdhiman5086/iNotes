@@ -5,7 +5,13 @@ import { getNotePath } from "@/config/constants";
 import { toIsoDate } from "@/features/notes/format";
 import type { NoteSummary } from "@/features/notes/types";
 
-export function NoteListItem({ note }: { note: NoteSummary }) {
+export function NoteListItem({
+  note,
+  headingLevel: Heading = "h2",
+}: {
+  note: NoteSummary;
+  headingLevel?: "h2" | "h3";
+}) {
   return (
     <Link
       href={getNotePath(note.slug)}
@@ -21,9 +27,9 @@ export function NoteListItem({ note }: { note: NoteSummary }) {
               </Badge>
             ))}
           </div>
-          <h2 className="font-hand text-3xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+          <Heading className="font-hand text-3xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
             {note.title}
-          </h2>
+          </Heading>
         </div>
 
         <div className="flex items-center gap-2 pt-1 text-xs font-semibold text-primary">

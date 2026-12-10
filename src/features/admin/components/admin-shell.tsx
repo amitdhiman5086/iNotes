@@ -71,7 +71,7 @@ export async function AdminShell({ notes, folders }: AdminDashboardData) {
           ) : (
             <Card>
               <CardHeader>
-                <CardTitle className="font-hand text-2xl font-bold">
+                <CardTitle as="h2" className="font-hand text-2xl font-bold">
                   {t("inventoryTitle")}
                 </CardTitle>
                 <CardDescription role="alert">
@@ -89,7 +89,7 @@ export async function AdminShell({ notes, folders }: AdminDashboardData) {
         <TabsContent value={ADMIN_TABS.setup} keepMounted>
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-hand text-2xl font-bold">
+              <CardTitle as="h2" className="flex items-center gap-2 font-hand text-2xl font-bold">
                 <Sparkles className="size-4 text-primary" strokeWidth={1.75} />
                 {t("roadmapTitle")}
               </CardTitle>

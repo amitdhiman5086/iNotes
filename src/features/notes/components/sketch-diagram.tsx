@@ -92,7 +92,7 @@ export function SketchDiagram({
         <span className="min-w-0 break-normal font-hand text-xl font-bold text-foreground">
           {caption || t("defaultCaption")}
         </span>
-        <span className="shrink-0 whitespace-nowrap @xs:pt-1 @xs:text-right font-mono text-[11px]">
+        <span className="shrink-0 whitespace-nowrap @xs:pt-1 @xs:text-right font-mono text-xs">
           {isSketch ? t("sketchBadge") : t("technicalBadge")}
         </span>
       </figcaption>
@@ -222,6 +222,13 @@ export function SketchDiagram({
           );
         })}
       </svg>
+      <ol className="sr-only">
+        {nodes.map((node, idx) => (
+          <li key={`${node.label}-${idx}`}>
+            {node.sub ? `${node.label}: ${node.sub}` : node.label}
+          </li>
+        ))}
+      </ol>
     </figure>
   );
 }
