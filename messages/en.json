@@ -51,6 +51,8 @@
     "backToLibrary": "Back to library",
     "backToSeries": "Back to {series}",
     "libraryLabel": "Library",
+    "tocAria": "Sections in this note",
+    "tocTitle": "On this page",
     "diagramStyleAria": "Diagram style",
     "sketchMode": "Sketch",
     "technicalMode": "Technical"

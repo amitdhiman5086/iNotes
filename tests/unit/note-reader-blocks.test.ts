@@ -124,6 +124,25 @@ describe("NoteReader block rendering", () => {
   });
 });
 
+describe("section rail", () => {
+  it("anchors headings and lists them in a desktop-only rail", () => {
+    const html = renderNote([
+      { id: "h1", type: "heading", props: { text: "Phases", level: 1 } },
+    ]);
+    expect(html).toContain('id="section-h1"');
+    expect(html).toContain('href="#section-h1"');
+    expect(html).toContain(enMessages.NoteReader.tocAria);
+    expect(html).toMatch(/<aside class="hidden lg:block"/);
+  });
+
+  it("omits the rail when the note has no headings", () => {
+    const html = renderNote([
+      { id: "p", type: "paragraph", props: { text: [{ text: "Plain" }] } },
+    ]);
+    expect(html).not.toContain(enMessages.NoteReader.tocAria);
+  });
+});
+
 describe("toggle block", () => {
   it("renders summary trigger and keeps children in markup", () => {
     const html = renderNote([
