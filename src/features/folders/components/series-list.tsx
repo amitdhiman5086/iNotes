@@ -30,7 +30,7 @@ export function SeriesList({ series }: { series: FolderTreeNode[] }) {
               href={getFolderPath(node.slug)}
               className="group block"
             >
-              <Card className="h-full transition-colors duration-150 group-hover:bg-secondary/55">
+              <Card className="h-full transition-colors duration-150 group-hover:bg-secondary/55 group-active:bg-secondary">
                 <CardHeader>
                   <CardTitle className="font-hand text-2xl font-bold group-hover:text-primary">
                     {node.title}

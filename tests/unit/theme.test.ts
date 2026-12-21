@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getThemeStyleVars, INOTES_THEME } from "@/config/theme";
+import {
+  getMotionStyle,
+  getMotionTransition,
+  getThemeStyleVars,
+  INOTES_THEME,
+} from "@/config/theme";
 
 describe("INOTES_THEME", () => {
   it("locks Field Notebook palette tokens", () => {
@@ -20,5 +25,33 @@ describe("INOTES_THEME", () => {
     expect(vars["--primary"]).toBe("#C84B31");
     expect(vars["--accent"]).toBe("#F5E6A3");
     expect(vars["--inotes-secondary-ink"]).toBe("#274C9B");
+  });
+
+  it("points getMotionStyle at the motion tokens", () => {
+    expect(getMotionStyle("press")).toEqual({
+      transitionDuration: "var(--dur-press)",
+      transitionTimingFunction: "var(--ease-out)",
+    });
+    expect(getMotionStyle("sheet", "drawer")).toEqual({
+      transitionDuration: "var(--dur-sheet)",
+      transitionTimingFunction: "var(--ease-drawer)",
+    });
+  });
+
+  it("mirrors the motion tokens as CSS custom properties", () => {
+    const vars = getThemeStyleVars() as Record<string, string>;
+
+    expect(vars["--ease-out"]).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
+    expect(vars["--ease-in-out"]).toBe("cubic-bezier(0.77, 0, 0.175, 1)");
+    expect(vars["--ease-drawer"]).toBe("cubic-bezier(0.32, 0.72, 0, 1)");
+    expect(vars["--dur-press"]).toBe("120ms");
+    expect(vars["--dur-sheet"]).toBe("320ms");
+  });
+
+  it("converts duration tokens to seconds for the motion library", () => {
+    expect(getMotionTransition("base", "inOut")).toEqual({
+      duration: 0.22,
+      ease: [0.77, 0, 0.175, 1],
+    });
   });
 });

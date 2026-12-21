@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { MotionFigure } from "@/features/notes/components/motion-figure";
 import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
 import type { DiagramNode } from "@/blocks/definitions/arrow-flow";
 
@@ -88,7 +87,7 @@ export function SketchDiagram({
   const markerId = isSketch ? "inotes-arrow-sketch" : "inotes-arrow-tech";
 
   return (
-    <MotionFigure className="@container my-6 min-w-0 rounded-xl border border-border bg-secondary/75 p-4">
+    <figure className="@container my-6 min-w-0 rounded-xl border border-border bg-secondary/75 p-4">
       <figcaption className="mb-3 flex flex-col items-start gap-1 text-xs text-muted-foreground @xs:flex-row @xs:justify-between @xs:gap-2">
         <span className="min-w-0 break-normal font-hand text-xl font-bold text-foreground">
           {caption || t("defaultCaption")}
@@ -223,6 +222,6 @@ export function SketchDiagram({
           );
         })}
       </svg>
-    </MotionFigure>
+    </figure>
   );
 }
