@@ -62,10 +62,11 @@ function DiagramSvg({
   label: string;
   className: string;
 }) {
-  const titleId = useId();
+  const instanceId = useId();
+  const titleId = `${instanceId}-title`;
   const layout = buildDiagramLayout(nodes, orientation);
   const { positions, width, height } = layout;
-  const markerId = `inotes-arrow-${isSketch ? "sketch" : "tech"}-${orientation}`;
+  const markerId = `inotes-arrow-${isSketch ? "sketch" : "tech"}-${orientation}-${instanceId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const labelSize = isSketch ? layout.sketchLabelSize : layout.technicalLabelSize;
 
   return (
@@ -222,16 +223,29 @@ export function SketchDiagram({
         {control}
       </figcaption>
 
-      <DiagramExpand label={label}>
-        <DiagramSvg
-          nodes={nodes}
-          orientation="stack"
-          isSketch={isSketch}
-          connected={connected}
-          label={label}
-          className="block"
-        />
-      </DiagramExpand>
+      <DiagramExpand
+        label={label}
+        trigger={
+          <DiagramSvg
+            nodes={nodes}
+            orientation="stack"
+            isSketch={isSketch}
+            connected={connected}
+            label={label}
+            className="block"
+          />
+        }
+        expanded={
+          <DiagramSvg
+            nodes={nodes}
+            orientation="stack"
+            isSketch={isSketch}
+            connected={connected}
+            label={label}
+            className="block"
+          />
+        }
+      />
       <DiagramSvg
         nodes={nodes}
         orientation="grid"

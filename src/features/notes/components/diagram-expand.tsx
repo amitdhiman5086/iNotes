@@ -17,10 +17,12 @@ import { DiagramZoom } from "@/features/notes/components/diagram-zoom";
 
 export function DiagramExpand({
   label,
-  children,
+  trigger,
+  expanded,
 }: {
   label: string;
-  children: ReactNode;
+  trigger: ReactNode;
+  expanded: ReactNode;
 }) {
   const t = useTranslations("Diagram");
 
@@ -30,7 +32,7 @@ export function DiagramExpand({
         aria-label={t("expand", { title: label })}
         className="block w-full rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:hidden"
       >
-        {children}
+        {trigger}
       </SheetTrigger>
       <SheetContent
         side="bottom"
@@ -57,7 +59,7 @@ export function DiagramExpand({
             <X strokeWidth={1.75} />
           </SheetClose>
         </SheetHeader>
-        <DiagramZoom>{children}</DiagramZoom>
+        <DiagramZoom>{expanded}</DiagramZoom>
       </SheetContent>
     </Sheet>
   );

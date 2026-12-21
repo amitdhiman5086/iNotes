@@ -137,8 +137,13 @@ describe("SketchDiagram mobile layout", () => {
     );
     expect(html.match(/role="img"/g)).toHaveLength(2);
     expect(html.match(/<title[^>]*>Flow<\/title>/g)).toHaveLength(2);
-    expect(html).toContain('id="inotes-arrow-sketch-stack"');
-    expect(html).toContain('id="inotes-arrow-sketch-grid"');
+    const markerIds = [...html.matchAll(/id="(inotes-arrow-sketch-(?:stack|grid)-[^"]+)"/g)].map(
+      (match) => match[1]
+    );
+    expect(markerIds).toHaveLength(2);
+    expect(new Set(markerIds).size).toBe(2);
+    expect(markerIds.some((id) => id.startsWith("inotes-arrow-sketch-stack-"))).toBe(true);
+    expect(markerIds.some((id) => id.startsWith("inotes-arrow-sketch-grid-"))).toBe(true);
   });
 
   it("lists the steps once in a visually hidden ordered list", () => {
