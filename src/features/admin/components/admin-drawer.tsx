@@ -158,12 +158,12 @@ function NoteRow({
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <StatusShape published={isPublished} label={statusLabel} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
-          <Heading className="min-w-0 truncate font-hand text-xl font-bold leading-snug text-foreground">
+          <Heading className="min-w-0 font-hand text-xl font-bold leading-snug text-foreground">
             <Link
               href={getAdminNotePath(note.id)}
-              className="rounded-sm after:absolute after:inset-0 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="block rounded-sm after:absolute after:inset-0 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              {note.title}
+              <span className="block truncate">{note.title}</span>
             </Link>
           </Heading>
           <time
@@ -175,7 +175,7 @@ function NoteRow({
         </div>
       </div>
 
-      <div className="relative z-10 flex shrink-0 items-center gap-1.5">
+      <div className="relative z-10 flex shrink-0 items-center gap-5">
         <Switch
           checked={isPublished}
           onCheckedChange={(checked) => onTogglePublish(note, checked)}
@@ -216,7 +216,7 @@ function NoteRow({
               onClick={() => onOpenDelete(note)}
             >
               <Trash2 strokeWidth={1.75} />
-              {t("folderDeleteConfirm")}
+              {t("deleteAction")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -431,7 +431,7 @@ export function AdminDrawer({
                 </DropdownMenu>
               </div>
 
-              {section.notes.length === 0 ? (
+              {section.notes.length === 0 && !section.hasChildren ? (
                 <p
                   className={cn(
                     "border-t border-border/70 py-2.5 pr-4 text-xs text-muted-foreground",

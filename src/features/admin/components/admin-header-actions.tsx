@@ -66,7 +66,8 @@ export function AdminHeaderActions({
           className={buttonVariants({
             variant: "default",
             size: "sm",
-            className: "hit-area relative rounded-r-none",
+            className:
+              "relative z-10 rounded-r-none after:absolute after:-inset-y-2 after:inset-x-0 md:after:hidden",
           })}
         >
           <Plus className="size-3.5" strokeWidth={1.75} />
@@ -80,7 +81,7 @@ export function AdminHeaderActions({
                 variant="default"
                 size="sm"
                 aria-label={t("newMenuAria")}
-                className="rounded-l-none border-l border-primary-foreground/25 px-1.5"
+                className="rounded-l-none border-l border-primary-foreground/25 px-1.5 max-md:after:left-0 max-md:after:w-[calc(100%+0.5rem)] max-md:after:translate-x-0"
               />
             }
           >

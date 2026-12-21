@@ -142,10 +142,34 @@ describe("AdminDrawer heading hierarchy and row controls", () => {
 
     expect(html).toContain("<h2");
     expect(html).toContain(">AI Systems</h2>");
-    expect(html).toContain(">Overview</a></h3>");
+    expect(html).toContain(">Overview</span></a></h3>");
     expect(html).toContain(">Retrieval</h3>");
-    expect(html).toContain(">Vector Search</a></h4>");
+    expect(html).toContain(">Vector Search</span></a></h4>");
     expect(html).toContain(`>${enMessages.Admin.unfiledGroup}</h2>`);
-    expect(html).toContain(">Scratch</a></h3>");
+    expect(html).toContain(">Scratch</span></a></h3>");
+  });
+
+  it("omits folderNotesEmpty on parent series with chapters and zero direct notes", () => {
+    const series = makeFolder({ id: "f-series", title: "AI Systems" });
+    const chapter = makeFolder({
+      id: "f-chapter",
+      parentId: "f-series",
+      title: "Retrieval",
+    });
+    const chapterNote = makeNote({
+      id: "n-chapter",
+      folderId: "f-chapter",
+      title: "Vector Search",
+    });
+
+    const html = renderWithIntl(
+      createElement(AdminDrawer, {
+        notes: [chapterNote],
+        folders: [series, chapter],
+        nowMs: now,
+      })
+    );
+
+    expect(html).not.toContain(enMessages.Admin.folderNotesEmpty);
   });
 });

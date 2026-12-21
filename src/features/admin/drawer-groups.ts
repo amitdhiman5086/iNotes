@@ -9,6 +9,7 @@ import type { NoteSummary } from "@/features/notes/types";
 export interface DrawerFolderSection {
   folder: FolderRecord;
   depth: number;
+  hasChildren: boolean;
   notes: NoteSummary[];
   blockedParentIds: Set<string>;
 }
@@ -62,6 +63,7 @@ export function buildAdminDrawerGroups(
     return {
       folder,
       depth,
+      hasChildren: (node?.children.length ?? 0) > 0,
       notes: notesByFolder.get(folder.id) ?? [],
       blockedParentIds,
     };

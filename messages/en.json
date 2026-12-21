@@ -97,6 +97,7 @@
     "copyLink": "Copy link",
     "view": "View",
     "moveAction": "Move",
+    "deleteAction": "Delete",
     "moveNoteTitle": "Move note",
     "moveNoteFolderLabel": "Series or chapter",
     "moveNoteSave": "Move",
