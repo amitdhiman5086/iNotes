@@ -4,7 +4,10 @@ import { defineBlock, type BlockInstance } from "@/blocks/types";
 import { toPropSchema, zodGuard } from "@/blocks/definitions/shared";
 import { BLOCK_LIMITS } from "@/config/constants";
 import type { DiagramStyle } from "@/config/theme";
-import { DiagramModeSlot } from "@/features/notes/components/note-reader-controls";
+import {
+  DiagramModeSlot,
+  DiagramModeToggle,
+} from "@/features/notes/components/note-reader-controls";
 import { SketchDiagram } from "@/features/notes/components/sketch-diagram";
 
 export const diagramNodeSchema = z.strictObject({
@@ -47,16 +50,23 @@ export const arrowFlowBlock = defineBlock<ArrowFlowProps>({
   ),
   render: ({ block }) => {
     const { nodes, caption } = block.props;
+    const control = <DiagramModeToggle />;
     return (
       <DiagramModeSlot
         sketch={
-          <SketchDiagram nodes={nodes} caption={caption} styleMode="sketch" />
+          <SketchDiagram
+            nodes={nodes}
+            caption={caption}
+            styleMode="sketch"
+            control={control}
+          />
         }
         technical={
           <SketchDiagram
             nodes={nodes}
             caption={caption}
             styleMode="technical"
+            control={control}
           />
         }
       />

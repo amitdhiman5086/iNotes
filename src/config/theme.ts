@@ -61,6 +61,17 @@ export const INOTES_THEME = {
   },
 } as const;
 
+export const SERIES_TONE_CLASSES = [
+  "bg-primary",
+  "bg-inotes-secondary-ink",
+  "bg-foreground",
+  "bg-accent",
+] as const;
+
+export function getSeriesToneClass(tone: number): string {
+  return SERIES_TONE_CLASSES[tone % SERIES_TONE_CLASSES.length];
+}
+
 export type MotionEase = keyof typeof INOTES_THEME.motion.ease;
 export type MotionDuration = keyof typeof INOTES_THEME.motion.durationMs;
 
