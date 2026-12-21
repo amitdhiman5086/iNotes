@@ -114,6 +114,27 @@
   }
 }
 
+@keyframes reader-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.reader-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@supports (animation-timeline: scroll()) {
+  .reader-progress {
+    animation: reader-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
 .bg-field-grid {
   background-color: var(--background);
   background-image:
