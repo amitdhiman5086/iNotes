@@ -305,16 +305,14 @@ test.describe("smoke", () => {
     await expect(skeletonLocator).toHaveCount(0);
     expect(await getSeenSkeletons()).toContain(messages.Library.loading);
 
-    const folderHref = await page
-      .locator(`a[href^="${ROUTES.folders}/"]`)
-      .first()
-      .getAttribute("href")
-      .catch(() => null);
-    const noteHref = await page
-      .locator(`a[href^="${ROUTES.notes}/"]`)
-      .first()
-      .getAttribute("href")
-      .catch(() => null);
+    const folderLink = page.locator(`a[href^="${ROUTES.folders}/"]`).first();
+    const noteLink = page.locator(`a[href^="${ROUTES.notes}/"]`).first();
+    const folderHref =
+      (await folderLink.count()) > 0
+        ? await folderLink.getAttribute("href")
+        : null;
+    const noteHref =
+      (await noteLink.count()) > 0 ? await noteLink.getAttribute("href") : null;
     test.skip(!folderHref && !noteHref, NO_NOTE_SKIP_REASON);
 
     if (folderHref) {
