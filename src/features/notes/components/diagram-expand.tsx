@@ -35,7 +35,7 @@ export function DiagramExpand({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="h-dvh gap-0 rounded-none bg-secondary"
+        className="h-dvh data-[side=bottom]:h-dvh gap-0 rounded-none bg-secondary"
       >
         <SheetHeader className="flex-row items-start justify-between gap-2 border-b border-border">
           <div className="min-w-0">

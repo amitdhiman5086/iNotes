@@ -64,16 +64,23 @@ export function RecallProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("Recall");
   const enabled = useSyncExternalStore(subscribe, readStored, () => false);
   const [generation, setGeneration] = useState(0);
-  const [status, setStatus] = useState<RecallStatus | null>(null);
+  const [announcement, setAnnouncement] = useState<{
+    key: RecallStatus;
+    seq: number;
+  } | null>(null);
+
+  function announce(key: RecallStatus) {
+    setAnnouncement((prev) => ({ key, seq: (prev?.seq ?? 0) + 1 }));
+  }
 
   function setEnabled(next: boolean) {
     writeStored(next);
     setGeneration((value) => value + 1);
-    setStatus(next ? "statusOn" : "statusOff");
+    announce(next ? "statusOn" : "statusOff");
   }
 
   function announceReveal() {
-    setStatus("statusRevealed");
+    announce("statusRevealed");
   }
 
   return (
@@ -88,7 +95,9 @@ export function RecallProvider({ children }: { children: ReactNode }) {
     >
       {children}
       <span role="status" aria-live="polite" className="sr-only">
-        {status ? t(status) : ""}
+        {announcement ? (
+          <span key={announcement.seq}>{t(announcement.key)}</span>
+        ) : null}
       </span>
     </RecallContext.Provider>
   );
