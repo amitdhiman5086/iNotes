@@ -59,15 +59,14 @@ export function AdminHeaderActions({
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 items-center gap-3 md:gap-2">
       <div className="inline-flex items-center">
         <Link
           href={ROUTES.adminNew}
           className={buttonVariants({
             variant: "default",
             size: "sm",
-            className:
-              "relative z-10 rounded-r-none after:absolute after:-inset-y-2 after:inset-x-0 md:after:hidden",
+            className: "rounded-r-none max-md:h-11 max-md:px-3",
           })}
         >
           <Plus className="size-3.5" strokeWidth={1.75} />
@@ -81,7 +80,7 @@ export function AdminHeaderActions({
                 variant="default"
                 size="sm"
                 aria-label={t("newMenuAria")}
-                className="rounded-l-none border-l border-primary-foreground/25 px-1.5 max-md:after:left-0 max-md:after:w-[calc(100%+0.5rem)] max-md:after:translate-x-0"
+                className="rounded-l-none border-l border-primary-foreground/25 px-1.5 max-md:h-11 max-md:w-11 max-md:after:hidden"
               />
             }
           >

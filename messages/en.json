@@ -110,7 +110,6 @@
     "seedStarterDone": "Added {folders} folders and {notes} notes",
     "seedStarterNoop": "Starter content is already in place",
     "foldersLoadError": "Could not load folders from the database. Check the connection and that migrations are applied.",
-    "foldersEmpty": "No series or folders yet.",
     "folderNotesEmpty": "No notes yet.",
     "folderCreate": "New folder",
     "folderDialogCreateTitle": "New folder",
