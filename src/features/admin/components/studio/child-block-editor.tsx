@@ -200,13 +200,12 @@ export function ChildBlocks({
 
   return (
     <fieldset className="relative space-y-3 rounded-lg border border-dashed border-border p-3">
-      <legend className="px-1 text-sm font-medium text-muted-foreground">
-        {t("childBlocksLegend")}
-      </legend>
+      <legend className="sr-only">{t("childBlocksLegend")}</legend>
       {children.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("childBlocksEmpty")}</p>
-      ) : null}
-      <BlockList blocks={children} dispatch={dispatch} />
+      ) : (
+        <BlockList blocks={children} dispatch={dispatch} />
+      )}
       <AddBlockSelect
         leafOnly
         disabled={children.length >= BLOCK_NESTING.childrenMax}

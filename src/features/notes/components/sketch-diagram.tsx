@@ -9,7 +9,7 @@ interface SketchDiagramProps {
   connected?: boolean;
 }
 
-interface PositionedNode {
+export interface PositionedNode {
   node: DiagramNode;
   x: number;
   y: number;
@@ -39,7 +39,16 @@ function buildPositions(nodes: DiagramNode[]): PositionedNode[] {
   });
 }
 
-function buildConnectorPath(
+export function buildDiagramGeometry(nodes: DiagramNode[]) {
+  const positioned = buildPositions(nodes);
+  const rows = Math.ceil(nodes.length / COLS);
+  const colsUsed = Math.min(nodes.length, COLS);
+  const viewWidth = PAD_X * 2 + colsUsed * BOX_W + Math.max(0, colsUsed - 1) * GAP_X;
+  const viewHeight = PAD_Y * 2 + rows * BOX_H + Math.max(0, rows - 1) * GAP_Y;
+  return { positioned, viewWidth, viewHeight };
+}
+
+export function buildConnectorPath(
   from: PositionedNode,
   to: PositionedNode,
   sketch: boolean
@@ -79,11 +88,7 @@ export function SketchDiagram({
   if (nodes.length === 0) return null;
 
   const isSketch = styleMode === "sketch";
-  const positioned = buildPositions(nodes);
-  const rows = Math.ceil(nodes.length / COLS);
-  const colsUsed = Math.min(nodes.length, COLS);
-  const viewWidth = PAD_X * 2 + colsUsed * BOX_W + Math.max(0, colsUsed - 1) * GAP_X;
-  const viewHeight = PAD_Y * 2 + rows * BOX_H + Math.max(0, rows - 1) * GAP_Y;
+  const { positioned, viewWidth, viewHeight } = buildDiagramGeometry(nodes);
   const markerId = isSketch ? "inotes-arrow-sketch" : "inotes-arrow-tech";
 
   return (
