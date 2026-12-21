@@ -10,7 +10,6 @@ import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
 } from "@/components/ui/card";
 import { ROUTES } from "@/config/constants";
@@ -58,7 +57,6 @@ async function LoginGate({
           <h1 className="font-hand text-3xl font-bold leading-none text-foreground">
             {tLogin("title")}
           </h1>
-          <CardDescription>{tLogin("description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm redirectTo={redirectTo} />

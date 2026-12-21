@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { resolveFolderBySlug, type ResolvedFolder } from "@/features/folders/browse";
 import { listPublishedFolders } from "@/features/folders/queries";
 import { listPublishedNotesInFolder } from "@/features/notes/queries";
-import { settle } from "@/features/notes/public-data";
+import { settle, withThumbnails } from "@/features/notes/public-data";
 import type { NoteSummary } from "@/features/notes/types";
 
 export interface PublicFolder extends ResolvedFolder {
@@ -24,5 +24,5 @@ export async function loadPublicFolder(
     () => listPublishedNotesInFolder(client, resolved.folder.id),
     []
   );
-  return { ...resolved, notes };
+  return { ...resolved, notes: await withThumbnails(client, notes) };
 }

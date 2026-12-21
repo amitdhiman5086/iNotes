@@ -33,6 +33,24 @@ export async function setOwnerNoteStatus(
   return { ok: true, data: undefined };
 }
 
+export async function moveOwnerNote(
+  client: SupabaseClient,
+  ownerId: string,
+  noteId: string,
+  folderId: string | null
+): Promise<ActionResult> {
+  const { data, error } = await client
+    .from("notes")
+    .update({ folder_id: folderId })
+    .eq("id", noteId)
+    .eq("owner_id", ownerId)
+    .select("id");
+
+  if (error) return { ok: false, error: toActionError(error) };
+  if (data.length === 0) return { ok: false, error: "notFound" };
+  return { ok: true, data: undefined };
+}
+
 export interface NewOwnerNote {
   title: string;
   slug: string;
