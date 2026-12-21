@@ -260,4 +260,77 @@ test.describe("smoke", () => {
     await expect(sheet).toBeHidden();
     await expect(expand.first()).toBeFocused();
   });
+
+  test("public routes show skeleton fallbacks before data resolves", async ({
+    page,
+    context,
+  }) => {
+    interface SkeletonTrackerWindow extends Window {
+      __seenSkeletons?: string[];
+    }
+
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      (window as SkeletonTrackerWindow).__seenSkeletons = seen;
+      new MutationObserver(() => {
+        for (const el of document.querySelectorAll('[role="status"]')) {
+          if (!el.querySelector('[data-slot="skeleton"]')) continue;
+          const label = el.textContent?.trim();
+          if (label && !seen.includes(label)) seen.push(label);
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 300,
+      downloadThroughput: 256 * 1024,
+      uploadThroughput: 256 * 1024,
+    });
+
+    const skeletonLocator = page.locator('[role="status"]:has([data-slot="skeleton"])');
+
+    const getSeenSkeletons = () =>
+      page.evaluate(
+        () => (window as SkeletonTrackerWindow).__seenSkeletons ?? [],
+      );
+
+    await page.goto(ROUTES.home, { waitUntil: "load" });
+    await expect(
+      page.getByRole("searchbox", { name: messages.Library.searchAria }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(skeletonLocator).toHaveCount(0);
+    expect(await getSeenSkeletons()).toContain(messages.Library.loading);
+
+    const folderLink = page.locator(`a[href^="${ROUTES.folders}/"]`).first();
+    const noteLink = page.locator(`a[href^="${ROUTES.notes}/"]`).first();
+    const folderHref =
+      (await folderLink.count()) > 0
+        ? await folderLink.getAttribute("href")
+        : null;
+    const noteHref =
+      (await noteLink.count()) > 0 ? await noteLink.getAttribute("href") : null;
+    test.skip(!folderHref && !noteHref, NO_NOTE_SKIP_REASON);
+
+    if (folderHref) {
+      await page.goto(folderHref, { waitUntil: "load" });
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(skeletonLocator).toHaveCount(0);
+      await expectNoHorizontalOverflow(page);
+      expect(await getSeenSkeletons()).toContain(messages.Folders.loading);
+    }
+
+    if (noteHref) {
+      await page.goto(noteHref, { waitUntil: "load" });
+      await expect(page.locator("article h1")).toBeVisible({ timeout: 15_000 });
+      await expect(skeletonLocator).toHaveCount(0);
+      await expectNoHorizontalOverflow(page);
+      expect(await getSeenSkeletons()).toContain(messages.NoteReader.loading);
+    }
+  });
 });

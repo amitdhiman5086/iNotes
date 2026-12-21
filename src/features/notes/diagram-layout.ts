@@ -31,10 +31,31 @@ function isFocalIndex(index: number, count: number): boolean {
   return index === count - 1 || index === Math.floor(count / 2);
 }
 
+export function getDiagramDimensions(
+  nodeCount: number,
+  orientation: DiagramOrientation,
+): { width: number; height: number } {
+  if (orientation === "stack") {
+    return {
+      width: STACK.padX * 2 + STACK.boxW,
+      height: PAD_Y * 2 + nodeCount * BOX_H + Math.max(0, nodeCount - 1) * STACK.gapY,
+    };
+  }
+
+  const rows = Math.ceil(nodeCount / COLS);
+  const colsUsed = Math.min(nodeCount, COLS);
+  return {
+    width:
+      GRID.padX * 2 + colsUsed * GRID.boxW + Math.max(0, colsUsed - 1) * GRID.gapX,
+    height: PAD_Y * 2 + rows * BOX_H + Math.max(0, rows - 1) * GRID.gapY,
+  };
+}
+
 export function buildDiagramLayout(
   nodes: DiagramNode[],
   orientation: DiagramOrientation,
 ): DiagramLayout {
+  const { width, height } = getDiagramDimensions(nodes.length, orientation);
   if (orientation === "stack") {
     return {
       positions: nodes.map((node, index) => ({
@@ -45,16 +66,14 @@ export function buildDiagramLayout(
         h: BOX_H,
         isFocal: isFocalIndex(index, nodes.length),
       })),
-      width: STACK.padX * 2 + STACK.boxW,
-      height: PAD_Y * 2 + nodes.length * BOX_H + (nodes.length - 1) * STACK.gapY,
+      width,
+      height,
       sketchLabelSize: 20,
       technicalLabelSize: 15,
       subSize: 14,
     };
   }
 
-  const rows = Math.ceil(nodes.length / COLS);
-  const colsUsed = Math.min(nodes.length, COLS);
   return {
     positions: nodes.map((node, index) => {
       const row = Math.floor(index / COLS);
@@ -70,9 +89,8 @@ export function buildDiagramLayout(
         isFocal: isFocalIndex(index, nodes.length),
       };
     }),
-    width:
-      GRID.padX * 2 + colsUsed * GRID.boxW + Math.max(0, colsUsed - 1) * GRID.gapX,
-    height: PAD_Y * 2 + rows * BOX_H + Math.max(0, rows - 1) * GRID.gapY,
+    width,
+    height,
     sketchLabelSize: 20,
     technicalLabelSize: 14,
     subSize: 12,
