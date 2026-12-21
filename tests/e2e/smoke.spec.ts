@@ -222,4 +222,59 @@ test.describe("smoke", () => {
     await page.waitForURL(new RegExp(`${ROUTES.admin}(\\?.*)?$`));
     expect(errors).toEqual([]);
   });
+
+  test("admin drawer toggles publish and opens row overflow menu", async ({
+    page,
+  }) => {
+    const { ownerEmail, ownerPassword } = getE2EEnv();
+    test.skip(
+      !ownerEmail || !ownerPassword,
+      "Set E2E_OWNER_EMAIL and E2E_OWNER_PASSWORD to verify authenticated admin drawer",
+    );
+
+    const errors = collectErrors(page);
+    await page.goto(ROUTES.login);
+    await page.getByLabel(messages.Login.emailLabel).fill(ownerEmail ?? "");
+    await page
+      .getByLabel(messages.Login.passwordLabel)
+      .fill(ownerPassword ?? "");
+    await page.getByRole("button", { name: messages.Login.submit }).click();
+    await page.waitForURL(new RegExp(`${ROUTES.admin}$`));
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: messages.Admin.title }),
+    ).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expectNoSeriousA11yViolations(page);
+
+    const firstSwitch = page.getByRole("switch").first();
+    if ((await firstSwitch.count()) > 0) {
+      const initialChecked =
+        (await firstSwitch.getAttribute("aria-checked")) === "true";
+      await firstSwitch.click();
+      await expect(firstSwitch).toHaveAttribute(
+        "aria-checked",
+        initialChecked ? "false" : "true",
+      );
+      await firstSwitch.click();
+      await expect(firstSwitch).toHaveAttribute(
+        "aria-checked",
+        initialChecked ? "true" : "false",
+      );
+
+      const firstMenu = page
+        .getByRole("button", { name: /^Actions for / })
+        .first();
+      await firstMenu.click();
+      await expect(
+        page.getByRole("menuitem", { name: messages.Admin.copyLink }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("menuitem", { name: messages.Admin.moveAction }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
+
+    expect(errors).toEqual([]);
+  });
 });

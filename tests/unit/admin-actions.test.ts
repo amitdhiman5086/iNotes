@@ -12,7 +12,7 @@ import {
   updateFolder,
 } from "@/features/folders/actions";
 import { parseFolderInput, slugify } from "@/features/folders/validation";
-import { setNotePublished } from "@/features/notes/actions";
+import { moveNoteToFolder, setNotePublished } from "@/features/notes/actions";
 import {
   createStubClient,
   type StubResponse,
@@ -138,6 +138,79 @@ describe("setNotePublished", () => {
     signIn([{ body: [{ id: NOTE_ID }] }]);
     await setNotePublished(NOTE_ID, true);
     expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+});
+
+describe("moveNoteToFolder", () => {
+  const FOLDER_ID = "33333333-3333-4333-8333-333333333333";
+
+  beforeEach(() => {
+    getOwnerSession.mockReset();
+  });
+
+  it("rejects unauthenticated and invalid ids without fetching", async () => {
+    getOwnerSession.mockResolvedValue(null);
+    expect(await moveNoteToFolder(NOTE_ID, FOLDER_ID)).toEqual({
+      ok: false,
+      error: "unauthorized",
+    });
+
+    const { calls } = signIn([]);
+    expect(await moveNoteToFolder("nope", FOLDER_ID)).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(await moveNoteToFolder(NOTE_ID, "nope")).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("rejects when target folder does not exist for owner", async () => {
+    const { calls } = signIn([{ body: [] }]);
+    expect(await moveNoteToFolder(NOTE_ID, FOLDER_ID)).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(calls).toHaveLength(1);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("moves note into a valid owner folder and revalidates", async () => {
+    const { calls } = signIn([
+      { body: [{ id: FOLDER_ID }] },
+      { body: [{ id: NOTE_ID }] },
+    ]);
+    expect(await moveNoteToFolder(NOTE_ID, FOLDER_ID)).toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(calls[1].method).toBe("PATCH");
+    expect(calls[1].body).toEqual({ folder_id: FOLDER_ID });
+    expect(calls[1].url.searchParams.get("id")).toBe(`eq.${NOTE_ID}`);
+    expect(calls[1].url.searchParams.get("owner_id")).toBe(`eq.${OWNER}`);
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("unfiles note with null folderId without checking folders", async () => {
+    const { calls } = signIn([{ body: [{ id: NOTE_ID }] }]);
+    expect(await moveNoteToFolder(NOTE_ID, null)).toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toEqual({ folder_id: null });
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("returns notFound when note row is missing", async () => {
+    signIn([{ body: [] }]);
+    expect(await moveNoteToFolder(NOTE_ID, null)).toEqual({
+      ok: false,
+      error: "notFound",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
 
