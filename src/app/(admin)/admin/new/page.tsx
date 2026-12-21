@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/config/constants";
 import { NoteCreateForm } from "@/features/admin/components/studio/note-create-form";
+import { NewNoteSkeleton } from "@/features/admin/components/studio/studio-skeletons";
 import { toFolderOptions } from "@/features/admin/studio/meta";
 import { listOwnerFolders } from "@/features/folders/queries";
 import { settle } from "@/features/notes/public-data";
@@ -38,11 +39,7 @@ export default async function NewNotePage() {
             {t("backToAdmin")}
           </Link>
         </header>
-        <Suspense
-          fallback={
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
-          }
-        >
+        <Suspense fallback={<NewNoteSkeleton label={t("loading")} />}>
           <NewNoteLoader />
         </Suspense>
       </div>

@@ -112,6 +112,8 @@ test.describe("smoke", () => {
   }) => {
     await page.goto(ROUTES.login);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
     await expectNoSeriousA11yViolations(page);
   });
 
@@ -303,6 +305,42 @@ test.describe("smoke", () => {
       await page.keyboard.press("Escape");
     }
 
+    expect(errors).toEqual([]);
+  });
+
+  test("owner skeletons are replaced by content on /admin and /admin/new", async ({
+    page,
+  }) => {
+    const { ownerEmail, ownerPassword } = getE2EEnv();
+    test.skip(
+      !ownerEmail || !ownerPassword,
+      "Set E2E_OWNER_EMAIL and E2E_OWNER_PASSWORD to verify authenticated owner skeletons",
+    );
+
+    const errors = collectErrors(page);
+    await page.goto(ROUTES.login);
+    await page.getByLabel(messages.Login.emailLabel).fill(ownerEmail ?? "");
+    await page
+      .getByLabel(messages.Login.passwordLabel)
+      .fill(ownerPassword ?? "");
+    await page.getByRole("button", { name: messages.Login.submit }).click();
+    await page.waitForURL(new RegExp(`${ROUTES.admin}(\\?.*)?$`));
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: messages.Admin.title }),
+    ).toBeVisible();
+    await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+
+    await page.goto(ROUTES.adminNew);
+    await expect(
+      page.getByRole("heading", { level: 1, name: messages.Studio.newTitle }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: messages.Studio.createAction }),
+    ).toBeVisible();
+    await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
     expect(errors).toEqual([]);
   });
 
