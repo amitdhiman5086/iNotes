@@ -13,7 +13,7 @@ export function LibrarySkeleton({ label }: { label: string }) {
       <div className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6 sm:py-10">
         <div className="mb-4 flex flex-wrap items-baseline gap-x-3">
           <SkeletonText className="w-20 font-hand text-3xl font-bold leading-none" />
-          <SkeletonText className="w-48 text-sm" />
+          <SkeletonText className="w-72 max-w-full text-sm" />
         </div>
 
         <div className="mb-5 h-[4.75rem]">

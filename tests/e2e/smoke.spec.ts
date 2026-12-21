@@ -260,4 +260,62 @@ test.describe("smoke", () => {
     await expect(sheet).toBeHidden();
     await expect(expand.first()).toBeFocused();
   });
+
+  test("public routes show skeleton fallbacks before data resolves", async ({
+    page,
+  }) => {
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.has("_rsc") && !url.pathname.startsWith("/_next")) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+      await route.continue();
+    });
+
+    await page.goto(ROUTES.home, { waitUntil: "networkidle" });
+
+    const noteLink = page.locator(`a[href^="${ROUTES.notes}/"]`).first();
+    const folderLink = page.locator(`a[href^="${ROUTES.folders}/"]`).first();
+    test.skip(
+      (await noteLink.count()) === 0 && (await folderLink.count()) === 0,
+      NO_NOTE_SKIP_REASON,
+    );
+
+    if ((await folderLink.count()) > 0) {
+      await folderLink.click();
+      const folderSkeleton = page
+        .getByRole("status")
+        .filter({ hasText: messages.Folders.loading });
+      await expect(folderSkeleton).toBeVisible();
+      await expect(folderSkeleton).toBeHidden({ timeout: 10_000 });
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+
+      await page.goto(ROUTES.home, { waitUntil: "networkidle" });
+    }
+
+    if ((await noteLink.count()) > 0) {
+      await noteLink.click();
+      const noteSkeleton = page
+        .getByRole("status")
+        .filter({ hasText: messages.NoteReader.loading });
+      await expect(noteSkeleton).toBeVisible();
+      await expect(noteSkeleton).toBeHidden({ timeout: 10_000 });
+      await expect(page.locator("article h1")).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+
+      const libraryLink = page.locator(`a[href="${ROUTES.home}"]`).first();
+      if ((await libraryLink.count()) > 0) {
+        await libraryLink.click();
+        const librarySkeleton = page
+          .getByRole("status")
+          .filter({ hasText: messages.Library.loading });
+        await expect(librarySkeleton).toBeVisible();
+        await expect(librarySkeleton).toBeHidden({ timeout: 10_000 });
+        await expect(
+          page.getByRole("searchbox", { name: messages.Library.searchAria }),
+        ).toBeVisible();
+      }
+    }
+  });
 });
