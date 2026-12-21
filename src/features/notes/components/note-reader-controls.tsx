@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { COPY_FEEDBACK_MS, getNotePath } from "@/config/constants";
 import { INOTES_THEME, type DiagramStyle } from "@/config/theme";
 
@@ -38,27 +39,26 @@ export function DiagramModeToggle() {
   const t = useTranslations("NoteReader");
   const { mode, setMode } = useContext(DiagramModeContext);
 
-  function handleChange(value: unknown) {
-    if (value === "sketch" || value === "technical") {
-      setMode(value);
+  function handleChange(value: readonly string[]) {
+    const next = value[0];
+    if (next === "sketch" || next === "technical") {
+      setMode(next);
     }
   }
 
   return (
-    <Tabs
-      value={mode}
+    <ToggleGroup
+      value={[mode]}
       onValueChange={handleChange}
       aria-label={t("diagramStyleAria")}
     >
-      <TabsList className="group-data-horizontal/tabs:h-7">
-        <TabsTrigger value="sketch" className="min-w-[74px] text-xs">
-          {t("sketchMode")}
-        </TabsTrigger>
-        <TabsTrigger value="technical" className="min-w-[74px] text-xs">
-          {t("technicalMode")}
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
+      <Toggle value="sketch" size="sm" className="min-w-[74px] text-xs aria-pressed:bg-card aria-pressed:shadow-xs">
+        {t("sketchMode")}
+      </Toggle>
+      <Toggle value="technical" size="sm" className="min-w-[74px] text-xs aria-pressed:bg-card aria-pressed:shadow-xs">
+        {t("technicalMode")}
+      </Toggle>
+    </ToggleGroup>
   );
 }
 

@@ -43,7 +43,7 @@ export function AdminFolders({
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="font-hand text-2xl font-bold">
+          <CardTitle as="h2" className="font-hand text-2xl font-bold">
             {t("foldersTitle")}
           </CardTitle>
           <CardDescription role="alert">{t("foldersLoadError")}</CardDescription>
@@ -64,7 +64,7 @@ export function AdminFolders({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div className="space-y-1">
-          <CardTitle className="font-hand text-2xl font-bold">
+          <CardTitle as="h2" className="font-hand text-2xl font-bold">
             {t("foldersTitle")}
           </CardTitle>
           <CardDescription>{t("foldersDescription")}</CardDescription>

@@ -59,7 +59,7 @@ export function NoteCreateForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-hand text-2xl font-bold">
+        <CardTitle as="h2" className="font-hand text-2xl font-bold">
           {t("newCardTitle")}
         </CardTitle>
         <CardDescription>{t("newCardDescription")}</CardDescription>

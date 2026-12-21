@@ -41,7 +41,7 @@ export function StudioTopBar({
   const publishId = useId();
 
   return (
-    <div className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+    <div className="sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
         <Link
           href={ROUTES.admin}
@@ -56,8 +56,8 @@ export function StudioTopBar({
         </span>
         <div className="flex-1" />
         <p
-          aria-live="polite"
-          className="hidden min-w-[120px] items-center justify-end gap-1.5 text-xs text-muted-foreground md:flex"
+          role="status"
+          className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground md:min-w-[120px]"
         >
           <span
             aria-hidden="true"
@@ -66,16 +66,20 @@ export function StudioTopBar({
               status === "saved" ? "bg-muted-foreground/50" : "bg-primary"
             )}
           />
-          {t(STATUS_KEYS[status])}
+          <span className="sr-only md:not-sr-only">
+            {t(STATUS_KEYS[status])}
+          </span>
         </p>
         <div className="flex items-center gap-2 pl-1">
           <Switch
             id={publishId}
             checked={published}
+            aria-label={t("publishSwitchAria")}
             onCheckedChange={onPublishedChange}
           />
           <Label
             htmlFor={publishId}
+            aria-hidden="true"
             className="min-w-[64px] text-xs font-normal text-muted-foreground"
           >
             {published ? t("publishedLabel") : t("draftState")}

@@ -58,6 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: INOTES_THEME.colors.background,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -65,7 +66,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, messages, t] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    getTranslations("Common"),
+  ]);
 
   return (
     <html
@@ -74,6 +79,12 @@ export default async function RootLayout({
       className={`${caveat.variable} ${atkinson.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="bg-field-grid text-foreground font-sans min-h-full flex flex-col">
+        <a
+          href="#main"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-primary focus-visible:px-3 focus-visible:py-2 focus-visible:text-sm focus-visible:font-medium focus-visible:text-primary-foreground"
+        >
+          {t("skipToContent")}
+        </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <MotionProvider>{children}</MotionProvider>
         </NextIntlClientProvider>

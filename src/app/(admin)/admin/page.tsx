@@ -18,7 +18,7 @@ export default async function AdminPage() {
   const t = await getTranslations("Admin");
 
   return (
-    <main className="flex-1">
+    <main id="main" className="flex-1">
       <Suspense
         fallback={
           <div className="mx-auto w-full max-w-4xl px-4 py-10 text-sm text-muted-foreground">

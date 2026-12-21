@@ -158,6 +158,15 @@ export function AiChatPanel({
   const hintId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const lastReply = messages.findLast((message) => message.role === "assistant");
+  const liveSummary =
+    lastReply?.role === "assistant" &&
+    lastReply.status === "done" &&
+    !lastReply.undone
+      ? t("aiAddedBlocks", { count: lastReply.added })
+      : lastReply?.role === "assistant" && lastReply.status === "pending"
+        ? t("aiThinking")
+        : "";
 
   useEffect(() => {
     const list = listRef.current;
@@ -186,9 +195,15 @@ export function AiChatPanel({
         </Button>
       </div>
 
+      <p role="status" className="sr-only">
+        {liveSummary}
+      </p>
       <div
         ref={listRef}
-        aria-live="polite"
+        role="log"
+        aria-live="off"
+        aria-label={t("aiTranscriptAria")}
+        tabIndex={0}
         className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm"
       >
         {messages.length === 0 ? (
@@ -249,7 +264,7 @@ export function AiChatPanel({
         <label htmlFor={inputId} className="sr-only">
           {t("aiInputAria")}
         </label>
-        <div className="rounded-lg border border-input bg-card focus-within:ring-2 focus-within:ring-ring/40">
+        <div className="rounded-lg border border-input bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
           <Textarea
             id={inputId}
             value={input}
@@ -263,7 +278,7 @@ export function AiChatPanel({
                 onSend();
               }
             }}
-            className="max-h-60 min-h-24 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+            className="max-h-60 min-h-24 resize-none border-0 bg-transparent shadow-none focus-visible:outline-0"
           />
           <div className="flex items-center justify-between gap-2 px-2 pb-2">
             <p id={hintId} className="text-xs text-muted-foreground">

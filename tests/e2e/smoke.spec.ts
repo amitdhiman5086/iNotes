@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { ROUTES } from "@/config/constants";
 import messages from "../../messages/en.json";
@@ -20,6 +21,15 @@ async function expectNoHorizontalOverflow(page: Page) {
       document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+async function expectNoSeriousA11yViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations
+      .filter(({ impact }) => impact === "serious" || impact === "critical")
+      .map(({ id, nodes }) => `${id} (${nodes.length})`),
+  ).toEqual([]);
 }
 
 test.describe("smoke", () => {
@@ -65,7 +75,16 @@ test.describe("smoke", () => {
       page.getByRole("region", { name: messages.Library.notesListAria }),
     ).toBeVisible();
     await expectNoHorizontalOverflow(page);
+    await expectNoSeriousA11yViolations(page);
     expect(errors).toEqual([]);
+  });
+
+  test("login page has no serious accessibility violations", async ({
+    page,
+  }) => {
+    await page.goto(ROUTES.login);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
   });
 
   test("admin redirects unauthenticated visitors to login", async ({
@@ -146,6 +165,7 @@ test.describe("smoke", () => {
       page.getByRole("note").filter({ hasText: messages.Blocks.unknownBlock }),
     ).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
+    await expectNoSeriousA11yViolations(page);
     expect(errors).toEqual([]);
   });
 });

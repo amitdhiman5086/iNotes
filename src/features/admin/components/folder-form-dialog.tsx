@@ -210,7 +210,7 @@ function FolderForm({
         <p className="text-xs text-muted-foreground">{t("folderSlugHint")}</p>
       </div>
       <div className="space-y-1.5">
-        <Label>{t("folderParentLabel")}</Label>
+        <Label htmlFor="folder-parent">{t("folderParentLabel")}</Label>
         <Select
           items={parentItems}
           value={parentId}
@@ -218,7 +218,7 @@ function FolderForm({
             setParentId(value ?? FOLDER_PARENT_NONE_VALUE)
           }
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="folder-parent" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

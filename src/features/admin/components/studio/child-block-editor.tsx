@@ -66,6 +66,7 @@ function BlockCard({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-11"
             disabled={index === 0}
             aria-label={t("moveBlockUpAria", { label })}
             onClick={() =>
@@ -78,6 +79,7 @@ function BlockCard({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-11"
             disabled={index === total - 1}
             aria-label={t("moveBlockDownAria", { label })}
             onClick={() =>
@@ -90,6 +92,7 @@ function BlockCard({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-11"
             aria-label={t("removeBlockAria", { label })}
             onClick={() => dispatch({ type: "remove", id: block.id })}
           >
