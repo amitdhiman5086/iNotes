@@ -67,7 +67,7 @@ export function StudioCanvasSkeleton({ label }: { label: string }) {
             <Skeleton className="size-7 rounded-lg max-md:size-11" />
             <div className="flex items-center gap-2 pl-1">
               <Skeleton className="h-[18.4px] w-8 rounded-full" />
-              <Skeleton className="h-3.5 w-16 rounded-sm" />
+              <SkeletonText className="w-16 text-xs leading-none" />
             </div>
             <Skeleton className="size-7 rounded-lg max-md:size-11" />
           </div>
@@ -81,6 +81,7 @@ export function StudioCanvasSkeleton({ label }: { label: string }) {
               <div className="flex items-center gap-1.5">
                 <Skeleton className="h-5 w-14 rounded-full" />
                 <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-6 w-24 rounded-md" />
               </div>
             </div>
 
