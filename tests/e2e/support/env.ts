@@ -8,6 +8,8 @@ export interface E2EEnv {
   bypassSecret: string | undefined;
   noteSlug: string | undefined;
   adminTrigger: string | undefined;
+  ownerEmail: string | undefined;
+  ownerPassword: string | undefined;
 }
 
 function optional(value: string | undefined): string | undefined {
@@ -21,6 +23,8 @@ export function getE2EEnv(): E2EEnv {
     bypassSecret: optional(process.env.VERCEL_AUTOMATION_BYPASS_SECRET),
     noteSlug: optional(process.env.E2E_NOTE_SLUG),
     adminTrigger: optional(process.env.E2E_ADMIN_TRIGGER),
+    ownerEmail: optional(process.env.E2E_OWNER_EMAIL),
+    ownerPassword: optional(process.env.E2E_OWNER_PASSWORD),
   };
 }
 
