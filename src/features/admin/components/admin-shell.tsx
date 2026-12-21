@@ -4,11 +4,12 @@ import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import { AdminHeaderActions } from "@/features/admin/components/admin-header-actions";
 import type { AdminDashboardData } from "@/features/admin/dashboard-data";
 import { toFolderOptions } from "@/features/admin/studio/meta";
+import { getCurrentTimestampMs } from "@/features/notes/format";
 
 export async function AdminShell({
   notes,
   folders,
-  nowMs = Date.now(),
+  nowMs = getCurrentTimestampMs(),
 }: AdminDashboardData & { nowMs?: number }) {
   const t = await getTranslations("Admin");
 

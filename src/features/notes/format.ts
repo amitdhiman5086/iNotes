@@ -4,6 +4,10 @@ export function toIsoDate(iso: string): string {
   return iso.slice(0, 10);
 }
 
+export function getCurrentTimestampMs(): number {
+  return Date.now();
+}
+
 const RELATIVE_UNITS = [
   { unit: "year", seconds: 60 * 60 * 24 * 365 },
   { unit: "month", seconds: 60 * 60 * 24 * 30 },
