@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BlockStudio } from "@/features/admin/components/studio/block-studio";
+import { StudioCanvasSkeleton } from "@/features/admin/components/studio/studio-skeletons";
 import { toFolderOptions } from "@/features/admin/studio/meta";
 import { listOwnerFolders } from "@/features/folders/queries";
 import { isUuid } from "@/features/folders/validation";
@@ -35,14 +36,8 @@ export default async function EditNotePage({
   const t = await getTranslations("Studio");
 
   return (
-    <main className="flex-1">
-      <Suspense
-        fallback={
-          <div className="mx-auto w-full max-w-4xl px-4 py-10 text-sm text-muted-foreground">
-            {t("loading")}
-          </div>
-        }
-      >
+    <main id="main" className="flex-1">
+      <Suspense fallback={<StudioCanvasSkeleton label={t("loading")} />}>
         <StudioLoader params={params} />
       </Suspense>
     </main>

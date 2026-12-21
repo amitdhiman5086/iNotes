@@ -3,7 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Toggle } from "@/components/ui/toggle";
-import { INOTES_THEME, getMotionStyle } from "@/config/theme";
+import { getMotionStyle } from "@/config/theme";
+import { useRecall } from "@/features/notes/components/recall";
 
 function Face({
   label,
@@ -22,8 +23,8 @@ function Face({
     <div
       aria-hidden={!visible || undefined}
       inert={!visible}
-      style={getMotionStyle(INOTES_THEME.motion.fastMs)}
-      className={`col-start-1 row-start-1 space-y-2 rounded-xl border border-border p-5 text-base leading-relaxed transition-opacity [backface-visibility:hidden] motion-reduce:transition-none motion-reduce:[backface-visibility:visible] ${
+      style={getMotionStyle("sheet", "inOut")}
+      className={`col-start-1 row-start-1 space-y-2 rounded-xl border border-border p-5 text-base leading-relaxed transition-opacity [backface-visibility:hidden] motion-reduce:[backface-visibility:visible] ${
         back
           ? "[transform:rotateY(180deg)] motion-reduce:[transform:none]"
           : ""
@@ -45,13 +46,20 @@ export function FlashcardFlip({
   back: ReactNode;
 }) {
   const t = useTranslations("Blocks");
-  const [revealed, setRevealed] = useState(false);
+  const { enabled, generation, announceReveal } = useRecall();
+  const [flip, setFlip] = useState({ revealed: false, generation });
+  const revealed = flip.revealed && flip.generation === generation;
+
+  function setRevealed(next: boolean) {
+    setFlip({ revealed: next, generation });
+    if (next && enabled) announceReveal();
+  }
 
   return (
     <div className="space-y-3">
       <div className="[perspective:1200px]">
         <div
-          style={getMotionStyle(INOTES_THEME.motion.normalMs)}
+          style={getMotionStyle("sheet", "inOut")}
           className={`grid transition-transform [transform-style:preserve-3d] motion-reduce:transition-none motion-reduce:[transform:none] ${
             revealed ? "[transform:rotateY(180deg)]" : ""
           }`}

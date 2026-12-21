@@ -17,19 +17,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BLOCK_NESTING } from "@/config/constants";
-import { INOTES_THEME } from "@/config/theme";
+import { getMotionTransition } from "@/config/theme";
 import { createDefaultBlock } from "@/features/admin/studio/block-factory";
 import { blockTypeMessageKey } from "@/features/admin/studio/type-label";
 import type { StudioAction } from "@/features/admin/studio/reducer";
 
 export const BLOCK_MOTION = {
-  initial: { opacity: 0, y: 6 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6 },
-  transition: {
-    duration: INOTES_THEME.motion.fastMs / 1000,
-    ease: INOTES_THEME.motion.ease,
-  },
+  layout: "position",
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: getMotionTransition("base", "inOut"),
 } as const;
 
 export function blockTypeLabel(
@@ -68,6 +66,7 @@ function BlockCard({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-11"
             disabled={index === 0}
             aria-label={t("moveBlockUpAria", { label })}
             onClick={() =>
@@ -80,6 +79,7 @@ function BlockCard({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-11"
             disabled={index === total - 1}
             aria-label={t("moveBlockDownAria", { label })}
             onClick={() =>
@@ -92,6 +92,7 @@ function BlockCard({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-11"
             aria-label={t("removeBlockAria", { label })}
             onClick={() => dispatch({ type: "remove", id: block.id })}
           >
@@ -126,7 +127,7 @@ function BlockList({
   dispatch: Dispatch<StudioAction>;
 }) {
   return (
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} mode="popLayout">
       {blocks.map((block, index) => (
         <motion.div key={block.id} {...BLOCK_MOTION}>
           <BlockCard
@@ -198,14 +199,13 @@ export function ChildBlocks({
   const children = block.children ?? [];
 
   return (
-    <fieldset className="space-y-3 rounded-lg border border-dashed border-border p-3">
-      <legend className="px-1 text-sm font-medium text-muted-foreground">
-        {t("childBlocksLegend")}
-      </legend>
+    <fieldset className="relative space-y-3 rounded-lg border border-dashed border-border p-3">
+      <legend className="sr-only">{t("childBlocksLegend")}</legend>
       {children.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("childBlocksEmpty")}</p>
-      ) : null}
-      <BlockList blocks={children} dispatch={dispatch} />
+      ) : (
+        <BlockList blocks={children} dispatch={dispatch} />
+      )}
       <AddBlockSelect
         leafOnly
         disabled={children.length >= BLOCK_NESTING.childrenMax}

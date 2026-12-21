@@ -92,6 +92,8 @@ function renderWithIntl(element: React.ReactElement) {
   );
 }
 
+const NOW = "2026-12-10T10:00:00Z";
+
 describe("FolderBreadcrumbs", () => {
   it("links ancestors and renders the current folder as plain text", () => {
     const html = renderWithIntl(
@@ -106,33 +108,36 @@ describe("FolderBreadcrumbs", () => {
 });
 
 describe("FolderBrowseView", () => {
-  it("shows the Series badge and chapter links for a root folder", () => {
+  it("links chapters for a root folder without a Series eyebrow", () => {
     const html = renderWithIntl(
       createElement(FolderBrowseView, {
         trail: [SERIES],
         chapters: [CH_A],
         notes: [],
+        now: NOW,
       })
     );
-    expect(html).toContain(enMessages.Folders.seriesLabel);
+    expect(html).not.toContain("Series");
     expect(html).toContain(`href="${getFolderPath("ch-a")}"`);
   });
 
-  it("shows the Chapter badge and empty state for an empty chapter", () => {
+  it("shows the sketch empty state with a way back for an empty chapter", () => {
     const html = renderWithIntl(
       createElement(FolderBrowseView, {
         trail: [SERIES, CH_A],
         chapters: [],
         notes: [],
+        now: NOW,
       })
     );
-    expect(html).toContain(enMessages.Folders.chapterLabel);
+    expect(html).not.toContain("Chapter<");
+    expect(html).toContain(`href="${ROUTES.home}"`);
     expect(html).toContain(enMessages.Folders.emptyTitle);
   });
 });
 
-describe("NoteReader breadcrumbs slot", () => {
-  it("renders the folder trail above the note and an ISO date", () => {
+describe("NoteReader series bar", () => {
+  it("links back to the series and renders an ISO date", () => {
     const html = renderWithIntl(
       createElement(NoteReader, {
         note: {
@@ -143,13 +148,53 @@ describe("NoteReader breadcrumbs slot", () => {
           updatedAt: "2026-12-05T10:00:00Z",
           blocks: [],
         },
-        breadcrumbs: createElement(FolderBreadcrumbs, {
-          trail: [SERIES, CH_A],
-          current: "My Note",
-        }),
+        trail: [SERIES, CH_A],
       })
     );
     expect(html).toContain(`href="${getFolderPath("ch-a")}"`);
     expect(html).toContain(">2026-12-05<");
+  });
+});
+
+describe("NoteReader series navigation", () => {
+  const neighbor = (slug: string, title: string) => ({
+    id: slug,
+    ownerId: "o",
+    folderId: "c",
+    slug,
+    title,
+    topic: "T",
+    tags: [],
+    status: "published" as const,
+    position: 0,
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    publishedAt: null,
+  });
+  const note = {
+    slug: "n",
+    title: "My Note",
+    topic: "T",
+    tags: [],
+    updatedAt: "2026-12-05T10:00:00Z",
+    blocks: [],
+  };
+
+  it("renders previous and next cards linking to sibling notes", () => {
+    const html = renderWithIntl(
+      createElement(NoteReader, {
+        note,
+        neighbors: { previous: neighbor("p", "Earlier"), next: neighbor("x", "Later") },
+      })
+    );
+    expect(html).toContain('href="/notes/p"');
+    expect(html).toContain('href="/notes/x"');
+    expect(html).toContain("Earlier");
+    expect(html).toContain("Later");
+  });
+
+  it("renders no series navigation without siblings", () => {
+    const html = renderWithIntl(createElement(NoteReader, { note }));
+    expect(html).not.toContain(enMessages.NoteReader.seriesNavAria);
   });
 });

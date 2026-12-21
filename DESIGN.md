@@ -134,6 +134,13 @@ CSS transition → CSS `@starting-style` → WAAPI → `motion`. Use `motion` on
 - Gate hover effects behind `@media (hover: hover) and (pointer: fine)`.
 - No `-webkit-tap-highlight-color` flashes; set it to `transparent` and give a real `:active` state.
 
+### 7.5 Loading skeletons
+
+- Every route `<Suspense>` fallback is a skeleton with the shape and size of the content it replaces. Never a text-only "Loading…" line.
+- Build from `Skeleton` (`src/components/ui/skeleton.tsx`) and `SkeletonText` (`src/components/loading-region.tsx`). Text bars take the full line-height of the text they replace; item counts and gaps match the real list (`fix-layout-shift` CATALOG, "Skeletons").
+- Pulse is opacity only, starts after `300ms` so fast loads never flicker, and stops under `prefers-reduced-motion: reduce`.
+- Wrap each fallback in `LoadingRegion`: `role="status"` with the route's `loading` string as visually hidden text; skeleton shapes are `aria-hidden`.
+
 ---
 
 ## 8. Craft Floor Non-Negotiables

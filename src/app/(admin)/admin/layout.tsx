@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { AdminDrawerSkeleton } from "@/features/admin/components/admin-skeletons";
 import { requireOwnerUser } from "@/lib/supabase/server";
 
 async function AdminAuthGate({ children }: { children: ReactNode }) {
@@ -17,9 +18,9 @@ export default async function AdminLayout({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-4xl px-4 py-10 text-sm text-muted-foreground">
-          {t("checkingSession")}
-        </div>
+        <main id="main" className="flex-1">
+          <AdminDrawerSkeleton label={t("checkingSession")} />
+        </main>
       }
     >
       <AdminAuthGate>{children}</AdminAuthGate>

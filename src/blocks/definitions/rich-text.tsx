@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BLOCK_LIMITS } from "@/config/constants";
+import { RecallMark } from "@/features/notes/components/recall";
 
 export const spanSchema = z.strictObject({
   text: z.string().min(1).max(BLOCK_LIMITS.spanTextMax),
@@ -21,14 +22,7 @@ export function RichText({ spans }: { spans: RichTextSpans }) {
   return spans.map((span, index) => {
     switch (span.emphasis) {
       case "highlight":
-        return (
-          <mark
-            key={index}
-            className="rounded bg-accent px-1.5 py-0.5 font-semibold text-accent-foreground"
-          >
-            {span.text}
-          </mark>
-        );
+        return <RecallMark key={index}>{span.text}</RecallMark>;
       case "bold":
         return (
           <strong key={index} className="font-bold text-foreground">

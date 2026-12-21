@@ -27,7 +27,7 @@ export function NoteCanvasHeader({
         aria-label={t("topicLabel")}
         placeholder={t("topicPlaceholder")}
         onChange={(event) => onChange({ ...draft, topic: event.target.value })}
-        className="h-7 w-full max-w-xs rounded-md bg-transparent px-0 text-xs font-bold uppercase tracking-wider text-primary outline-none placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus-visible:bg-muted focus-visible:px-2"
+        className="h-7 w-full max-w-xs rounded-md bg-transparent px-0 text-base font-bold uppercase tracking-wider text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:text-xs placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus-visible:bg-muted focus-visible:px-2"
       />
       <textarea
         value={draft.title}
@@ -44,7 +44,7 @@ export function NoteCanvasHeader({
             slug: nextSlug(title, draft.slug, draft.slugTouched),
           });
         }}
-        className="field-sizing-content w-full resize-none bg-transparent font-hand text-4xl font-bold leading-tight text-foreground outline-none placeholder:text-muted-foreground/60 sm:text-5xl"
+        className="field-sizing-content w-full resize-none bg-transparent font-hand text-4xl font-bold leading-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring placeholder:text-muted-foreground/60 sm:text-5xl"
       />
       <TagInput
         tags={parseTags(draft.tags)}

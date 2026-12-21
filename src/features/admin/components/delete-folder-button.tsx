@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactElement } from "react";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -18,15 +18,20 @@ import { Button } from "@/components/ui/button";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { deleteFolder } from "@/features/folders/actions";
 
-export function DeleteFolderButton({
+export function DeleteFolderDialog({
   folderId,
-  title,
+  open,
+  onOpenChange,
+  onDeleted,
+  trigger,
 }: {
   folderId: string;
-  title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
+  trigger?: ReactElement;
 }) {
   const t = useTranslations("Admin");
-  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -36,25 +41,15 @@ export function DeleteFolderButton({
         toast.error(t(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
-      setOpen(false);
+      onOpenChange(false);
       toast.success(t("folderDeleted"));
+      onDeleted?.();
     });
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("folderDeleteAria", { title })}
-          />
-        }
-      >
-        <Trash2 strokeWidth={1.75} />
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("folderDeleteTitle")}</AlertDialogTitle>
@@ -77,5 +72,34 @@ export function DeleteFolderButton({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+export function DeleteFolderButton({
+  folderId,
+  title,
+}: {
+  folderId: string;
+  title: string;
+}) {
+  const t = useTranslations("Admin");
+  const [open, setOpen] = useState(false);
+
+  return (
+    <DeleteFolderDialog
+      folderId={folderId}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("folderDeleteAria", { title })}
+        >
+          <Trash2 strokeWidth={1.75} />
+        </Button>
+      }
+    />
   );
 }

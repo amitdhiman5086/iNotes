@@ -111,12 +111,35 @@ describe("NoteReader block rendering", () => {
 
   it("technical styleMode seeds technical initial render", () => {
     const technical = renderNote([arrowFlow("technical")]);
-    expect(technical).toContain(enMessages.Diagram.technicalBadge);
     expect(technical).toContain('rx="7"');
+    expect(technical).toMatch(
+      new RegExp(`aria-pressed="true"[^>]*aria-label="${enMessages.NoteReader.technicalMode}"`),
+    );
 
     const sketch = renderNote([arrowFlow()]);
-    expect(sketch).toContain(enMessages.Diagram.sketchBadge);
-    expect(sketch).not.toContain(enMessages.Diagram.technicalBadge);
+    expect(sketch).not.toContain('rx="7"');
+    expect(sketch).toMatch(
+      new RegExp(`aria-pressed="true"[^>]*aria-label="${enMessages.NoteReader.sketchMode}"`),
+    );
+  });
+});
+
+describe("section rail", () => {
+  it("anchors headings and lists them in a desktop-only rail", () => {
+    const html = renderNote([
+      { id: "h1", type: "heading", props: { text: "Phases", level: 1 } },
+    ]);
+    expect(html).toContain('id="section-h1"');
+    expect(html).toContain('href="#section-h1"');
+    expect(html).toContain(enMessages.NoteReader.tocAria);
+    expect(html).toMatch(/<aside class="hidden lg:block"/);
+  });
+
+  it("omits the rail when the note has no headings", () => {
+    const html = renderNote([
+      { id: "p", type: "paragraph", props: { text: [{ text: "Plain" }] } },
+    ]);
+    expect(html).not.toContain(enMessages.NoteReader.tocAria);
   });
 });
 

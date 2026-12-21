@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -47,24 +46,28 @@ type FolderFormDialogProps =
       mode: "create";
       parentOptions: ParentOption[];
       folder?: undefined;
+      defaultParentId?: string;
       /** Controlled use: render no trigger and let the caller open it. */
       open?: boolean;
       onOpenChange?: (open: boolean) => void;
       onCreated?: (folder: CreatedFolder) => void;
+      onSaved?: () => void;
     }
   | {
       mode: "edit";
       parentOptions: ParentOption[];
       folder: FolderRecord;
-      open?: undefined;
-      onOpenChange?: undefined;
+      defaultParentId?: undefined;
+      open?: boolean;
+      onOpenChange?: (open: boolean) => void;
       onCreated?: undefined;
+      onSaved?: () => void;
     };
 
 export function FolderFormDialog(props: FolderFormDialogProps) {
   const t = useTranslations("Admin");
   const [ownOpen, setOwnOpen] = useState(false);
-  const { mode, folder, onCreated } = props;
+  const { mode, folder, defaultParentId, onCreated, onSaved } = props;
   const controlled = props.open !== undefined;
   const open = controlled ? props.open : ownOpen;
   const setOpen = (next: boolean) => {
@@ -111,12 +114,14 @@ export function FolderFormDialog(props: FolderFormDialogProps) {
                 : "folderDialogEditTitle"
             )}
           </DialogTitle>
-          <DialogDescription>{t("foldersDescription")}</DialogDescription>
         </DialogHeader>
         <FolderForm
+          key={`${folder?.id ?? "new"}-${defaultParentId ?? "root"}`}
           folder={folder}
+          defaultParentId={defaultParentId}
           parentOptions={props.parentOptions}
           onCreated={onCreated}
+          onSaved={onSaved}
           onDone={() => setOpen(false)}
         />
       </DialogContent>
@@ -126,20 +131,24 @@ export function FolderFormDialog(props: FolderFormDialogProps) {
 
 function FolderForm({
   folder,
+  defaultParentId,
   parentOptions,
   onCreated,
+  onSaved,
   onDone,
 }: {
   folder?: FolderRecord;
+  defaultParentId?: string;
   parentOptions: ParentOption[];
   onCreated?: (folder: CreatedFolder) => void;
+  onSaved?: () => void;
   onDone: () => void;
 }) {
   const t = useTranslations("Admin");
   const [title, setTitle] = useState(folder?.title ?? "");
   const [slug, setSlug] = useState(folder?.slug ?? "");
   const [parentId, setParentId] = useState(
-    folder?.parentId ?? FOLDER_PARENT_NONE_VALUE
+    folder?.parentId ?? defaultParentId ?? FOLDER_PARENT_NONE_VALUE
   );
   const [position, setPosition] = useState(String(folder?.position ?? 0));
   const [published, setPublished] = useState(folder?.status === "published");
@@ -182,6 +191,7 @@ function FolderForm({
           parentId: input.parentId,
         });
       }
+      onSaved?.();
       onDone();
     });
   }
@@ -207,10 +217,9 @@ function FolderForm({
           maxLength={FOLDER_LIMITS.slugMax}
           className="font-mono"
         />
-        <p className="text-xs text-muted-foreground">{t("folderSlugHint")}</p>
       </div>
       <div className="space-y-1.5">
-        <Label>{t("folderParentLabel")}</Label>
+        <Label htmlFor="folder-parent">{t("folderParentLabel")}</Label>
         <Select
           items={parentItems}
           value={parentId}
@@ -218,7 +227,7 @@ function FolderForm({
             setParentId(value ?? FOLDER_PARENT_NONE_VALUE)
           }
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="folder-parent" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

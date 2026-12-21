@@ -6,14 +6,17 @@ import {
   useEffectEvent,
   useMemo,
   useReducer,
+  useRef,
   useState,
   useTransition,
 } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { BlockInstance } from "@/blocks";
+import { findBlock } from "@/blocks/tree";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   FOLDER_PARENT_NONE_VALUE,
   NOTE_DEFAULT_TOPIC,
@@ -23,8 +26,9 @@ import type { AiMetaSuggestion } from "@/features/admin/ai/meta-schema";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { AiChatPanel } from "@/features/admin/components/studio/ai-chat-panel";
 import { BlockCanvas } from "@/features/admin/components/studio/block-canvas";
+import { BlockInspectorSheet } from "@/features/admin/components/studio/block-inspector-sheet";
 import { NoteCanvasHeader } from "@/features/admin/components/studio/note-canvas-header";
-import { NoteSettingsPopover } from "@/features/admin/components/studio/note-settings-popover";
+import { NoteSettingsDialog } from "@/features/admin/components/studio/note-settings-popover";
 import {
   StudioTopBar,
   type SaveStatus,
@@ -45,7 +49,7 @@ import {
 import { planInsert, studioReducer } from "@/features/admin/studio/reducer";
 import { saveNote } from "@/features/notes/actions";
 import type { NoteRecord } from "@/features/notes/types";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { cn } from "@/lib/utils";
 
 interface AiInsertSnapshot {
   messageId: string;
@@ -73,14 +77,16 @@ export function BlockStudio({
   const [draft, setDraft] = useState<NoteMetaDraft>(() => metaFromNote(note));
   const [folders, setFolders] = useState(folderOptions);
   const [updatedAt, setUpdatedAt] = useState(note.updatedAt);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [aiChoice, setAiChoice] = useState<boolean | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiMobileSheet, setAiMobileSheet] = useState(false);
   const [lastAiInsert, setLastAiInsert] = useState<AiInsertSnapshot | null>(
     null
   );
   const [isPending, startTransition] = useTransition();
-  const docked = useMediaQuery(STUDIO_DOCKED_AI_QUERY);
-  const aiOpen = aiChoice ?? (docked && note.blocks.length === 0);
+  const blockRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const snapshot = useMemo(
     () => JSON.stringify({ meta: toMetaInput(draft), blocks }),
@@ -89,6 +95,36 @@ export function BlockStudio({
   const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
   const isDirty = snapshot !== savedSnapshot;
   const status: SaveStatus = isPending ? "saving" : isDirty ? "dirty" : "saved";
+  const inspectedBlock = inspectedId ? findBlock(blocks, inspectedId) : null;
+
+  function toggleAi(forceOpen?: boolean) {
+    const next = forceOpen ?? !aiOpen;
+    if (next) {
+      setInspectedId(null);
+      setAiMobileSheet(!window.matchMedia(STUDIO_DOCKED_AI_QUERY).matches);
+    }
+    setAiOpen(next);
+  }
+
+  function closeInspector() {
+    const id = inspectedId;
+    setInspectedId(null);
+    if (id) {
+      requestAnimationFrame(() => blockRefs.current[id]?.focus());
+    }
+  }
+
+  function deleteInspectedBlock(id: string) {
+    const index = blocks.findIndex((b) => b.id === id);
+    const neighbor =
+      index >= 0 ? (blocks[index + 1] ?? blocks[index - 1] ?? null) : null;
+    dispatch({ type: "remove", id });
+    setInspectedId(null);
+    setSelectedId(neighbor?.id ?? null);
+    if (neighbor) {
+      requestAnimationFrame(() => blockRefs.current[neighbor.id]?.focus());
+    }
+  }
 
   function handleSave() {
     if (isPending || !isDirty) return;
@@ -105,21 +141,30 @@ export function BlockStudio({
       }
       setUpdatedAt(result.data.updatedAt);
       setSavedSnapshot(submitted);
-      toast.success(t("saved"));
     });
   }
 
-  const onSaveShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+  const onGlobalShortcut = useEffectEvent((event: KeyboardEvent) => {
+    const key = event.key.toLowerCase();
+    if ((event.metaKey || event.ctrlKey) && key === "s") {
       event.preventDefault();
       handleSave();
+      return;
+    }
+    if ((event.metaKey || event.ctrlKey) && key === "k") {
+      event.preventDefault();
+      toggleAi();
+      return;
+    }
+    if (event.key === "Escape" && !event.defaultPrevented && aiOpen && !aiMobileSheet) {
+      setAiOpen(false);
     }
   });
   const onBeforeUnload = useEffectEvent((event: BeforeUnloadEvent) => {
     if (isDirty) event.preventDefault();
   });
   useEffect(() => {
-    const keydown = (event: KeyboardEvent) => onSaveShortcut(event);
+    const keydown = (event: KeyboardEvent) => onGlobalShortcut(event);
     const unload = (event: BeforeUnloadEvent) => onBeforeUnload(event);
     window.addEventListener("keydown", keydown);
     window.addEventListener("beforeunload", unload);
@@ -189,7 +234,7 @@ export function BlockStudio({
       : (folders.find((option) => option.id === draft.folderId)?.title ??
         t("folderNone"));
 
-  const panel = (renderTitle?: (text: string) => ReactNode) => (
+  const renderAiPanel = (renderTitle?: (text: string) => ReactNode) => (
     <AiChatPanel
       messages={chat.messages}
       input={chat.input}
@@ -199,70 +244,99 @@ export function BlockStudio({
       isPending={chat.isPending}
       undoableId={undoableId}
       onUndo={handleUndo}
-      onClose={() => setAiChoice(false)}
+      onClose={() => setAiOpen(false)}
       renderTitle={renderTitle}
     />
   );
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <StudioTopBar
-        folderLabel={folderLabel}
-        status={status}
-        published={draft.published}
-        onPublishedChange={(published) =>
-          setDraft((current) => ({ ...current, published }))
-        }
-        aiOpen={aiOpen}
-        onToggleAi={() => setAiChoice(!aiOpen)}
-        settings={
-          <NoteSettingsPopover
-            noteId={note.id}
-            draft={draft}
-            folderOptions={folders}
-            onChange={setDraft}
-            onFolderCreated={(folder) =>
-              setFolders((current) => insertFolderOption(current, folder))
-            }
-          />
-        }
-        onSave={handleSave}
-      />
-      <div className="flex flex-1">
-        <div className="min-w-0 flex-1 px-3 pb-24 pt-6 sm:px-6 sm:pt-10">
-          <article className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card px-5 py-8 shadow-xs sm:px-12 sm:py-12">
-            <NoteCanvasHeader draft={draft} onChange={setDraft} />
-            <Separator className="my-6" />
-            <BlockCanvas
-              blocks={blocks}
-              activeId={activeId}
-              onActiveChange={setActiveId}
-              onOpenAi={() => setAiChoice(true)}
-              dispatch={dispatch}
-            />
-          </article>
+    <TooltipProvider delay={300}>
+      <div className="flex min-h-dvh flex-col">
+        <StudioTopBar
+          folderLabel={folderLabel}
+          status={status}
+          published={draft.published}
+          onPublishedChange={(published) =>
+            setDraft((current) => ({ ...current, published }))
+          }
+          onToggleAi={() => toggleAi()}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onSave={handleSave}
+        />
+        <div className="flex flex-1">
+          <div
+            className={cn(
+              "min-w-0 flex-1 px-3 pb-24 pt-6 sm:px-6 sm:pt-10",
+              inspectedBlock && "max-lg:pb-[66dvh] lg:pr-[404px]"
+            )}
+          >
+            <article className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card px-5 py-8 shadow-xs sm:px-12 sm:py-12">
+              <NoteCanvasHeader draft={draft} onChange={setDraft} />
+              <Separator className="my-6" />
+              <BlockCanvas
+                blocks={blocks}
+                selectedId={selectedId}
+                onSelectChange={(id) => {
+                  setSelectedId(id);
+                  if (inspectedId && id && inspectedId !== id) {
+                    setInspectedId(id);
+                  }
+                }}
+                onInspect={(id) => {
+                  setAiOpen(false);
+                  setSelectedId(id);
+                  setInspectedId(id);
+                }}
+                onCloseInspector={() => setInspectedId(null)}
+                onOpenAi={() => toggleAi(true)}
+                blockRefs={blockRefs}
+                dispatch={dispatch}
+              />
+            </article>
+          </div>
+          {aiOpen && !aiMobileSheet ? (
+            <aside
+              aria-label={t("aiPanelTitle")}
+              className="hidden lg:sticky lg:top-14 lg:block lg:h-[calc(100dvh-3.5rem)] lg:w-[400px] lg:shrink-0 lg:border-l lg:border-border lg:bg-card"
+            >
+              {renderAiPanel()}
+            </aside>
+          ) : null}
         </div>
-        {docked && aiOpen ? (
-          <aside className="sticky top-14 h-[calc(100dvh-3.5rem)] w-[400px] shrink-0 border-l border-border bg-card">
-            {panel()}
-          </aside>
-        ) : null}
-      </div>
-      {docked ? null : (
-        <Sheet open={aiOpen} onOpenChange={(open) => setAiChoice(open)}>
+        <Sheet
+          open={aiOpen && aiMobileSheet}
+          onOpenChange={(open) => setAiOpen(open)}
+        >
           <SheetContent
             side="right"
             showCloseButton={false}
-            className="w-full gap-0 p-0 sm:max-w-md"
+            className="w-full gap-0 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-md"
           >
-            {panel((text) => (
+            {renderAiPanel((text) => (
               <SheetTitle className="font-hand text-2xl font-bold leading-none">
                 {text}
               </SheetTitle>
             ))}
           </SheetContent>
         </Sheet>
-      )}
-    </div>
+        <BlockInspectorSheet
+          block={inspectedBlock}
+          onClose={closeInspector}
+          onDelete={deleteInspectedBlock}
+          dispatch={dispatch}
+        />
+        <NoteSettingsDialog
+          noteId={note.id}
+          draft={draft}
+          folderOptions={folders}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          onChange={setDraft}
+          onFolderCreated={(folder) =>
+            setFolders((current) => insertFolderOption(current, folder))
+          }
+        />
+      </div>
+    </TooltipProvider>
   );
 }

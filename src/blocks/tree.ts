@@ -73,17 +73,35 @@ export function moveBlock(
   return changed ? next : blocks;
 }
 
+export function insertAfter(
+  blocks: readonly BlockInstance[],
+  child: BlockInstance,
+  afterId?: string
+): BlockInstance[] {
+  if (!afterId) return [...blocks, child];
+  const index = blocks.findIndex((block) => block.id === afterId);
+  if (index < 0) return [...blocks, child];
+  return [...blocks.slice(0, index + 1), child, ...blocks.slice(index + 1)];
+}
+
 export function appendChild(
   blocks: readonly BlockInstance[],
   parentId: string,
-  child: BlockInstance
+  child: BlockInstance,
+  afterId?: string
 ): BlockInstance[] {
   return blocks.map((block) => {
     if (block.id === parentId) {
-      return { ...block, children: [...(block.children ?? []), child] };
+      return {
+        ...block,
+        children: insertAfter(block.children ?? [], child, afterId),
+      };
     }
     if (!block.children) return block;
-    return { ...block, children: appendChild(block.children, parentId, child) };
+    return {
+      ...block,
+      children: appendChild(block.children, parentId, child, afterId),
+    };
   });
 }
 

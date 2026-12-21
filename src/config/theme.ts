@@ -19,6 +19,7 @@ export const INOTES_THEME = {
     popover: "#FFFDF8",
     popoverForeground: "#1A2744",
     primary: "#C84B31",
+    primaryHover: "#A63D26",
     primaryForeground: "#FFFFFF",
     secondary: "#F0ECE1",
     secondaryForeground: "#1A2744",
@@ -46,22 +47,76 @@ export const INOTES_THEME = {
     mono: "JetBrains Mono",
   },
   motion: {
-    fastMs: 140,
-    normalMs: 240,
-    ease: [0.16, 1, 0.3, 1] as const,
+    ease: {
+      out: [0.23, 1, 0.32, 1],
+      inOut: [0.77, 0, 0.175, 1],
+      drawer: [0.32, 0.72, 0, 1],
+    },
+    durationMs: {
+      press: 120,
+      fast: 160,
+      base: 220,
+      sheet: 320,
+    },
   },
 } as const;
 
-export function getMotionStyle(ms: number): CSSProperties {
-  const [x1, y1, x2, y2] = INOTES_THEME.motion.ease;
+export const SERIES_TONE_CLASSES = [
+  "bg-primary",
+  "bg-inotes-secondary-ink",
+  "bg-foreground",
+  "bg-accent",
+] as const;
+
+export function getSeriesToneClass(tone: number): string {
+  return SERIES_TONE_CLASSES[tone % SERIES_TONE_CLASSES.length];
+}
+
+export type MotionEase = keyof typeof INOTES_THEME.motion.ease;
+export type MotionDuration = keyof typeof INOTES_THEME.motion.durationMs;
+
+const MOTION_CSS_NAMES = {
+  easeOut: "--ease-out",
+  easeInOut: "--ease-in-out",
+  easeDrawer: "--ease-drawer",
+  press: "--dur-press",
+  fast: "--dur-fast",
+  base: "--dur-base",
+  sheet: "--dur-sheet",
+} as const;
+
+const EASE_VAR: Record<MotionEase, string> = {
+  out: MOTION_CSS_NAMES.easeOut,
+  inOut: MOTION_CSS_NAMES.easeInOut,
+  drawer: MOTION_CSS_NAMES.easeDrawer,
+};
+
+export function getMotionStyle(
+  duration: MotionDuration,
+  ease: MotionEase = "out"
+): CSSProperties {
   return {
-    transitionDuration: `${ms}ms`,
-    transitionTimingFunction: `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
+    transitionDuration: `var(${MOTION_CSS_NAMES[duration]})`,
+    transitionTimingFunction: `var(${EASE_VAR[ease]})`,
   };
 }
 
+export function getMotionTransition(
+  duration: MotionDuration,
+  ease: MotionEase = "out"
+) {
+  return {
+    duration: INOTES_THEME.motion.durationMs[duration] / 1000,
+    ease: INOTES_THEME.motion.ease[ease],
+  };
+}
+
+function cubicBezier([x1, y1, x2, y2]: readonly number[]): string {
+  return `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`;
+}
+
 export function getThemeStyleVars(): CSSProperties {
-  const { colors, domain } = INOTES_THEME;
+  const { colors, domain, motion } = INOTES_THEME;
   return {
     "--background": colors.background,
     "--foreground": colors.foreground,
@@ -70,6 +125,7 @@ export function getThemeStyleVars(): CSSProperties {
     "--popover": colors.popover,
     "--popover-foreground": colors.popoverForeground,
     "--primary": colors.primary,
+    "--primary-hover": colors.primaryHover,
     "--primary-foreground": colors.primaryForeground,
     "--secondary": colors.secondary,
     "--secondary-foreground": colors.secondaryForeground,
@@ -88,5 +144,12 @@ export function getThemeStyleVars(): CSSProperties {
     "--inotes-example-bg": domain.exampleBg,
     "--inotes-example-border": domain.exampleBorder,
     "--inotes-grid-line": domain.gridLine,
+    [MOTION_CSS_NAMES.easeOut]: cubicBezier(motion.ease.out),
+    [MOTION_CSS_NAMES.easeInOut]: cubicBezier(motion.ease.inOut),
+    [MOTION_CSS_NAMES.easeDrawer]: cubicBezier(motion.ease.drawer),
+    [MOTION_CSS_NAMES.press]: `${motion.durationMs.press}ms`,
+    [MOTION_CSS_NAMES.fast]: `${motion.durationMs.fast}ms`,
+    [MOTION_CSS_NAMES.base]: `${motion.durationMs.base}ms`,
+    [MOTION_CSS_NAMES.sheet]: `${motion.durationMs.sheet}ms`,
   } as CSSProperties;
 }
