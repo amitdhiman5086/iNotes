@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUp, RotateCcw, Sparkles, Undo2, X } from "lucide-react";
+import { ArrowUp, RotateCcw, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { NOTE_LIMITS } from "@/config/constants";
 import { getMotionTransition } from "@/config/theme";
 import type { AiChatMessage } from "@/features/admin/components/studio/use-ai-chat";
@@ -16,6 +21,12 @@ const MESSAGE_MOTION = {
   animate: { opacity: 1, y: 0 },
   transition: getMotionTransition("fast"),
 } as const;
+
+const EXAMPLE_CHIPS = [
+  { labelKey: "aiChipOne", promptKey: "aiChipOnePrompt" },
+  { labelKey: "aiChipTwo", promptKey: "aiChipTwoPrompt" },
+  { labelKey: "aiChipThree", promptKey: "aiChipThreePrompt" },
+] as const;
 
 function AssistantReply({
   message,
@@ -31,6 +42,8 @@ function AssistantReply({
   retryDisabled: boolean;
 }) {
   const t = useTranslations("Studio");
+  const detailsId = useId();
+  const [showDetails, setShowDetails] = useState(false);
 
   if (message.status === "pending") {
     return (
@@ -55,7 +68,7 @@ function AssistantReply({
           size="xs"
           disabled={retryDisabled}
           onClick={() => onRetry(message.retryText)}
-          className="-ml-2 text-muted-foreground"
+          className="-ml-2 text-muted-foreground max-md:min-h-11"
         >
           <RotateCcw strokeWidth={1.75} />
           {t("aiRetry")}
@@ -66,63 +79,93 @@ function AssistantReply({
   if (message.undone) {
     return <p className="text-muted-foreground">{t("aiUndone")}</p>;
   }
+
+  const hasMetaDetails = Boolean(message.topic || message.tags?.length);
+  const hasWarnings =
+    message.invalid > 0 || message.failedParts > 0 || message.dropped > 0;
+
   return (
-    <div className="space-y-1">
-      <p>{t("aiAddedBlocks", { count: message.added })}</p>
-      {message.topic ? (
-        <p className="text-muted-foreground">
-          {t("aiSetTopic", { topic: message.topic })}
-        </p>
-      ) : null}
-      {message.tags?.length ? (
-        <p className="text-muted-foreground">
-          {t("aiSetTags", { tags: message.tags.join(", ") })}
-        </p>
-      ) : null}
-      {message.invalid > 0 ? (
-        <p className="text-muted-foreground">
-          {t("aiInvalidBlocksSkipped", { count: message.invalid })}
-        </p>
-      ) : null}
-      {message.failedParts > 0 ? (
-        <>
-          <p className="text-destructive">
-            {t("aiPartsFailed", {
-              failed: message.failedParts,
-              total: message.totalParts,
-            })}
-          </p>
-          {message.failedText ? (
-            <Button
+    <div className="space-y-1.5">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{t("aiReplySummary", { count: message.added })}</span>
+        {canUndo ? (
+          <>
+            <span aria-hidden="true" className="text-muted-foreground">
+              ·
+            </span>
+            <button
               type="button"
-              variant="ghost"
-              size="xs"
-              disabled={retryDisabled}
-              onClick={() => onRetry(message.failedText)}
-              className="-ml-2 text-muted-foreground"
+              onClick={onUndo}
+              className="hit-area relative font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <RotateCcw strokeWidth={1.75} />
-              {t("aiRetryParts")}
-            </Button>
+              {t("aiUndo")}
+            </button>
+          </>
+        ) : null}
+        {hasMetaDetails ? (
+          <>
+            <span aria-hidden="true" className="text-muted-foreground">
+              ·
+            </span>
+            <button
+              type="button"
+              aria-expanded={showDetails}
+              aria-controls={detailsId}
+              onClick={() => setShowDetails((open) => !open)}
+              className="hit-area relative text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {showDetails ? t("aiHideDetails") : t("aiDetails")}
+            </button>
+          </>
+        ) : null}
+      </p>
+
+      {hasWarnings ? (
+        <div className="space-y-1 text-xs text-muted-foreground">
+          {message.invalid > 0 ? (
+            <p>{t("aiInvalidBlocksSkipped", { count: message.invalid })}</p>
           ) : null}
-        </>
+          {message.failedParts > 0 ? (
+            <>
+              <p className="text-destructive">
+                {t("aiPartsFailed", {
+                  failed: message.failedParts,
+                  total: message.totalParts,
+                })}
+              </p>
+              {message.failedText ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  disabled={retryDisabled}
+                  onClick={() => onRetry(message.failedText)}
+                  className="-ml-2 text-muted-foreground max-md:min-h-11"
+                >
+                  <RotateCcw strokeWidth={1.75} />
+                  {t("aiRetryParts")}
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+          {message.dropped > 0 ? (
+            <p>{t("aiBlocksDropped", { count: message.dropped })}</p>
+          ) : null}
+        </div>
       ) : null}
-      {message.dropped > 0 ? (
-        <p className="text-muted-foreground">
-          {t("aiBlocksDropped", { count: message.dropped })}
-        </p>
-      ) : null}
-      {canUndo ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          onClick={onUndo}
-          className="-ml-2 mt-1 text-muted-foreground"
+
+      {showDetails && hasMetaDetails ? (
+        <div
+          id={detailsId}
+          className="space-y-1 border-t border-border pt-1.5 text-xs text-muted-foreground"
         >
-          <Undo2 strokeWidth={1.75} />
-          {t("aiUndo")}
-        </Button>
+          {message.topic ? (
+            <p>{t("aiSetTopic", { topic: message.topic })}</p>
+          ) : null}
+          {message.tags?.length ? (
+            <p>{t("aiSetTags", { tags: message.tags.join(", ") })}</p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -155,9 +198,10 @@ export function AiChatPanel({
 }) {
   const t = useTranslations("Studio");
   const inputId = useId();
-  const hintId = useId();
   const listRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const reduceMotion = useReducedMotion();
+  const sendDisabled = isPending || input.trim() === "";
   const lastReply = messages.findLast((message) => message.role === "assistant");
   const liveSummary =
     lastReply?.role === "assistant" &&
@@ -188,6 +232,7 @@ export function AiChatPanel({
           type="button"
           variant="ghost"
           size="icon-sm"
+          className="max-md:size-11"
           aria-label={t("aiClosePanelAria")}
           onClick={onClose}
         >
@@ -207,9 +252,25 @@ export function AiChatPanel({
         className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm"
       >
         {messages.length === 0 ? (
-          <div className="space-y-2 text-muted-foreground">
-            <p>{t("aiPanelDescription")}</p>
+          <div className="space-y-3 text-muted-foreground">
             <p>{t("aiPanelEmpty")}</p>
+            <div className="flex flex-wrap gap-2">
+              {EXAMPLE_CHIPS.map(({ labelKey, promptKey }) => (
+                <Button
+                  key={labelKey}
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  className="max-md:min-h-11"
+                  onClick={() => {
+                    onInputChange(t(promptKey));
+                    textareaRef.current?.focus();
+                  }}
+                >
+                  {t(labelKey)}
+                </Button>
+              ))}
+            </div>
           </div>
         ) : null}
         <AnimatePresence initial={false}>
@@ -258,7 +319,7 @@ export function AiChatPanel({
         className="border-t border-border p-3"
         onSubmit={(event) => {
           event.preventDefault();
-          onSend();
+          if (!sendDisabled) onSend();
         }}
       >
         <label htmlFor={inputId} className="sr-only">
@@ -266,32 +327,41 @@ export function AiChatPanel({
         </label>
         <div className="rounded-lg border border-input bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
           <Textarea
+            ref={textareaRef}
             id={inputId}
             value={input}
             maxLength={NOTE_LIMITS.rawNotesMax}
-            aria-describedby={hintId}
             placeholder={t("aiInputPlaceholder")}
             onChange={(event) => onInputChange(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
                 event.preventDefault();
-                onSend();
+                if (!sendDisabled) onSend();
               }
             }}
             className="max-h-60 min-h-24 resize-none border-0 bg-transparent shadow-none focus-visible:outline-0"
           />
-          <div className="flex items-center justify-between gap-2 px-2 pb-2">
-            <p id={hintId} className="text-xs text-muted-foreground">
-              {t("aiSendHint")}
-            </p>
-            <Button
-              type="submit"
-              size="icon-sm"
-              aria-label={t("aiSendAction")}
-              disabled={isPending || input.trim() === ""}
-            >
-              <ArrowUp strokeWidth={2} />
-            </Button>
+          <div className="flex items-center justify-end px-2 pb-2">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="submit"
+                    size="icon-sm"
+                    className={cn(
+                      "max-md:size-11",
+                      sendDisabled && "opacity-50"
+                    )}
+                    aria-label={t("aiSendAction")}
+                    aria-keyshortcuts="Meta+Enter Control+Enter"
+                    aria-disabled={sendDisabled}
+                  />
+                }
+              >
+                <ArrowUp strokeWidth={2} />
+              </TooltipTrigger>
+              <TooltipContent>{t("aiSendHint")}</TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </form>

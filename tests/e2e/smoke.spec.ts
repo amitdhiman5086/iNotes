@@ -197,6 +197,60 @@ test.describe("smoke", () => {
     expect(errors).toEqual([]);
   });
 
+  test("studio inserts a heading via slash menu without errors", async ({
+    page,
+  }) => {
+    const { ownerEmail, ownerPassword } = getE2EEnv();
+    test.skip(
+      !ownerEmail || !ownerPassword,
+      "Set E2E_OWNER_EMAIL and E2E_OWNER_PASSWORD to verify authenticated studio flows",
+    );
+
+    const errors = collectErrors(page);
+    await page.goto(ROUTES.login);
+    await page.getByLabel(messages.Login.emailLabel).fill(ownerEmail ?? "");
+    await page
+      .getByLabel(messages.Login.passwordLabel)
+      .fill(ownerPassword ?? "");
+    await page
+      .getByRole("button", { name: messages.Login.submit })
+      .click();
+    await page.waitForURL(new RegExp(`${ROUTES.admin}(\\?.*)?$`));
+
+    await page.goto(ROUTES.adminNew);
+    await page
+      .getByLabel(messages.Studio.titleLabel)
+      .fill(`Slash Smoke ${Date.now()}`);
+    await page
+      .getByRole("button", { name: messages.Studio.createAction })
+      .click();
+    await page.waitForURL(new RegExp(`${ROUTES.adminNotes}/.+`));
+
+    const slashInput = page.getByLabel(messages.Studio.slashPrompt);
+    await slashInput.fill("/");
+    await page
+      .getByRole("option", { name: messages.Studio.slashHeading })
+      .click();
+
+    await expect(
+      page.getByLabel(messages.Studio.inlineHeadingAria),
+    ).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    await page.getByLabel(messages.Studio.moreActionsAria).click();
+    await page
+      .getByRole("menuitem", { name: messages.Studio.noteSettingsAction })
+      .click();
+    await page
+      .getByRole("button", { name: messages.Studio.deleteAction })
+      .click();
+    await page
+      .getByRole("button", { name: messages.Studio.deleteConfirm })
+      .click();
+    await page.waitForURL(new RegExp(`${ROUTES.admin}(\\?.*)?$`));
+    expect(errors).toEqual([]);
+  });
+
   test("admin drawer toggles publish and opens row overflow menu", async ({
     page,
   }) => {

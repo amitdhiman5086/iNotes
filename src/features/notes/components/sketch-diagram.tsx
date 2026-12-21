@@ -17,7 +17,14 @@ interface SketchDiagramProps {
   control?: ReactNode;
 }
 
-function buildConnectorPath(
+export type { PositionedNode };
+
+export function buildDiagramGeometry(nodes: DiagramNode[]) {
+  const { positions, width, height } = buildDiagramLayout(nodes, "grid");
+  return { positioned: positions, viewWidth: width, viewHeight: height };
+}
+
+export function buildConnectorPath(
   from: PositionedNode,
   to: PositionedNode,
   sketch: boolean

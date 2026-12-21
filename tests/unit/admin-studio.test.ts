@@ -38,7 +38,23 @@ import { AI_FORMAT_ERRORS } from "@/config/constants";
 import enMessages from "../../messages/en.json";
 import { createTryChange, withOptional } from "@/blocks/editors/fields";
 import { headingPropsSchema } from "@/blocks/definitions/heading";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AiChatPanel } from "@/features/admin/components/studio/ai-chat-panel";
 import { BlockCanvas } from "@/features/admin/components/studio/block-canvas";
+import {
+  BlockInspectorBody,
+  BlockInspectorSheet,
+} from "@/features/admin/components/studio/block-inspector-sheet";
+import { ChildBlocks } from "@/features/admin/components/studio/child-block-editor";
+import { EditableDiagram } from "@/features/admin/components/studio/editable-diagram";
+import {
+  mergeAdjacentSpans,
+  serializeNodesToSpans,
+  spansToEditableHtml,
+} from "@/features/admin/components/studio/rich-span-serialize";
+import { SlashMenu } from "@/features/admin/components/studio/slash-menu";
+import { StudioTopBar } from "@/features/admin/components/studio/studio-top-bar";
+import { buildDiagramGeometry } from "@/features/notes/components/sketch-diagram";
 import { renderWithIntl } from "./admin-login-helper";
 import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
 
@@ -368,6 +384,33 @@ describe("block reorder/delete reducer", () => {
     }
   });
 
+  it("inserts a block after afterId and falls back to appending when missing", () => {
+    const inserted = studioReducer([a, c], {
+      type: "add",
+      block: b,
+      afterId: "a",
+    });
+    expect(ids(inserted)).toEqual(["a", "b", "c"]);
+
+    const fallback = studioReducer([a, b], {
+      type: "add",
+      block: c,
+      afterId: "missing",
+    });
+    expect(ids(fallback)).toEqual(["a", "b", "c"]);
+  });
+
+  it("reorders blocks cleanly for drag-and-drop and is a no-op for missing ids", () => {
+    const list = [a, b, c];
+    expect(ids(studioReducer(list, { type: "reorder", id: "c", targetId: "a" }))).toEqual([
+      "c",
+      "a",
+      "b",
+    ]);
+    expect(studioReducer(list, { type: "reorder", id: "a", targetId: "a" })).toBe(list);
+    expect(studioReducer(list, { type: "reorder", id: "a", targetId: "missing" })).toBe(list);
+  });
+
   it("honours the block cap", () => {
     const full = Array.from({ length: NOTE_LIMITS.blocksMax }, (_, i) =>
       heading(`k${i}`)
@@ -405,7 +448,7 @@ describe("nested container ops", () => {
     ).toEqual(["y"]);
   });
 
-  it("adds a child into a parent and honours childrenMax", () => {
+  it("adds a child into a parent (including afterId) and honours childrenMax", () => {
     const list = [parent("p", [])];
     const added = studioReducer(list, {
       type: "add",
@@ -413,6 +456,18 @@ describe("nested container ops", () => {
       parentId: "p",
     });
     expect(childIds(added, "p")).toEqual(["x"]);
+    const withSecond = studioReducer(added, {
+      type: "add",
+      block: leaf("y"),
+      parentId: "p",
+    });
+    const insertedBetween = studioReducer(withSecond, {
+      type: "add",
+      block: leaf("m"),
+      parentId: "p",
+      afterId: "x",
+    });
+    expect(childIds(insertedBetween, "p")).toEqual(["x", "m", "y"]);
     const full = [
       parent(
         "p",
@@ -429,68 +484,69 @@ describe("nested container ops", () => {
 });
 
 const canvasProps = {
-  activeId: null,
-  onActiveChange: () => undefined,
+  selectedId: null,
+  onSelectChange: () => undefined,
+  onInspect: () => undefined,
   onOpenAi: () => undefined,
   dispatch: () => undefined,
 };
 
 describe("block canvas", () => {
-  it("renders inactive blocks as rendered previews that open on click", () => {
+  it("renders blocks as live previews and outlines selected blocks without swapping to a form", () => {
     const markup = renderWithIntl(
       createElement(BlockCanvas, {
         ...canvasProps,
-        blocks: [heading("top") as BlockInstance],
-      })
-    );
-    expect(markup).toContain('role="button"');
-    expect(markup).toContain(
-      enMessages.Studio.editBlockAria.replace("{label}", enMessages.Blocks.typeHeading)
-    );
-    expect(markup).not.toContain("Heading text");
-    expect(markup).toContain(enMessages.Studio.addBlock);
-  });
-
-  it("shows the active container's editor, child editors and a leaf-only add select", () => {
-    const markup = renderWithIntl(
-      createElement(BlockCanvas, {
-        ...canvasProps,
-        activeId: "p",
+        selectedId: "top",
         blocks: [
-          {
-            id: "p",
-            type: "columns",
-            props: { count: 2 },
-            children: [heading("kid") as BlockInstance],
-          },
           heading("top") as BlockInstance,
+          {
+            id: "d",
+            type: "arrow_flow",
+            props: { nodes: [{ label: "One" }, { label: "Two" }] },
+          },
         ],
       })
     );
-    expect(markup).toContain(enMessages.Studio.childBlocksLegend);
-    expect(markup).toContain(enMessages.Studio.addChildBlockAria);
-    expect(markup).not.toContain(enMessages.Studio.childBlocksEmpty);
-    expect(markup).toContain(enMessages.Studio.doneEditing);
-    expect(markup.match(/Heading text/g)).toHaveLength(1);
+    expect(markup).toContain('data-selected="true"');
+    expect(markup).not.toContain("<form");
+    expect(markup).not.toContain("Heading text");
+    expect(markup).not.toContain(enMessages.BlockEditor.diagramCaption);
+    expect(markup).toContain(enMessages.Studio.slashPrompt);
+    expect(markup).toContain(enMessages.Studio.addBlock);
   });
 
-  it("shows the empty state for an active container without children", () => {
-    const markup = renderWithIntl(
-      createElement(BlockCanvas, {
-        ...canvasProps,
-        activeId: "p",
-        blocks: [{ id: "p", type: "toggle", props: { summary: "More" } }],
+  it("renders child editors with a single empty hint when empty", () => {
+    const emptyMarkup = renderWithIntl(
+      createElement(ChildBlocks, {
+        block: { id: "p", type: "toggle", props: { summary: "More" } },
+        dispatch: () => undefined,
       })
     );
-    expect(markup).toContain(enMessages.Studio.childBlocksEmpty);
+    expect(emptyMarkup).toContain(enMessages.Studio.childBlocksEmpty);
+    expect(emptyMarkup).toContain(enMessages.Studio.addChildBlockAria);
+
+    const populatedMarkup = renderWithIntl(
+      createElement(ChildBlocks, {
+        block: {
+          id: "p",
+          type: "columns",
+          props: { count: 2 },
+          children: [heading("kid") as BlockInstance],
+        },
+        dispatch: () => undefined,
+      })
+    );
+    expect(populatedMarkup).not.toContain(enMessages.Studio.childBlocksEmpty);
+    expect(populatedMarkup).toContain("Heading text");
   });
 
-  it("invites the owner to start with AI when the note is empty", () => {
+  it("invites the owner to start with AI and slash insert when empty", () => {
     const markup = renderWithIntl(
       createElement(BlockCanvas, { ...canvasProps, blocks: [] })
     );
     expect(markup).toContain(enMessages.Studio.canvasEmptyTitle);
     expect(markup).toContain(enMessages.Studio.canvasEmptyAiAction);
+    expect(markup).toContain(enMessages.Studio.slashPrompt);
   });
 });
 
@@ -688,5 +744,213 @@ describe("AI Assist response handling", () => {
       totalParts: 1,
       failedText: "",
     });
+  });
+});
+
+describe("rich span serialization and diagram geometry", () => {
+  it("merges adjacent matching spans and escapes HTML", () => {
+    const merged = mergeAdjacentSpans([
+      { text: "Hello " },
+      { text: '<script> & "test"' },
+      { text: "key", emphasis: "highlight" },
+      { text: "" },
+    ]);
+    expect(merged).toEqual([
+      { text: 'Hello <script> & "test"' },
+      { text: "key", emphasis: "highlight" },
+    ]);
+    const html = spansToEditableHtml(merged);
+    expect(html).toContain("<mark");
+    expect(html).toContain("&lt;script&gt; &amp; &quot;test&quot;");
+    expect(html).not.toContain("<script>");
+  });
+
+  it("serializes DOM-like nodes including BR, DIV, and P line breaks into spans", () => {
+    const spans = serializeNodesToSpans([
+      { nodeType: 3, nodeName: "#text", textContent: "Ask " },
+      {
+        nodeType: 1,
+        nodeName: "MARK",
+        textContent: "root",
+        childNodes: [{ nodeType: 3, nodeName: "#text", textContent: "root" }],
+      },
+      { nodeType: 1, nodeName: "BR", textContent: null },
+      {
+        nodeType: 1,
+        nodeName: "DIV",
+        textContent: "next",
+        childNodes: [
+          {
+            nodeType: 1,
+            nodeName: "STRONG",
+            textContent: "next",
+            childNodes: [{ nodeType: 3, nodeName: "#text", textContent: "next" }],
+          },
+        ],
+      },
+      {
+        nodeType: 1,
+        nodeName: "P",
+        textContent: "end",
+        childNodes: [{ nodeType: 3, nodeName: "#text", textContent: "end" }],
+      },
+    ]);
+    expect(spans).toEqual([
+      { text: "Ask " },
+      { text: "root", emphasis: "highlight" },
+      { text: "\n" },
+      { text: "next", emphasis: "bold" },
+      { text: "\nend" },
+    ]);
+  });
+
+  it("builds diagram geometry and renders EditableDiagram with rename and + controls", () => {
+    const nodes = [{ label: "Query" }, { label: "Answer" }];
+    const geo = buildDiagramGeometry(nodes);
+    expect(geo.positioned).toHaveLength(2);
+    expect(geo.viewWidth).toBeGreaterThan(0);
+
+    const markup = renderWithIntl(
+      createElement(EditableDiagram, {
+        block: {
+          id: "d1",
+          type: "arrow_flow",
+          props: { caption: "Flow", nodes },
+        },
+        selected: true,
+        onSelect: () => undefined,
+        onChange: () => undefined,
+      })
+    );
+    expect(markup).toContain(
+      enMessages.Studio.diagramRenameNodeAria.replace("{label}", "Query")
+    );
+    expect(markup).toContain(
+      enMessages.Studio.diagramAddNodeAfterAria.replace("{label}", "Answer")
+    );
+  });
+});
+
+describe("studio top bar, slash menu, inspector, and AI panel", () => {
+  it("renders compact top bar with save status icon, publish switch, and overflow menu", () => {
+    const markup = renderWithIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(StudioTopBar, {
+          folderLabel: "Networking",
+          status: "dirty",
+          published: false,
+          onPublishedChange: () => undefined,
+          onToggleAi: () => undefined,
+          onOpenSettings: () => undefined,
+          onSave: () => undefined,
+        })
+      )
+    );
+    expect(markup).toContain(enMessages.Studio.unsaved);
+    expect(markup).toContain(enMessages.Studio.publishSwitchAria);
+    expect(markup).toContain(enMessages.Studio.moreActionsAria);
+    expect(markup).not.toContain(enMessages.Studio.saveAction);
+  });
+
+  it("renders slash menu with one-word labels and filters cleanly", () => {
+    const markup = renderWithIntl(
+      createElement(SlashMenu, {
+        query: "flow",
+        onSelect: () => undefined,
+        onClose: () => undefined,
+      })
+    );
+    expect(markup).toContain(enMessages.Studio.slashArrowFlow);
+    expect(markup).not.toContain(enMessages.Studio.slashHeading);
+  });
+
+  it("renders AI panel with one empty line, 3 chips, and 1-line reply summary", () => {
+    const emptyMarkup = renderWithIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(AiChatPanel, {
+          messages: [],
+          input: "",
+          onInputChange: () => undefined,
+          onSend: () => undefined,
+          onRetry: () => undefined,
+          isPending: false,
+          undoableId: null,
+          onUndo: () => undefined,
+          onClose: () => undefined,
+        })
+      )
+    );
+    expect(emptyMarkup).toContain(enMessages.Studio.aiPanelEmpty);
+    expect(emptyMarkup).toContain(enMessages.Studio.aiChipOne);
+    expect(emptyMarkup).toContain(enMessages.Studio.aiChipTwo);
+    expect(emptyMarkup).toContain(enMessages.Studio.aiChipThree);
+    expect(emptyMarkup).not.toContain(enMessages.Studio.aiSendHint);
+
+    const replyMarkup = renderWithIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(AiChatPanel, {
+          messages: [
+            {
+              id: "m1",
+              role: "assistant",
+              status: "done",
+              undone: false,
+              added: 3,
+              dropped: 0,
+              topic: "DNS",
+              tags: ["dns"],
+              invalid: 0,
+              failedParts: 1,
+              totalParts: 2,
+              failedText: "retry part",
+            },
+          ],
+          input: "",
+          onInputChange: () => undefined,
+          onSend: () => undefined,
+          onRetry: () => undefined,
+          isPending: false,
+          undoableId: "m1",
+          onUndo: () => undefined,
+          onClose: () => undefined,
+        })
+      )
+    );
+    expect(replyMarkup).toContain("Added 3 blocks");
+    expect(replyMarkup).toContain(enMessages.Studio.aiUndo);
+    expect(replyMarkup).toContain(enMessages.Studio.aiDetails);
+    expect(replyMarkup).toContain(enMessages.Studio.aiRetryParts);
+    expect(replyMarkup).not.toContain("Topic set to DNS.");
+  });
+
+  it("renders inspector sheet cleanly when closed and when inspecting a block", () => {
+    const closed = renderWithIntl(
+      createElement(BlockInspectorSheet, {
+        block: null,
+        onClose: () => undefined,
+        dispatch: () => undefined,
+      })
+    );
+    expect(closed).toBe("");
+
+    const body = renderWithIntl(
+      createElement(BlockInspectorBody, {
+        block: {
+          id: "c1",
+          type: "code",
+          props: { code: "const x = 1;", language: "ts" },
+        },
+        onDelete: () => undefined,
+        dispatch: () => undefined,
+      })
+    );
+    expect(body).toContain(enMessages.BlockEditor.codeLanguage);
+    expect(body).toContain(enMessages.Studio.inspectorDeleteBlock);
   });
 });
