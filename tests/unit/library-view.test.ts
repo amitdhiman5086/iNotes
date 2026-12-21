@@ -27,6 +27,8 @@ function note(overrides: Partial<NoteSummary>): NoteSummary {
   };
 }
 
+const NOW = "2026-12-10T10:00:00Z";
+
 const NOTES: NoteSummary[] = [
   note({
     id: "n1",
@@ -88,7 +90,7 @@ function renderWithIntl(element: React.ReactElement) {
 
 describe("LibraryView", () => {
   it("renders localized header, topic pills, and note links", () => {
-    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES, series: SERIES }));
+    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES, series: SERIES, now: NOW }));
 
     expect(html).toContain(enMessages.Common.appName);
     expect(html).toContain(enMessages.Library.tagline);
@@ -99,13 +101,13 @@ describe("LibraryView", () => {
     expect(html).toContain(enMessages.Library.searchPlaceholder);
     expect(html).toContain(`href="${getNotePath("rag-basics")}"`);
     expect(html).toContain("RAG Basics");
-    expect(html).toContain("2026-12-05");
-    expect(html).toContain("2026-12-04");
+    expect(html).toContain('dateTime="2026-12-05"');
+    expect(html).toContain("5 days ago");
     expect(html).toContain(`href="${getFolderPath("backend")}"`);
   });
 
   it("renders search input inside a form and hides admin entry initially", () => {
-    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES, series: SERIES }));
+    const html = renderWithIntl(createElement(LibraryView, { notes: NOTES, series: SERIES, now: NOW }));
 
     expect(html).toMatch(/<form[^>]*>[\s\S]*<input[^>]*type="search"/);
     expect(html).not.toContain(`href="${ROUTES.admin}"`);
@@ -113,10 +115,61 @@ describe("LibraryView", () => {
   });
 
   it("renders localized empty state when no notes exist", () => {
-    const html = renderWithIntl(createElement(LibraryView, { notes: [], series: [] }));
+    const html = renderWithIntl(createElement(LibraryView, { notes: [], series: [], now: NOW }));
 
     expect(html).toContain(enMessages.Library.noNotesTitle);
-    expect(html).toContain(enMessages.Library.noNotesDescription);
-    expect(html).toContain(enMessages.Library.seriesEmptyTitle);
+    expect(html).not.toContain(enMessages.Library.seriesListAria);
+    expect(html).not.toContain(enMessages.Library.clearFilters);
+  });
+
+  it("shows note counts for series instead of chapter counts", () => {
+    const series = [
+      { ...SERIES[0], children: [{ ...SERIES[0], id: "c1", slug: "c1", children: [] }] },
+    ];
+    const notes = [
+      note({ id: "a", slug: "a", folderId: "s1" }),
+      note({ id: "b", slug: "b", folderId: "c1" }),
+    ];
+    const html = renderWithIntl(
+      createElement(LibraryView, { notes, series, now: NOW })
+    );
+
+    expect(html).toContain("2 notes");
+    expect(html).not.toContain("chapter");
+  });
+
+  it("renders the identity line without a header card and keeps search outside a card", () => {
+    const html = renderWithIntl(
+      createElement(LibraryView, { notes: NOTES, series: SERIES, now: NOW })
+    );
+
+    expect(html).toMatch(/<header class="(?![^"]*border)[^"]*">/);
+    expect(html).toMatch(
+      /<section aria-label="Filter and search notes" class="(?![^"]*border)[^"]*">/
+    );
+  });
+
+  it("limits tags to two and shows the overflow count and a static thumbnail", () => {
+    const html = renderWithIntl(
+      createElement(LibraryView, {
+        notes: [
+          note({
+            id: "t",
+            slug: "t",
+            tags: ["a", "b", "c", "d"],
+            thumbnail: { kind: "arrow_flow", count: 3 },
+          }),
+        ],
+        series: [],
+        now: NOW,
+      })
+    );
+
+    expect(html).toContain("#a");
+    expect(html).toContain("#b");
+    expect(html).not.toContain("#c");
+    expect(html).toContain("+2");
+    expect(html).toMatch(/<svg[^>]*aria-hidden="true"[^>]*viewBox="0 0 96 56"|<svg[^>]*viewBox="0 0 96 56"[^>]*aria-hidden="true"/);
+    expect(html).not.toContain("<animate");
   });
 });

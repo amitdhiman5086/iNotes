@@ -18,6 +18,8 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const COPY_FEEDBACK_MS = 1600;
 export const ALL_TOPICS_KEY = "all" as const;
+export const THUMBNAIL_MAX_NODES = 4;
+export const CARD_TAG_LIMIT = 2;
 
 export const ROUTES = {
   home: "/",

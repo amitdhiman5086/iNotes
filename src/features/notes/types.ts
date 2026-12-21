@@ -2,6 +2,11 @@ import type { BlockInstance } from "@/blocks/types";
 
 export type NoteStatus = "draft" | "published";
 
+export interface NoteThumbnail {
+  kind: "arrow_flow" | "sketch";
+  count: number;
+}
+
 export interface NoteSummary {
   id: string;
   ownerId: string;
@@ -15,6 +20,7 @@ export interface NoteSummary {
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
+  thumbnail?: NoteThumbnail;
 }
 
 export interface NoteRecord extends NoteSummary {
