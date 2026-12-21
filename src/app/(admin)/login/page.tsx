@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LoginForm } from "@/features/auth/components/login-form";
+import { LoginCardSkeleton } from "@/features/auth/components/login-skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -85,13 +86,7 @@ export default async function LoginPage({
 
   return (
     <main id="main" className="flex flex-1 items-center justify-center px-4 py-10">
-      <Suspense
-        fallback={
-          <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-            {t("loading")}
-          </div>
-        }
-      >
+      <Suspense fallback={<LoginCardSkeleton label={t("loading")} />}>
         <LoginGate searchParams={searchParams} />
       </Suspense>
     </main>

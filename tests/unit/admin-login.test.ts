@@ -7,6 +7,8 @@ import { renderWithIntl } from "./admin-login-helper";
 import AdminRouteGroupLayout, { metadata as adminGroupMetadata } from "@/app/(admin)/layout";
 import AdminLayout from "@/app/(admin)/admin/layout";
 import AdminPage from "@/app/(admin)/admin/page";
+import NewNotePage from "@/app/(admin)/admin/new/page";
+import EditNotePage from "@/app/(admin)/admin/notes/[id]/page";
 import LoginPage from "@/app/(admin)/login/page";
 import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import { AdminShell } from "@/features/admin/components/admin-shell";
@@ -101,11 +103,13 @@ describe("LoginForm", () => {
 });
 
 describe("LoginPage", () => {
-  it("renders localized Suspense fallback", async () => {
+  it("renders localized Suspense skeleton fallback", async () => {
     const jsx = await LoginPage({ searchParams: Promise.resolve({}) });
     const html = renderToStaticMarkup(jsx);
 
-    expect(html).toContain(enMessages.Login.loading);
+    expect(html).toContain('role="status"');
+    expect(html).toContain(`<span class="sr-only">${enMessages.Login.loading}</span>`);
+    expect(html).toContain('data-slot="skeleton"');
   });
 });
 
@@ -147,14 +151,31 @@ describe("AdminShell & /admin routes", () => {
     expect(Object.keys(enMessages.Admin).some((k) => k.startsWith("roadmap"))).toBe(false);
   });
 
-  it("renders localized Suspense fallbacks for AdminPage and AdminLayout", async () => {
+  it("renders localized Suspense skeleton fallbacks for AdminPage, AdminLayout, NewNotePage, and EditNotePage", async () => {
     const pageHtml = renderToStaticMarkup(await AdminPage());
     const layoutHtml = renderToStaticMarkup(
       await AdminLayout({ children: createElement("div") })
     );
+    const newNoteHtml = renderToStaticMarkup(await NewNotePage());
+    const editNoteHtml = renderToStaticMarkup(
+      await EditNotePage({ params: Promise.resolve({ id: "note-1" }) })
+    );
 
-    expect(pageHtml).toContain(enMessages.Admin.loading);
-    expect(layoutHtml).toContain(enMessages.Admin.checkingSession);
+    expect(pageHtml).toContain('role="status"');
+    expect(pageHtml).toContain(`<span class="sr-only">${enMessages.Admin.loading}</span>`);
+    expect(pageHtml).toContain('data-slot="skeleton"');
+
+    expect(layoutHtml).toContain('role="status"');
+    expect(layoutHtml).toContain(`<span class="sr-only">${enMessages.Admin.checkingSession}</span>`);
+    expect(layoutHtml).toContain('data-slot="skeleton"');
+
+    expect(newNoteHtml).toContain('role="status"');
+    expect(newNoteHtml).toContain(`<span class="sr-only">${enMessages.Studio.loading}</span>`);
+    expect(newNoteHtml).toContain('data-slot="skeleton"');
+
+    expect(editNoteHtml).toContain('role="status"');
+    expect(editNoteHtml).toContain(`<span class="sr-only">${enMessages.Studio.loading}</span>`);
+    expect(editNoteHtml).toContain('data-slot="skeleton"');
   });
 
   it("renders studio link, shape-distinct status dots, single inline publish switch, and overflow trigger per note", () => {
