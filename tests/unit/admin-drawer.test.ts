@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { buildAdminDrawerGroups } from "@/features/admin/drawer-groups";
+import { formatRelativeTime } from "@/features/notes/format";
+import type { FolderRecord } from "@/features/folders/types";
+import type { NoteSummary } from "@/features/notes/types";
+
+function makeFolder(overrides: Partial<FolderRecord> = {}): FolderRecord {
+  return {
+    id: "f-1",
+    ownerId: "owner-1",
+    parentId: null,
+    slug: "series",
+    title: "Series",
+    description: null,
+    position: 0,
+    status: "published",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+function makeNote(overrides: Partial<NoteSummary> = {}): NoteSummary {
+  return {
+    id: "n-1",
+    ownerId: "owner-1",
+    folderId: null,
+    slug: "note-1",
+    title: "Note One",
+    topic: "General",
+    tags: [],
+    status: "draft",
+    position: 0,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+    publishedAt: null,
+    ...overrides,
+  };
+}
+
+describe("formatRelativeTime", () => {
+  const now = Date.parse("2026-12-10T12:00:00.000Z");
+
+  it("formats recent, hour, day, and invalid timestamps", () => {
+    expect(formatRelativeTime("2026-12-10T11:59:30.000Z", now)).toBe("now");
+    expect(formatRelativeTime("2026-12-10T10:00:00.000Z", now)).toBe(
+      "2 hr. ago"
+    );
+    expect(formatRelativeTime("2026-12-09T12:00:00.000Z", now)).toBe(
+      "yesterday"
+    );
+    expect(formatRelativeTime("not-a-date", now)).toBe("not-a-date");
+  });
+});
+
+describe("buildAdminDrawerGroups", () => {
+  it("groups notes under ordered folder tree and collects unfiled notes", () => {
+    const series = makeFolder({ id: "f-series", title: "AI Systems", position: 0 });
+    const chapter = makeFolder({
+      id: "f-chapter",
+      parentId: "f-series",
+      title: "Retrieval",
+      position: 0,
+    });
+    const noteInSeries = makeNote({ id: "n-series", folderId: "f-series" });
+    const noteInChapter = makeNote({ id: "n-chapter", folderId: "f-chapter" });
+    const unfiledNote = makeNote({ id: "n-unfiled", folderId: null });
+    const orphanNote = makeNote({ id: "n-orphan", folderId: "missing" });
+
+    const groups = buildAdminDrawerGroups(
+      [unfiledNote, noteInChapter, noteInSeries, orphanNote],
+      [chapter, series]
+    );
+
+    expect(groups.sections.map((s) => [s.folder.id, s.depth])).toEqual([
+      ["f-series", 0],
+      ["f-chapter", 1],
+    ]);
+    expect(groups.sections[0].notes.map((n) => n.id)).toEqual(["n-series"]);
+    expect(groups.sections[1].notes.map((n) => n.id)).toEqual(["n-chapter"]);
+    expect(groups.sections[0].blockedParentIds).toEqual(
+      new Set(["f-series", "f-chapter"])
+    );
+    expect(groups.unfiled.map((n) => n.id)).toEqual(["n-unfiled", "n-orphan"]);
+  });
+});

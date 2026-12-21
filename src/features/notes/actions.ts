@@ -9,6 +9,7 @@ import {
   deleteOwnerNote,
   getOwnerNoteStatus,
   insertOwnerNote,
+  moveOwnerNote,
   setOwnerNoteStatus,
   updateOwnerNote,
 } from "@/features/notes/mutations";
@@ -125,6 +126,28 @@ export async function deleteNote(noteId: string): Promise<ActionResult> {
 
   const { supabase, user } = session;
   const result = await deleteOwnerNote(supabase, user.id, noteId);
+  if (result.ok) revalidatePublicContent();
+  return result;
+}
+
+export async function moveNoteToFolder(
+  noteId: string,
+  folderId: string | null
+): Promise<ActionResult> {
+  const session = await getOwnerSession();
+  if (!session) return { ok: false, error: "unauthorized" };
+  if (!isUuid(noteId) || (folderId !== null && !isUuid(folderId))) {
+    return { ok: false, error: "invalid" };
+  }
+
+  const { supabase, user } = session;
+  if (folderId !== null) {
+    const folder = await ownerFolderExists(supabase, user.id, folderId);
+    if (!folder.ok) return folder;
+    if (!folder.data) return { ok: false, error: "invalid" };
+  }
+
+  const result = await moveOwnerNote(supabase, user.id, noteId, folderId);
   if (result.ok) revalidatePublicContent();
   return result;
 }
