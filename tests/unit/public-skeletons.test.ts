@@ -1,7 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { FolderSkeleton } from "@/features/folders/components/folder-skeleton";
 import { SeriesList } from "@/features/folders/components/series-list";
+import { LibrarySkeleton } from "@/features/notes/components/library-skeleton";
 import { NoteListItem } from "@/features/notes/components/note-list-item";
 
 describe("NoteListItem loading state", () => {
@@ -24,5 +26,31 @@ describe("SeriesList loading state", () => {
     expect(html.match(/w-44 shrink-0/g)).toHaveLength(3);
     expect(html).toContain("font-hand text-xl");
     expect(html).toContain("h-0.5 w-full rounded-full bg-border");
+  });
+});
+
+describe("LibrarySkeleton", () => {
+  it("matches The Desk layout with reserved continue slot, spines, filters, and cards", () => {
+    const html = renderToStaticMarkup(
+      createElement(LibrarySkeleton, { label: "Loading library..." }),
+    );
+    expect(html).toMatch(/^<div role="status"/);
+    expect(html.match(/Loading library\.\.\./g)).toHaveLength(1);
+    expect(html).toContain("h-[4.75rem]");
+    expect(html.match(/w-44 shrink-0/g)).toHaveLength(3);
+    expect(html).toContain("h-11");
+    expect(html.match(/font-hand text-2xl/g)).toHaveLength(5);
+  });
+});
+
+describe("FolderSkeleton", () => {
+  it("matches FolderBrowseView with breadcrumb, header card, section heading, and cards", () => {
+    const html = renderToStaticMarkup(
+      createElement(FolderSkeleton, { label: "Loading folder..." }),
+    );
+    expect(html).toMatch(/^<div role="status"/);
+    expect(html.match(/Loading folder\.\.\./g)).toHaveLength(1);
+    expect(html).toContain("font-hand text-4xl");
+    expect(html.match(/font-hand text-2xl/g)).toHaveLength(4);
   });
 });
