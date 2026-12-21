@@ -29,7 +29,7 @@ export function LibrarySkeleton({ label }: { label: string }) {
         <SeriesList loading count={SPINE_COUNT} />
 
         <div className="mb-5 space-y-3">
-          <Skeleton className="h-11 w-full rounded-md border border-border bg-card" />
+          <Skeleton className="h-11 w-full rounded-lg border border-border bg-card" />
           <div className="-mx-4 flex items-center gap-2 overflow-hidden px-4 py-1 sm:mx-0 sm:px-0">
             {TOPIC_PILL_WIDTHS.map((width) => (
               <Skeleton

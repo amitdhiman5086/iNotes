@@ -15,10 +15,10 @@ export function NoteReaderSkeleton({ label }: { label: string }) {
     <LoadingRegion label={label}>
       <div className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-sm">
         <div className="mx-auto flex h-12 w-full max-w-3xl items-center gap-2 px-4 sm:px-6 lg:max-w-5xl">
-          <Skeleton className="size-8 shrink-0 rounded-md" />
+          <Skeleton className="size-7 shrink-0 rounded-md" />
           <SkeletonText className="w-32 flex-1 text-sm" />
           <Skeleton className="h-6 w-20 shrink-0 rounded-full" />
-          <Skeleton className="size-8 shrink-0 rounded-md" />
+          <Skeleton className="size-7 shrink-0 rounded-md" />
         </div>
       </div>
 
@@ -46,7 +46,7 @@ export function NoteReaderSkeleton({ label }: { label: string }) {
               <div className="my-6 min-w-0 rounded-xl border border-border bg-secondary/75 p-4">
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <SkeletonText className="w-44 font-hand text-xl font-bold" />
-                  <Skeleton className="h-7 w-32 shrink-0 rounded-lg" />
+                  <Skeleton className="h-7 w-14 shrink-0 rounded-lg" />
                 </div>
                 <Skeleton
                   className="w-full rounded-lg sm:hidden"
