@@ -5,6 +5,11 @@ import { FolderSkeleton } from "@/features/folders/components/folder-skeleton";
 import { SeriesList } from "@/features/folders/components/series-list";
 import { LibrarySkeleton } from "@/features/notes/components/library-skeleton";
 import { NoteListItem } from "@/features/notes/components/note-list-item";
+import { NoteReaderSkeleton } from "@/features/notes/components/note-reader-skeleton";
+import {
+  buildDiagramLayout,
+  getDiagramDimensions,
+} from "@/features/notes/diagram-layout";
 
 describe("NoteListItem loading state", () => {
   it("renders the note card shell with skeleton bars and optional thumbnail", () => {
@@ -52,5 +57,29 @@ describe("FolderSkeleton", () => {
     expect(html.match(/Loading folder\.\.\./g)).toHaveLength(1);
     expect(html).toContain("font-hand text-4xl");
     expect(html.match(/font-hand text-2xl/g)).toHaveLength(4);
+  });
+});
+
+describe("NoteReaderSkeleton", () => {
+  it("matches Study Mode with bar, meta line, title, diagram aspect ratio, and TOC rail", () => {
+    const grid = getDiagramDimensions(6, "grid");
+    const stack = getDiagramDimensions(4, "stack");
+    const layout = buildDiagramLayout(
+      Array.from({ length: 6 }, (_, i) => ({ label: `N${i}` })),
+      "grid",
+    );
+    expect(grid).toEqual({ width: layout.width, height: layout.height });
+
+    const html = renderToStaticMarkup(
+      createElement(NoteReaderSkeleton, { label: "Loading note..." }),
+    );
+    expect(html).toMatch(/^<div role="status"/);
+    expect(html.match(/Loading note\.\.\./g)).toHaveLength(1);
+    expect(html).toContain("h-12");
+    expect(html).toContain('data-slot="separator"');
+    expect(html).toContain("font-hand text-4xl");
+    expect(html).toContain(`${grid.width}/${grid.height}`);
+    expect(html).toContain(`${stack.width}/${stack.height}`);
+    expect(html).toContain("hidden lg:block");
   });
 });
