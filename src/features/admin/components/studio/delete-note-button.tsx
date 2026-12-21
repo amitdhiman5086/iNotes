@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,17 +20,23 @@ import { ROUTES } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { deleteNote } from "@/features/notes/actions";
 
-export function DeleteNoteButton({
+export function DeleteNoteDialog({
   noteId,
   title,
+  open,
+  onOpenChange,
+  onDeleted,
+  trigger,
 }: {
   noteId: string;
   title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
+  trigger?: ReactElement;
 }) {
   const t = useTranslations("Studio");
   const tAdmin = useTranslations("Admin");
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -40,26 +46,15 @@ export function DeleteNoteButton({
         toast.error(tAdmin(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      onOpenChange(false);
       toast.success(t("noteDeleted"));
-      router.push(ROUTES.admin);
+      onDeleted?.();
     });
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
-          />
-        }
-      >
-        <Trash2 className="size-4" strokeWidth={1.75} />
-        {t("deleteAction")}
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
@@ -83,5 +78,38 @@ export function DeleteNoteButton({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+export function DeleteNoteButton({
+  noteId,
+  title,
+}: {
+  noteId: string;
+  title: string;
+}) {
+  const t = useTranslations("Studio");
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <DeleteNoteDialog
+      noteId={noteId}
+      title={title}
+      open={open}
+      onOpenChange={setOpen}
+      onDeleted={() => router.push(ROUTES.admin)}
+      trigger={
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+        >
+          <Trash2 className="size-4" strokeWidth={1.75} />
+          {t("deleteAction")}
+        </Button>
+      }
+    />
   );
 }

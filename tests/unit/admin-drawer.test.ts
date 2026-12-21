@@ -1,8 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import enMessages from "../../messages/en.json";
+import { renderWithIntl } from "./admin-login-helper";
+import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import { buildAdminDrawerGroups } from "@/features/admin/drawer-groups";
 import { formatRelativeTime } from "@/features/notes/format";
 import type { FolderRecord } from "@/features/folders/types";
 import type { NoteSummary } from "@/features/notes/types";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock("@/features/folders/actions", () => ({
+  createFolder: vi.fn(),
+  updateFolder: vi.fn(),
+  deleteFolder: vi.fn(),
+}));
+vi.mock("@/features/notes/actions", () => ({
+  setNotePublished: vi.fn(),
+  moveNoteToFolder: vi.fn(),
+  deleteNote: vi.fn(),
+}));
+vi.mock("@/features/admin/actions/seed-starter", () => ({
+  seedStarterContent: vi.fn(),
+}));
 
 function makeFolder(overrides: Partial<FolderRecord> = {}): FolderRecord {
   return {
@@ -32,7 +53,7 @@ function makeNote(overrides: Partial<NoteSummary> = {}): NoteSummary {
     status: "draft",
     position: 0,
     createdAt: "2026-12-01T00:00:00.000Z",
-    updatedAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-10T10:00:00.000Z",
     publishedAt: null,
     ...overrides,
   };
@@ -82,5 +103,49 @@ describe("buildAdminDrawerGroups", () => {
       new Set(["f-series", "f-chapter"])
     );
     expect(groups.unfiled.map((n) => n.id)).toEqual(["n-unfiled", "n-orphan"]);
+  });
+});
+
+describe("AdminDrawer heading hierarchy and row controls", () => {
+  const now = Date.parse("2026-12-10T12:00:00.000Z");
+
+  it("renders h2 series, h3 notes/chapters, and h4 chapter notes without skipping levels", () => {
+    const series = makeFolder({ id: "f-series", title: "AI Systems" });
+    const chapter = makeFolder({
+      id: "f-chapter",
+      parentId: "f-series",
+      title: "Retrieval",
+    });
+    const seriesNote = makeNote({
+      id: "n-series",
+      folderId: "f-series",
+      title: "Overview",
+    });
+    const chapterNote = makeNote({
+      id: "n-chapter",
+      folderId: "f-chapter",
+      title: "Vector Search",
+    });
+    const unfiledNote = makeNote({
+      id: "n-unfiled",
+      folderId: null,
+      title: "Scratch",
+    });
+
+    const html = renderWithIntl(
+      createElement(AdminDrawer, {
+        notes: [seriesNote, chapterNote, unfiledNote],
+        folders: [series, chapter],
+        nowMs: now,
+      })
+    );
+
+    expect(html).toContain("<h2");
+    expect(html).toContain(">AI Systems</h2>");
+    expect(html).toContain(">Overview</a></h3>");
+    expect(html).toContain(">Retrieval</h3>");
+    expect(html).toContain(">Vector Search</a></h4>");
+    expect(html).toContain(`>${enMessages.Admin.unfiledGroup}</h2>`);
+    expect(html).toContain(">Scratch</a></h3>");
   });
 });

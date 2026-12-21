@@ -34,12 +34,6 @@ export const ROUTES = {
   sitemap: "/sitemap.xml",
 } as const;
 
-export const ADMIN_TABS = {
-  notes: "notes",
-  folders: "folders",
-  setup: "setup",
-} as const;
-
 export const ROUTE_PATTERNS = {
   folder: "/(public)/folders/[slug]",
   note: "/(public)/notes/[slug]",

@@ -8,23 +8,31 @@ import AdminRouteGroupLayout, { metadata as adminGroupMetadata } from "@/app/(ad
 import AdminLayout from "@/app/(admin)/admin/layout";
 import AdminPage from "@/app/(admin)/admin/page";
 import LoginPage from "@/app/(admin)/login/page";
-import { AdminInventory } from "@/features/admin/components/admin-inventory";
-import { AdminFolders } from "@/features/admin/components/admin-folders";
+import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import { AdminShell } from "@/features/admin/components/admin-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { DEFAULT_LOCALE, ROUTES, getNotePath } from "@/config/constants";
+import { DEFAULT_LOCALE, ROUTES, getAdminNotePath } from "@/config/constants";
 import type { FolderRecord } from "@/features/folders/types";
 import type { NoteSummary } from "@/features/notes/types";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock("@/features/folders/actions", () => ({
   createFolder: vi.fn(),
   updateFolder: vi.fn(),
   deleteFolder: vi.fn(),
 }));
-vi.mock("@/features/notes/actions", () => ({ setNotePublished: vi.fn() }));
+vi.mock("@/features/notes/actions", () => ({
+  setNotePublished: vi.fn(),
+  moveNoteToFolder: vi.fn(),
+  deleteNote: vi.fn(),
+}));
 vi.mock("@/features/admin/actions/seed-starter", () => ({
   seedStarterContent: vi.fn(),
 }));
+
+const FIXED_NOW_MS = Date.parse("2026-12-10T12:00:00.000Z");
 
 function makeNote(overrides: Partial<NoteSummary> = {}): NoteSummary {
   return {
@@ -38,7 +46,7 @@ function makeNote(overrides: Partial<NoteSummary> = {}): NoteSummary {
     status: "published",
     position: 0,
     createdAt: "2026-12-05T00:00:00.000Z",
-    updatedAt: "2026-12-05T00:00:00.000Z",
+    updatedAt: "2026-12-10T10:00:00.000Z",
     publishedAt: "2026-12-05T00:00:00.000Z",
     ...overrides,
   };
@@ -119,26 +127,24 @@ describe("Admin route group layout", () => {
 });
 
 describe("AdminShell & /admin routes", () => {
-  it("renders localized server header, fixed-width action slots, and client leaves", async () => {
-    const jsx = await AdminShell({ notes: [makeNote()], folders: [] });
+  it("renders clean Drawer header with New note split button and Account menu without roadmap or subtitles", async () => {
+    const jsx = await AdminShell({
+      notes: [makeNote()],
+      folders: [],
+      nowMs: FIXED_NOW_MS,
+    });
     const html = renderWithIntl(jsx);
 
     expect(html).toContain(enMessages.Admin.title);
-    expect(html).toContain(enMessages.Admin.description);
-    expect(html).toContain(enMessages.Common.publicLibrary);
-    expect(html).toContain(`href="${ROUTES.home}"`);
-    expect(html).toContain("min-w-[110px]");
-    expect(html).toContain(enMessages.Admin.signOut);
-    expect(html).toContain(enMessages.Admin.inventoryTitle);
-    expect(html).toContain("min-w-[76px]");
-    expect(html).toContain("w-[78px]");
-    expect(html).toContain(enMessages.Admin.copyLink);
-    expect(html).toContain(enMessages.Admin.view);
-    expect(html).toContain(enMessages.Admin.tabsRoadmap);
-    expect(html).toContain(enMessages.Admin.roadmapTitle);
-    expect(html).toContain(enMessages.Admin.roadmapSlice2Label);
-    expect(html).toContain(ROUTES.login);
-    expect(html).toContain(ROUTES.apiAiFormat);
+    expect(html).toContain(enMessages.Admin.newNote);
+    expect(html).toContain(`href="${ROUTES.adminNew}"`);
+    expect(html).toContain(enMessages.Admin.newMenuAria);
+    expect(html).toContain(enMessages.Admin.accountMenuAria);
+    expect(html).toContain(enMessages.Admin.unfiledGroup);
+    expect(html).toContain("2 hr. ago");
+    expect(html).not.toContain("Slice Roadmap");
+    expect(html).not.toContain("Notebook Inventory");
+    expect(Object.keys(enMessages.Admin).some((k) => k.startsWith("roadmap"))).toBe(false);
   });
 
   it("renders localized Suspense fallbacks for AdminPage and AdminLayout", async () => {
@@ -151,47 +157,65 @@ describe("AdminShell & /admin routes", () => {
     expect(layoutHtml).toContain(enMessages.Admin.checkingSession);
   });
 
-  it("renders a View link only for published notes", () => {
-    const publishedNote = makeNote();
+  it("renders studio link, shape-distinct status dots, single inline publish switch, and overflow trigger per note", () => {
+    const publishedNote = makeNote({ folderId: "folder-1" });
     const draftNote = makeNote({
       id: "draft-note",
+      folderId: "folder-1",
       slug: "draft-slug",
+      title: "Draft Note",
       status: "draft",
     });
     const html = renderWithIntl(
-      createElement(AdminInventory, {
+      createElement(AdminDrawer, {
         notes: [publishedNote, draftNote],
+        folders: [makeFolder()],
+        nowMs: FIXED_NOW_MS,
       })
     );
 
-    expect(html).toContain(`href="${getNotePath(publishedNote.slug)}"`);
-    expect(html.split(enMessages.Admin.view).length - 1).toBe(1);
-    expect(html).not.toContain(" disabled=");
+    expect(html).toContain(`href="${getAdminNotePath(publishedNote.id)}"`);
+    expect(html).toContain(`href="${getAdminNotePath(draftNote.id)}"`);
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("bg-primary");
+    expect(html).toContain("border-2 border-muted-foreground");
     expect(html).toContain(enMessages.Admin.statusPublished);
     expect(html).toContain(enMessages.Admin.statusDraft);
-    expect(html).toContain(enMessages.Admin.folderCreate);
-    expect(html).toContain(enMessages.Admin.newNote);
+    expect(html).toContain('aria-label="Actions for How RAG Works"');
+    expect(html).toContain('aria-label="Actions for Draft Note"');
   });
 
-  it("renders notesLoadError when notes failed to load", async () => {
+  it("renders load error alerts when notes or folders fail to load", async () => {
     const html = renderWithIntl(
-      await AdminShell({ notes: null, folders: null })
+      await AdminShell({ notes: null, folders: null, nowMs: FIXED_NOW_MS })
     );
 
     expect(html).toContain(enMessages.Admin.notesLoadError);
+    expect(html).toContain(enMessages.Admin.foldersLoadError);
     expect(html).not.toContain(enMessages.Admin.notesEmpty);
   });
 
-  it("renders notesEmpty and the seed button for an empty library", () => {
-    const html = renderWithIntl(createElement(AdminInventory, { notes: [] }));
+  it("renders sketch empty state and starter seed action when both notes and folders are empty", () => {
+    const html = renderWithIntl(
+      createElement(AdminDrawer, {
+        notes: [],
+        folders: [],
+        nowMs: FIXED_NOW_MS,
+      })
+    );
 
+    expect(html).toContain("<svg");
     expect(html).toContain(enMessages.Admin.notesEmpty);
     expect(html).toContain(enMessages.Admin.seedStarter);
-    expect(html).toContain("min-w-[150px]");
   });
 
-  it("renders nested folder rows, status badges, and the create button", () => {
-    const root = makeFolder({ id: "f-root", title: "Backend Series", slug: "backend-series" });
+  it("renders series, nested chapters, draft badges, and folder overflow menus without position or path subtitles", () => {
+    const root = makeFolder({
+      id: "f-root",
+      title: "Backend Series",
+      slug: "backend-series",
+    });
     const child = makeFolder({
       id: "f-child",
       parentId: "f-root",
@@ -200,7 +224,11 @@ describe("AdminShell & /admin routes", () => {
       status: "draft",
     });
     const html = renderWithIntl(
-      createElement(AdminFolders, { folders: [child, root] })
+      createElement(AdminDrawer, {
+        notes: [],
+        folders: [child, root],
+        nowMs: FIXED_NOW_MS,
+      })
     );
 
     expect(html).toContain("Backend Series");
@@ -208,22 +236,9 @@ describe("AdminShell & /admin routes", () => {
     expect(html.indexOf("Backend Series")).toBeLessThan(
       html.indexOf("Caching Chapter")
     );
-    expect(html).toContain(enMessages.Admin.statusPublished);
-    expect(html).toContain(enMessages.Admin.statusDraft);
-    expect(html).toContain("min-w-[76px]");
-    expect(html).toContain(enMessages.Admin.folderCreate);
-    expect(html).toContain("/folders/caching");
-  });
-
-  it("renders foldersLoadError for null and foldersEmpty for []", () => {
-    const failed = renderWithIntl(
-      createElement(AdminFolders, { folders: null })
-    );
-    const empty = renderWithIntl(
-      createElement(AdminFolders, { folders: [] })
-    );
-
-    expect(failed).toContain(enMessages.Admin.foldersLoadError);
-    expect(empty).toContain(enMessages.Admin.foldersEmpty);
+    expect(html).toContain('aria-label="Folder actions for Backend Series"');
+    expect(html).toContain('aria-label="Folder actions for Caching Chapter"');
+    expect(html).toContain(enMessages.Admin.folderNotesEmpty);
+    expect(html).not.toContain("/folders/caching");
   });
 });
