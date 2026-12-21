@@ -222,4 +222,42 @@ test.describe("smoke", () => {
     await expect(page.locator("article h1")).not.toHaveText(currentTitle);
     await expect(page).toHaveURL(new RegExp(`${ROUTES.notes}/[^/]+$`));
   });
+  test("mobile diagrams stack without overflow and keep labels readable", async ({
+    page,
+    request,
+  }) => {
+    const paths = await listNotePaths(request);
+    test.skip(paths.length === 0, NO_NOTE_SKIP_REASON);
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    const expand = page.getByRole("button", { name: /^Expand diagram/ });
+    let found = false;
+    for (const path of paths) {
+      await page.goto(path);
+      if ((await expand.count()) > 0) {
+        found = true;
+        break;
+      }
+    }
+    test.skip(!found, "No published note has a diagram");
+
+    await expectNoHorizontalOverflow(page);
+    const smallest = await expand.first().evaluate((button) =>
+      Math.min(
+        ...[...button.querySelectorAll("text")].map((text) => {
+          const ctm = text.getScreenCTM();
+          const size = parseFloat(getComputedStyle(text).fontSize);
+          return ctm ? size * ctm.a : size;
+        }),
+      ),
+    );
+    expect(smallest).toBeGreaterThanOrEqual(14);
+
+    await expand.first().click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(expand.first()).toBeFocused();
+  });
 });

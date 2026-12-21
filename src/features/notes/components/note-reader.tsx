@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { collectDiagramBlocks } from "@/blocks";
 import { getDiagramStyleMode } from "@/blocks/definitions/arrow-flow";
 import { BlockRenderer } from "@/blocks/renderer";
+import { RecallProvider } from "@/features/notes/components/recall";
 import { DiagramModeProvider } from "@/features/notes/components/note-reader-controls";
 import { SeriesNav } from "@/features/notes/components/series-nav";
 import type { SeriesNeighbors } from "@/features/notes/neighbors";
@@ -34,7 +35,7 @@ export function NoteReader({
   const hiddenTags = note.tags.length - visibleTags.length;
 
   const content = (
-    <>
+    <RecallProvider>
       <ReaderBar slug={note.slug} trail={trail} wide={hasToc} />
       <div
         className={cn(
@@ -84,7 +85,7 @@ export function NoteReader({
           </aside>
         ) : null}
       </div>
-    </>
+    </RecallProvider>
   );
 
   return hasDiagrams ? (
