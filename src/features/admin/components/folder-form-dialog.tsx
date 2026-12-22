@@ -28,6 +28,7 @@ import { FOLDER_LIMITS, FOLDER_PARENT_NONE_VALUE } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { createFolder, updateFolder } from "@/features/folders/actions";
 import type { FolderRecord } from "@/features/folders/types";
+import { useInvalidateFolders } from "@/features/folders/use-invalidate-folders";
 
 export interface ParentOption {
   id: string;
@@ -51,7 +52,6 @@ type FolderFormDialogProps =
       open?: boolean;
       onOpenChange?: (open: boolean) => void;
       onCreated?: (folder: CreatedFolder) => void;
-      onSaved?: () => void;
     }
   | {
       mode: "edit";
@@ -61,13 +61,12 @@ type FolderFormDialogProps =
       open?: boolean;
       onOpenChange?: (open: boolean) => void;
       onCreated?: undefined;
-      onSaved?: () => void;
     };
 
 export function FolderFormDialog(props: FolderFormDialogProps) {
   const t = useTranslations("Admin");
   const [ownOpen, setOwnOpen] = useState(false);
-  const { mode, folder, defaultParentId, onCreated, onSaved } = props;
+  const { mode, folder, defaultParentId, onCreated } = props;
   const controlled = props.open !== undefined;
   const open = controlled ? props.open : ownOpen;
   const setOpen = (next: boolean) => {
@@ -121,7 +120,6 @@ export function FolderFormDialog(props: FolderFormDialogProps) {
           defaultParentId={defaultParentId}
           parentOptions={props.parentOptions}
           onCreated={onCreated}
-          onSaved={onSaved}
           onDone={() => setOpen(false)}
         />
       </DialogContent>
@@ -134,14 +132,12 @@ function FolderForm({
   defaultParentId,
   parentOptions,
   onCreated,
-  onSaved,
   onDone,
 }: {
   folder?: FolderRecord;
   defaultParentId?: string;
   parentOptions: ParentOption[];
   onCreated?: (folder: CreatedFolder) => void;
-  onSaved?: () => void;
   onDone: () => void;
 }) {
   const t = useTranslations("Admin");
@@ -154,6 +150,7 @@ function FolderForm({
   const [published, setPublished] = useState(folder?.status === "published");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const invalidateFolders = useInvalidateFolders();
 
   const parentItems = [
     { value: FOLDER_PARENT_NONE_VALUE, label: t("folderParentNone") },
@@ -183,6 +180,7 @@ function FolderForm({
         toast.error(message);
         return;
       }
+      void invalidateFolders();
       toast.success(t(folder ? "folderUpdated" : "folderCreated"));
       if (!folder && result.data) {
         onCreated?.({
@@ -191,7 +189,6 @@ function FolderForm({
           parentId: input.parentId,
         });
       }
-      onSaved?.();
       onDone();
     });
   }

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../messages/en.json";
 import { DEFAULT_LOCALE } from "@/config/constants";
-import { noteKeys } from "@/config/query-keys";
+import { folderKeys, noteKeys } from "@/config/query-keys";
 import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import type { AdminDashboardData } from "@/features/admin/dashboard-data";
 
@@ -34,8 +34,11 @@ export function renderAdminDrawer({
   if (notes) {
     queryClient.setQueryData(noteKeys.owner.list(TEST_OWNER_ID), notes);
   }
+  if (folders) {
+    queryClient.setQueryData(folderKeys.owner.list(TEST_OWNER_ID), folders);
+  }
   return renderWithIntl(
-    <AdminDrawer ownerId={TEST_OWNER_ID} folders={folders} nowMs={nowMs} />,
+    <AdminDrawer ownerId={TEST_OWNER_ID} nowMs={nowMs} />,
     queryClient
   );
 }

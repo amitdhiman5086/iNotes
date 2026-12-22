@@ -2,7 +2,6 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   Copy,
@@ -38,6 +37,7 @@ import {
 import { SeedStarterButton } from "@/features/admin/components/seed-starter-button";
 import { DeleteNoteDialog } from "@/features/admin/components/studio/delete-note-button";
 import { buildAdminDrawerGroups } from "@/features/admin/drawer-groups";
+import { ownerFoldersQuery } from "@/features/folders/owner-query";
 import type { FolderRecord } from "@/features/folders/types";
 import { setNotePublished } from "@/features/notes/actions";
 import { formatRelativeTime } from "@/features/notes/format";
@@ -230,18 +230,16 @@ function NoteRow({
 
 export function AdminDrawer({
   ownerId,
-  folders,
   nowMs,
 }: {
   ownerId: string;
-  folders: FolderRecord[] | null;
   nowMs: number;
 }) {
   const t = useTranslations("Admin");
   const tCommon = useTranslations("Common");
-  const router = useRouter();
   const invalidateNotes = useInvalidateNotes();
   const { data: savedNotes = null } = useQuery(ownerNotesQuery(ownerId));
+  const { data: folders = null } = useQuery(ownerFoldersQuery(ownerId));
   const [announcement, setAnnouncement] = useState("");
   const [folderDialog, setFolderDialog] = useState<FolderDialogState>(null);
   const [noteDialog, setNoteDialog] = useState<NoteDialogState>(null);
@@ -527,7 +525,6 @@ export function AdminDrawer({
           onOpenChange={(open) => {
             if (!open) setFolderDialog(null);
           }}
-          onSaved={() => router.refresh()}
         />
       ) : null}
 
@@ -540,7 +537,6 @@ export function AdminDrawer({
           onOpenChange={(open) => {
             if (!open) setFolderDialog(null);
           }}
-          onSaved={() => router.refresh()}
         />
       ) : null}
 
@@ -551,7 +547,6 @@ export function AdminDrawer({
           onOpenChange={(open) => {
             if (!open) setFolderDialog(null);
           }}
-          onDeleted={() => router.refresh()}
         />
       ) : null}
 
