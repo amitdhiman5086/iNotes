@@ -6,10 +6,10 @@
 </picture>
 
 <br/>
+<br/>
 
 <a href="https://notes.dhimxn.in"><img alt="Open the live library" src="https://img.shields.io/badge/Open_the_live_library-C84B31?style=for-the-badge&logoColor=white"></a>&nbsp;&nbsp;<a href="#-run-it-in-60-seconds"><img alt="Run it locally" src="https://img.shields.io/badge/Run_it_locally-1A2744?style=for-the-badge"></a>
 
-<br/><br/>
 
 <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-1A2744?style=flat-square&logo=nextdotjs&logoColor=white">
 <img alt="React 19" src="https://img.shields.io/badge/React-19-274C9B?style=flat-square&logo=react&logoColor=white">
@@ -18,7 +18,7 @@
 <img alt="shadcn/ui" src="https://img.shields.io/badge/shadcn%2Fui-blocks-46536E?style=flat-square">
 <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-274C9B?style=flat-square&logo=tailwindcss&logoColor=white">
 
-<br/><br/>
+<br/>
 
 **Write it messy. Read it as a picture. Remember it for good.**
 
