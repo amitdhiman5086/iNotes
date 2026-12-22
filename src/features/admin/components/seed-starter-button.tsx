@@ -7,10 +7,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { seedStarterContent } from "@/features/admin/actions/seed-starter";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 
 export function SeedStarterButton() {
   const t = useTranslations("Admin");
   const [isPending, startTransition] = useTransition();
+  const invalidateNotes = useInvalidateNotes();
 
   function handleSeed() {
     startTransition(async () => {
@@ -19,6 +21,7 @@ export function SeedStarterButton() {
         toast.error(t(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      void invalidateNotes();
       const { folders, notes } = result.data;
       toast.success(
         folders + notes === 0

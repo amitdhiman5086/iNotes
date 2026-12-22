@@ -12,7 +12,7 @@ async function AdminPageContent() {
   const user = await requireOwnerUser();
   const supabase = await createSupabaseServerClient();
   const { notes, folders } = await loadAdminDashboard(supabase, user.id);
-  return <AdminShell notes={notes} folders={folders} />;
+  return <AdminShell ownerId={user.id} notes={notes} folders={folders} />;
 }
 
 export default async function AdminPage() {

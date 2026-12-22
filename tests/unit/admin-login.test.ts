@@ -3,14 +3,17 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "../../messages/en.json";
-import { renderWithIntl } from "./admin-login-helper";
+import {
+  renderAdminDrawer,
+  renderWithIntl,
+  TEST_OWNER_ID,
+} from "./admin-login-helper";
 import AdminRouteGroupLayout, { metadata as adminGroupMetadata } from "@/app/(admin)/layout";
 import AdminLayout from "@/app/(admin)/admin/layout";
 import AdminPage from "@/app/(admin)/admin/page";
 import NewNotePage from "@/app/(admin)/admin/new/page";
 import EditNotePage from "@/app/(admin)/admin/notes/[id]/page";
 import LoginPage from "@/app/(admin)/login/page";
-import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import { AdminShell } from "@/features/admin/components/admin-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { DEFAULT_LOCALE, ROUTES, getAdminNotePath } from "@/config/constants";
@@ -133,6 +136,7 @@ describe("Admin route group layout", () => {
 describe("AdminShell & /admin routes", () => {
   it("renders clean Drawer header with New note split button and Account menu without roadmap or subtitles", async () => {
     const jsx = await AdminShell({
+      ownerId: TEST_OWNER_ID,
       notes: [makeNote()],
       folders: [],
       nowMs: FIXED_NOW_MS,
@@ -187,13 +191,11 @@ describe("AdminShell & /admin routes", () => {
       title: "Draft Note",
       status: "draft",
     });
-    const html = renderWithIntl(
-      createElement(AdminDrawer, {
-        notes: [publishedNote, draftNote],
-        folders: [makeFolder()],
-        nowMs: FIXED_NOW_MS,
-      })
-    );
+    const html = renderAdminDrawer({
+      notes: [publishedNote, draftNote],
+      folders: [makeFolder()],
+      nowMs: FIXED_NOW_MS,
+    });
 
     expect(html).toContain(`href="${getAdminNotePath(publishedNote.id)}"`);
     expect(html).toContain(`href="${getAdminNotePath(draftNote.id)}"`);
@@ -209,7 +211,12 @@ describe("AdminShell & /admin routes", () => {
 
   it("renders load error alerts when notes or folders fail to load", async () => {
     const html = renderWithIntl(
-      await AdminShell({ notes: null, folders: null, nowMs: FIXED_NOW_MS })
+      await AdminShell({
+        ownerId: TEST_OWNER_ID,
+        notes: null,
+        folders: null,
+        nowMs: FIXED_NOW_MS,
+      })
     );
 
     expect(html).toContain(enMessages.Admin.notesLoadError);
@@ -218,13 +225,11 @@ describe("AdminShell & /admin routes", () => {
   });
 
   it("renders sketch empty state and starter seed action when both notes and folders are empty", () => {
-    const html = renderWithIntl(
-      createElement(AdminDrawer, {
-        notes: [],
-        folders: [],
-        nowMs: FIXED_NOW_MS,
-      })
-    );
+    const html = renderAdminDrawer({
+      notes: [],
+      folders: [],
+      nowMs: FIXED_NOW_MS,
+    });
 
     expect(html).toContain("<svg");
     expect(html).toContain(enMessages.Admin.notesEmpty);
@@ -244,13 +249,11 @@ describe("AdminShell & /admin routes", () => {
       slug: "caching",
       status: "draft",
     });
-    const html = renderWithIntl(
-      createElement(AdminDrawer, {
-        notes: [],
-        folders: [child, root],
-        nowMs: FIXED_NOW_MS,
-      })
-    );
+    const html = renderAdminDrawer({
+      notes: [],
+      folders: [child, root],
+      nowMs: FIXED_NOW_MS,
+    });
 
     expect(html).toContain("Backend Series");
     expect(html).toContain("Caching Chapter");

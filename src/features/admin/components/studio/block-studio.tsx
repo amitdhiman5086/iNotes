@@ -49,6 +49,7 @@ import {
 import { planInsert, studioReducer } from "@/features/admin/studio/reducer";
 import { saveNote } from "@/features/notes/actions";
 import type { NoteRecord } from "@/features/notes/types";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 import { cn } from "@/lib/utils";
 
 interface AiInsertSnapshot {
@@ -86,6 +87,7 @@ export function BlockStudio({
     null
   );
   const [isPending, startTransition] = useTransition();
+  const invalidateNotes = useInvalidateNotes();
   const blockRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const snapshot = useMemo(
@@ -139,6 +141,7 @@ export function BlockStudio({
         toast.error(tAdmin(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      void invalidateNotes();
       setUpdatedAt(result.data.updatedAt);
       setSavedSnapshot(submitted);
     });

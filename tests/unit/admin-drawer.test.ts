@@ -1,8 +1,6 @@
-import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "../../messages/en.json";
-import { renderWithIntl } from "./admin-login-helper";
-import { AdminDrawer } from "@/features/admin/components/admin-drawer";
+import { renderAdminDrawer } from "./admin-login-helper";
 import { buildAdminDrawerGroups } from "@/features/admin/drawer-groups";
 import { formatRelativeTime } from "@/features/notes/format";
 import type { FolderRecord } from "@/features/folders/types";
@@ -132,13 +130,11 @@ describe("AdminDrawer heading hierarchy and row controls", () => {
       title: "Scratch",
     });
 
-    const html = renderWithIntl(
-      createElement(AdminDrawer, {
-        notes: [seriesNote, chapterNote, unfiledNote],
-        folders: [series, chapter],
-        nowMs: now,
-      })
-    );
+    const html = renderAdminDrawer({
+      notes: [seriesNote, chapterNote, unfiledNote],
+      folders: [series, chapter],
+      nowMs: now,
+    });
 
     expect(html).toContain("<h2");
     expect(html).toContain(">AI Systems</h2>");
@@ -162,13 +158,11 @@ describe("AdminDrawer heading hierarchy and row controls", () => {
       title: "Vector Search",
     });
 
-    const html = renderWithIntl(
-      createElement(AdminDrawer, {
-        notes: [chapterNote],
-        folders: [series, chapter],
-        nowMs: now,
-      })
-    );
+    const html = renderAdminDrawer({
+      notes: [chapterNote],
+      folders: [series, chapter],
+      nowMs: now,
+    });
 
     expect(html).not.toContain(enMessages.Admin.folderNotesEmpty);
   });
