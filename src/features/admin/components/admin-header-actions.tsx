@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ChevronDown,
@@ -23,20 +23,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ROUTES } from "@/config/constants";
-import {
-  FolderFormDialog,
-  type ParentOption,
-} from "@/features/admin/components/folder-form-dialog";
+import { FolderFormDialog } from "@/features/admin/components/folder-form-dialog";
+import { toFolderOptions } from "@/features/admin/studio/meta";
+import { ownerFoldersQuery } from "@/features/folders/owner-query";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-export function AdminHeaderActions({
-  folderOptions,
-}: {
-  folderOptions: ParentOption[];
-}) {
+export function AdminHeaderActions({ ownerId }: { ownerId: string }) {
   const t = useTranslations("Admin");
   const tCommon = useTranslations("Common");
-  const router = useRouter();
+  const { data: folders = [] } = useQuery(ownerFoldersQuery(ownerId));
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -130,10 +125,9 @@ export function AdminHeaderActions({
 
       <FolderFormDialog
         mode="create"
-        parentOptions={folderOptions}
+        parentOptions={toFolderOptions(folders)}
         open={createFolderOpen}
         onOpenChange={setCreateFolderOpen}
-        onSaved={() => router.refresh()}
       />
     </div>
   );

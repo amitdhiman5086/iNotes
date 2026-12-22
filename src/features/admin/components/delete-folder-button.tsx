@@ -17,22 +17,24 @@ import {
 import { Button } from "@/components/ui/button";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { deleteFolder } from "@/features/folders/actions";
+import { useInvalidateFolders } from "@/features/folders/use-invalidate-folders";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 
 export function DeleteFolderDialog({
   folderId,
   open,
   onOpenChange,
-  onDeleted,
   trigger,
 }: {
   folderId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDeleted?: () => void;
   trigger?: ReactElement;
 }) {
   const t = useTranslations("Admin");
   const [isPending, startTransition] = useTransition();
+  const invalidateFolders = useInvalidateFolders();
+  const invalidateNotes = useInvalidateNotes();
 
   function handleDelete() {
     startTransition(async () => {
@@ -41,9 +43,11 @@ export function DeleteFolderDialog({
         toast.error(t(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      void invalidateFolders();
+      // Deleting a folder unfiles its notes (`on delete set null`).
+      void invalidateNotes();
       onOpenChange(false);
       toast.success(t("folderDeleted"));
-      onDeleted?.();
     });
   }
 
