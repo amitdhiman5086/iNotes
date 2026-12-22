@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { QueryProvider } from "@/components/providers/query-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { APP_NAME } from "@/config/constants";
 import { INOTES_THEME, getThemeStyleVars } from "@/config/theme";
@@ -86,7 +87,9 @@ export default async function RootLayout({
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <MotionProvider>{children}</MotionProvider>
+          <QueryProvider>
+            <MotionProvider>{children}</MotionProvider>
+          </QueryProvider>
         </NextIntlClientProvider>
         <Toaster theme="light" />
         <Analytics />

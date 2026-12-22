@@ -71,14 +71,16 @@ iNotes/
     │   └── auth/                   # components/ (LoginForm)
     ├── components/
     │   ├── ui/                     # Strictly shadcn/ui CLI-installed primitives
-    │   └── providers/              # App-wide providers (MotionProvider)
+    │   └── providers/              # App-wide providers (MotionProvider, QueryProvider)
     ├── config/
     │   ├── theme.ts                # Single editable theme & design token config
-    │   └── constants.ts            # Shared routes, non-UI literals, locale defaults
+    │   ├── constants.ts            # Shared routes, non-UI literals, locale defaults
+    │   └── query-keys.ts           # TanStack Query key factory (published vs owner keys)
     ├── i18n/
     │   └── request.ts              # next-intl server request locale & message loader
     ├── lib/
     │   ├── supabase/               # browser.ts, server.ts, auth.ts
+    │   ├── query-client.ts         # QueryClient per server render, one in the browser
     │   ├── markdown/               # Legacy Phase 0 fixture parser (removed in Phase 4)
     │   └── utils.ts                # shadcn/ui class helper
     └── proxy.ts                    # Next.js 16 session refresh + /admin redirect guard
