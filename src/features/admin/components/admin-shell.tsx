@@ -1,17 +1,23 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
 import { LogoMark } from "@/components/brand/logo-mark";
+import { noteKeys } from "@/config/query-keys";
 import { AdminDrawer } from "@/features/admin/components/admin-drawer";
 import { AdminHeaderActions } from "@/features/admin/components/admin-header-actions";
 import type { AdminDashboardData } from "@/features/admin/dashboard-data";
 import { toFolderOptions } from "@/features/admin/studio/meta";
 import { getCurrentTimestampMs } from "@/features/notes/format";
+import { getQueryClient } from "@/lib/query-client";
 
 export async function AdminShell({
+  ownerId,
   notes,
   folders,
   nowMs = getCurrentTimestampMs(),
-}: AdminDashboardData & { nowMs?: number }) {
+}: AdminDashboardData & { ownerId: string; nowMs?: number }) {
   const t = await getTranslations("Admin");
+  const queryClient = getQueryClient();
+  if (notes) queryClient.setQueryData(noteKeys.owner.list(ownerId), notes);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
@@ -26,7 +32,9 @@ export async function AdminShell({
         <AdminHeaderActions folderOptions={toFolderOptions(folders ?? [])} />
       </header>
 
-      <AdminDrawer notes={notes} folders={folders} nowMs={nowMs} />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <AdminDrawer ownerId={ownerId} folders={folders} nowMs={nowMs} />
+      </HydrationBoundary>
     </div>
   );
 }

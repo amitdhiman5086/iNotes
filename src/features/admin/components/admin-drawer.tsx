@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import {
   Copy,
   ExternalLink,
@@ -40,7 +41,9 @@ import { buildAdminDrawerGroups } from "@/features/admin/drawer-groups";
 import type { FolderRecord } from "@/features/folders/types";
 import { setNotePublished } from "@/features/notes/actions";
 import { formatRelativeTime } from "@/features/notes/format";
+import { ownerNotesQuery } from "@/features/notes/owner-query";
 import type { NoteStatus, NoteSummary } from "@/features/notes/types";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 import { cn } from "@/lib/utils";
 
 type FolderDialogState =
@@ -226,17 +229,19 @@ function NoteRow({
 }
 
 export function AdminDrawer({
-  notes: savedNotes,
+  ownerId,
   folders,
   nowMs,
 }: {
-  notes: NoteSummary[] | null;
+  ownerId: string;
   folders: FolderRecord[] | null;
   nowMs: number;
 }) {
   const t = useTranslations("Admin");
   const tCommon = useTranslations("Common");
   const router = useRouter();
+  const invalidateNotes = useInvalidateNotes();
+  const { data: savedNotes = null } = useQuery(ownerNotesQuery(ownerId));
   const [announcement, setAnnouncement] = useState("");
   const [folderDialog, setFolderDialog] = useState<FolderDialogState>(null);
   const [noteDialog, setNoteDialog] = useState<NoteDialogState>(null);
@@ -265,7 +270,7 @@ export function AdminDrawer({
       setAnnouncement(
         t("publishAnnounce", { title: note.title, status: statusLabel })
       );
-      router.refresh();
+      await invalidateNotes();
     });
   }
 
@@ -559,10 +564,7 @@ export function AdminDrawer({
           onOpenChange={(open) => {
             if (!open) setNoteDialog(null);
           }}
-          onMoved={() => {
-            setAnnouncement(t("noteMoved"));
-            router.refresh();
-          }}
+          onMoved={() => setAnnouncement(t("noteMoved"))}
         />
       ) : null}
 
@@ -574,7 +576,6 @@ export function AdminDrawer({
           onOpenChange={(open) => {
             if (!open) setNoteDialog(null);
           }}
-          onDeleted={() => router.refresh()}
         />
       ) : null}
     </>

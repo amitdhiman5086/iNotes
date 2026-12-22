@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import { deleteNote } from "@/features/notes/actions";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 
 export function DeleteNoteDialog({
   noteId,
@@ -38,6 +39,7 @@ export function DeleteNoteDialog({
   const t = useTranslations("Studio");
   const tAdmin = useTranslations("Admin");
   const [isPending, startTransition] = useTransition();
+  const invalidateNotes = useInvalidateNotes();
 
   function handleDelete() {
     startTransition(async () => {
@@ -46,6 +48,7 @@ export function DeleteNoteDialog({
         toast.error(tAdmin(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      void invalidateNotes();
       onOpenChange(false);
       toast.success(t("noteDeleted"));
       onDeleted?.();

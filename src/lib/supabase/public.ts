@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { hasSupabaseEnv, validateSupabaseEnv } from "./auth";
+import { publicFetch } from "./public-fetch";
 
 export async function getPublicSupabaseClient(): Promise<SupabaseClient | null> {
   await connection();
@@ -12,5 +13,6 @@ export async function getPublicSupabaseClient(): Promise<SupabaseClient | null> 
   const { url, anonKey } = validateSupabaseEnv(env);
   return createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: publicFetch },
   });
 }

@@ -19,6 +19,10 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 export const COPY_FEEDBACK_MS = 1600;
 /** Default time a TanStack Query read stays fresh before it can refetch. */
 export const QUERY_STALE_TIME_MS = 60_000;
+/** Next.js cache tags for anonymous Supabase reads, by table name. */
+export const PUBLIC_CACHE_TAGS = { notes: "public:notes" } as const;
+/** Writes that bypass the app (SQL edits) refresh in the background after this. */
+export const PUBLIC_CACHE_REVALIDATE_SECONDS = 60;
 export const RECALL_STORAGE_KEY = "inotes:recall" as const;
 export const ALL_TOPICS_KEY = "all" as const;
 export const THUMBNAIL_MAX_NODES = 4;
@@ -33,6 +37,7 @@ export const ROUTES = {
   adminNew: "/admin/new",
   adminNotes: "/admin/notes",
   apiHealth: "/api/health",
+  apiAdminNotes: "/api/admin/notes",
   apiAiFormat: "/api/ai/format",
   apiMcp: "/api/mcp",
   robots: "/robots.txt",

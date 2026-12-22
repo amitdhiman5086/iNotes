@@ -59,7 +59,7 @@ import { renderWithIntl } from "./admin-login-helper";
 import { createStubClient, type StubResponse } from "./supabase-fetch-stub";
 
 const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
-vi.mock("next/cache", () => ({ revalidatePath }));
+vi.mock("next/cache", () => ({ revalidatePath, revalidateTag: vi.fn() }));
 const { getOwnerSession } = vi.hoisted(() => ({ getOwnerSession: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ getOwnerSession }));
 
