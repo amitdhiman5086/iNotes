@@ -71,18 +71,27 @@ iNotes/
     │   └── auth/                   # components/ (LoginForm)
     ├── components/
     │   ├── ui/                     # Strictly shadcn/ui CLI-installed primitives
-    │   └── providers/              # App-wide providers (MotionProvider)
+    │   └── providers/              # App-wide providers (MotionProvider, QueryProvider)
     ├── config/
     │   ├── theme.ts                # Single editable theme & design token config
-    │   └── constants.ts            # Shared routes, non-UI literals, locale defaults
+    │   ├── constants.ts            # Shared routes, non-UI literals, locale defaults
+    │   └── query-keys.ts           # TanStack Query key factory (published vs owner keys)
     ├── i18n/
     │   └── request.ts              # next-intl server request locale & message loader
     ├── lib/
     │   ├── supabase/               # browser.ts, server.ts, auth.ts
+    │   ├── query-client.ts         # QueryClient per server render, one in the browser
+    │   ├── fetch-json.ts           # JSON GET helper for client query functions
     │   ├── markdown/               # Legacy Phase 0 fixture parser (removed in Phase 4)
     │   └── utils.ts                # shadcn/ui class helper
     └── proxy.ts                    # Next.js 16 session refresh + /admin redirect guard
 ```
+
+### Read Caching
+
+- **Published reads (server):** `src/lib/supabase/public-fetch.ts` caches anonymous Supabase GETs in the Next.js fetch cache, tagged per table (`PUBLIC_CACHE_TAGS`). `revalidatePublicContent()` expires every tag after a write. Writes that bypass this deployment (SQL edits, another environment) appear after `PUBLIC_CACHE_REVALIDATE_SECONDS`, and the first request after that can still get the old copy.
+- **Owner reads (client):** `/admin` hydrates TanStack Query from the server. Refetches use `/api/admin/notes` and `/api/admin/folders` (owner session, `private, no-store`). Mutations call `useInvalidateNotes()` / `useInvalidateFolders()`.
+- **Never cached:** Studio note detail, because saves compare `updated_at`, and AI chat requests.
 
 ### Component & i18n Boundaries
 

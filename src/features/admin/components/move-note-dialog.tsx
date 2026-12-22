@@ -24,6 +24,7 @@ import { FOLDER_PARENT_NONE_VALUE } from "@/config/constants";
 import { ADMIN_ACTION_ERROR_KEYS } from "@/features/admin/components/action-error-key";
 import type { ParentOption } from "@/features/admin/components/folder-form-dialog";
 import { moveNoteToFolder } from "@/features/notes/actions";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 
 export interface MoveNoteTarget {
   id: string;
@@ -49,6 +50,7 @@ export function MoveNoteDialog({
     note?.folderId ?? FOLDER_PARENT_NONE_VALUE
   );
   const [isPending, startTransition] = useTransition();
+  const invalidateNotes = useInvalidateNotes();
 
   const items = [
     { value: FOLDER_PARENT_NONE_VALUE, label: t("unfiledGroup") },
@@ -70,6 +72,7 @@ export function MoveNoteDialog({
         toast.error(t(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      void invalidateNotes();
       toast.success(t("noteMoved"));
       onOpenChange(false);
       onMoved?.();

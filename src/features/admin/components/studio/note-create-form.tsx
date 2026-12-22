@@ -21,6 +21,7 @@ import {
   type NoteMetaDraft,
 } from "@/features/admin/studio/meta";
 import { createNote } from "@/features/notes/actions";
+import { useInvalidateNotes } from "@/features/notes/use-invalidate-notes";
 
 const EMPTY_DRAFT: NoteMetaDraft = {
   title: "",
@@ -42,6 +43,7 @@ export function NoteCreateForm({
   const router = useRouter();
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [isPending, startTransition] = useTransition();
+  const invalidateNotes = useInvalidateNotes();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +53,7 @@ export function NoteCreateForm({
         toast.error(tAdmin(ADMIN_ACTION_ERROR_KEYS[result.error]));
         return;
       }
+      void invalidateNotes();
       toast.success(t("noteCreated"));
       router.push(getAdminNotePath(result.data.id));
     });

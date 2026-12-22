@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PUBLIC_CACHE_TAGS } from "@/config/constants";
 import { toActionError } from "@/features/admin/action-result";
 import { revalidatePublicContent } from "@/features/admin/revalidate";
 import { seedStarterContent } from "@/features/admin/actions/seed-starter";
@@ -18,12 +19,16 @@ import {
   type StubResponse,
 } from "./supabase-fetch-stub";
 
-const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
+const { revalidatePath, revalidateTag } = vi.hoisted(() => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
 
-vi.mock("next/cache", () => ({ revalidatePath }));
+vi.mock("next/cache", () => ({ revalidatePath, revalidateTag }));
 
 beforeEach(() => {
   revalidatePath.mockClear();
+  revalidateTag.mockClear();
 });
 
 describe("toActionError", () => {
@@ -47,6 +52,14 @@ describe("revalidatePublicContent", () => {
       ["/(public)/notes/[slug]", "page"],
       ["/admin"],
     ]);
+  });
+
+  it("expires every public read tag at once", () => {
+    revalidatePublicContent();
+
+    expect(revalidateTag.mock.calls).toEqual(
+      Object.values(PUBLIC_CACHE_TAGS).map((tag) => [tag, { expire: 0 }])
+    );
   });
 });
 
